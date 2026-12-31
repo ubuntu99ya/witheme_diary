@@ -3927,6 +3927,7 @@
     }
     var body = document.getElementById('diary-sec-' + sec);
     if (body) body.hidden = !next;
+    cscrollSyncAll();
     return next;
   }
   function diarySecHeadHtml(sec, title, count, unit) {
@@ -3954,6 +3955,7 @@
     }
     var panel = document.getElementById('diary-feel-panel');
     if (panel) panel.hidden = !next;
+    cscrollSyncAll();
     return next;
   }
   function refreshFeelToggleText() {
@@ -6887,6 +6889,7 @@
     applyTypography();
     var range = document.getElementById('font-size-range');
     if (range) range.value = String(size);
+    cscrollSyncAll();
   }
 
   /* ---------------------------------------------------------------------
