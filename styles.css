@@ -2472,3 +2472,21 @@ html[data-theme="dark"] .changelog-items { border-top-color: var(--line); }
 .cscroll.is-dragging .cscroll-thumb { opacity: 1; width: 12px; background: linear-gradient(180deg, #8a4723, #6b3516); }
 html[data-theme="dark"] .cscroll-thumb { background: linear-gradient(180deg, #8b98ad, #5d6980); }
 html[data-theme="dark"] .cscroll.is-dragging .cscroll-thumb { background: linear-gradient(180deg, #b7c3d6, #7f8ca3); }
+
+/* =========================================================================
+   v1.3.11 업데이트 (2026-12-31) — 주간 달력 좌우 스와이프
+   · 원인: v1.3.10에서 주간 격자(.cal-grid--week)가 overflow-y: auto인 세로 스크롤
+     상자가 되면서, 안드로이드 Chrome은 그 위에서 시작한 가로 터치 드래그를 바깥 가로
+     캐러셀(.cal-carousel)로 넘기지 않아 주간 달력만 좌우 스와이프가 먹통이 되었다.
+     (월간 달력은 격자가 스크롤 상자가 아니라 캐러셀이 터치를 직접 받아 그대로 동작)
+   · 해결: 주간 보기(모바일)에서만 캐러셀·격자에 touch-action: pan-y를 주어
+     세로 스크롤은 격자가 그대로 담당하고, 가로 제스처는 앱의 터치 스와이프 핸들러
+     (calTouchStart/calTouchEnd → calSwipeCommit)가 받아 이전 주 | 현재 주 | 다음 주
+     슬라이드로 부드럽게 미끄러뜨린 뒤 주를 바꾼다.
+     overscroll-behavior도 세로만 contain(가로는 auto로 열어 둠)으로 맞춘다.
+   · v1.3.10의 주간 꽉 채우기(높이·fr 행·미리보기 3/4줄)와 커스텀 스크롤바는 그대로.
+   ========================================================================= */
+@media (max-width: 1023px) {
+  .view-root--calendar.view-root--cal-week .cal-carousel { touch-action: pan-y; }
+  .view-root--calendar.view-root--cal-week .cal-grid--week { touch-action: pan-y; overscroll-behavior-x: auto; overscroll-behavior-y: contain; }
+}

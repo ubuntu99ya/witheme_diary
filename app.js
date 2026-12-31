@@ -1,5 +1,5 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.10)
+   위드미일기장(WithMe) PWA — app.js (v1.3.11)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
    · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
@@ -14,6 +14,7 @@
    · v1.3.8: 날짜 입력 공통(YYYY-MM-DD 한 줄 직접 입력 + 작은 달력 팝업: 이전/다음 달·오늘·닫기·ESC) · `+ 일정`의 '매년' 문구 삭제(레거시 MM-DD 일정 호환·매칭 유지) · 기념일 날짜 년-월-일 한 줄(매년 반복 ON/OFF 모두) · 설정 › 업데이트 내역(v1.3.8~v1.0.0) 추가
    · v1.3.9: 메인 화면 뒤로가기 종료를 토스트 방식으로 변경(1번째: 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장 · 2초 안에 2번째: 종료) · 종료 확인 모달 제거 · 뒤로가기 닫기 순서에 작은 달력 팝업 추가 · 첫 사용자 제스처 때 가드 재무장(navArmOnce, Back Button Intervention 대응)
    · v1.3.10: 주간 달력이 화면 아래 빈 공간까지 꽉 차게(월 1.12fr·화~일 1fr, 최소 116/104px, 작은 화면은 스크롤) · 일기 보기·쓰기(메모·일정 에디터 포함) 오른쪽에 직접 잡고 끄는 커스텀 스크롤바(터치 영역 26px·썸 8px pill·pointer 이벤트·비례 scrollTop)
+   · v1.3.11: 주간 달력 좌우 스와이프 복구 — 세로 스크롤 격자(overflow-y:auto) 안에서도 터치 가로 드래그를 직접 받아 이전/다음 주 슬라이드로 부드럽게 전환(touch-action: pan-y · calTouchStart/End · calSwipeCommit · calSwipeFinish · scrollend)
    · 손가는 대로(미분류 폴더 포함, 폴더/목록 스크롤 분리) · PDF로 저장(@media print)
    · IndexedDB 자동 저장 · Service Worker 오프라인 캐시 · 글씨체/크기 · 앱 잠금 · 일기쓰기 알림 · Google Drive 동기화
    · 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM) · 뒤로가기 히스토리 · 블루투스 키보드 스크롤
@@ -688,7 +689,7 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.10';
+  var APP_VERSION = '1.3.11';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
@@ -3119,11 +3120,13 @@
   var calSwipeTimer = null;
   function handleCalCarouselScroll(el) {
     if (!el || !el.dataset || !el.dataset.calCarousel) return;
+    if (el.dataset.calSwiping) return; /* v1.3.11: 직접 스와이프 애니메이션 중에는 스크롤 이벤트를 무시 */
     if (calSwipeTimer) clearTimeout(calSwipeTimer);
     calSwipeTimer = setTimeout(function () { calSwipeTimer = null; finishCalCarouselSwipe(el); }, 160);
   }
   function finishCalCarouselSwipe(el) {
     if (!el) return 0;
+    if (el.dataset && el.dataset.calSwiping) return 0; /* v1.3.11: 직접 스와이프가 처리 중 */
     var dir = calSwipePage(el.scrollLeft, el.clientWidth || 0);
     if (dir) calStep(dir);
     return dir;
@@ -3132,6 +3135,78 @@
     var el = (root || document).querySelector ? (root || document).querySelector('#cal-carousel') : null;
     if (!el || !(el.clientWidth > 0)) return;
     el.scrollLeft = el.clientWidth;
+  }
+  /* ---- v1.3.11: 주간 달력 좌우 스와이프 (직접 터치 처리) ----
+   * 원인: v1.3.10에서 주간 격자(.cal-grid--week)가 overflow-y:auto 세로 스크롤 상자가 되면서,
+   * 안드로이드 Chrome은 그 위에서 시작한 가로 드래그를 바깥 가로 캐러셀(.cal-carousel)로 넘기지 않는다.
+   * (월간은 격자가 스크롤 상자가 아니라서 캐러셀이 터치를 직접 받아 네이티브 스와이프가 된다.)
+   * 해결: 주간 캐러셀·격자에 touch-action: pan-y를 주고(세로 스크롤은 격자가 그대로 담당),
+   * 가로 드래그는 아래 calTouchStart/calTouchEnd가 받아 이전 | 현재 | 다음 주 슬라이드로 부드럽게 미끄러뜨린 뒤
+   * calStep(dir)로 주를 바꾼다(연·월 선택과 주 범위 라벨도 함께 갱신).
+   * 월간 보기는 기존처럼 네이티브 가로 스크롤 캐러셀이 처리하고(스크롤 폭이 없을 때만 JS가 보조). */
+  var CAL_SWIPE_ANIM_MS = 280;
+  /* 이 캐러셀을 JS가 직접 넘겨야 하는가? (주간: 네이티브 스크롤이 움직이지 않았으면 직접 · 월간: 가로 스크롤 폭이 없을 때만) */
+  function calSwipeNeedsJs(el, startScrollLeft) {
+    if (!el) return false;
+    var kind = (el.dataset && el.dataset.calKind) || 'month';
+    if (kind === 'week') return Math.abs((Number(el.scrollLeft) || 0) - (Number(startScrollLeft) || 0)) <= 4;
+    var w = Number(el.clientWidth) || 0, sw = Number(el.scrollWidth) || 0;
+    return !(w > 0 && sw > w + 4);
+  }
+  /* 스와이프 방향(-1 이전 | 1 다음)에 맞는 이웃 슬라이드의 가로 스크롤 목표값(가운데=clientWidth 기준) */
+  function calSwipeTargetScrollLeft(el, dir) {
+    var w = Number(el && el.clientWidth) || 0;
+    var max = Math.max(0, (Number(el && el.scrollWidth) || 0) - w);
+    var target = dir > 0 ? w * 2 : 0;
+    if (target > max) target = max;
+    if (target < 0) target = 0;
+    return target;
+  }
+  var calSwipeAnimTimer = null;
+  /* 미끄러지는 전환을 마치고 실제로 주를 바꾼다 */
+  function calSwipeFinish(el, dir) {
+    if (calSwipeAnimTimer) { clearTimeout(calSwipeAnimTimer); calSwipeAnimTimer = null; }
+    if (el && el.dataset) { try { delete el.dataset.calSwiping; } catch (e) { el.dataset.calSwiping = ''; } }
+    return calStep(dir);
+  }
+  /* 한 번 밀면 이웃 슬라이드로 부드럽게 이동(scrollTo smooth)한 뒤 주를 바꾼다 */
+  function calSwipeCommit(el, dir) {
+    if (!el || !dir) return 0;
+    var w = Number(el.clientWidth) || 0;
+    var cur = Number(el.scrollLeft) || 0;
+    var target = calSwipeTargetScrollLeft(el, dir);
+    if (!(w > 0) || target === cur || typeof el.scrollTo !== 'function') { calStep(dir); return dir; }
+    if (el.dataset) el.dataset.calSwiping = '1';
+    if (calSwipeAnimTimer) clearTimeout(calSwipeAnimTimer);
+    calSwipeAnimTimer = setTimeout(function () { calSwipeFinish(el, dir); }, CAL_SWIPE_ANIM_MS);
+    if (typeof el.addEventListener === 'function') {
+      try {
+        el.addEventListener('scrollend', function () {
+          if (el.dataset && el.dataset.calSwiping) calSwipeFinish(el, dir);
+        }, { once: true });
+      } catch (e) { /* noop */ }
+    }
+    try { el.scrollTo({ left: target, behavior: 'smooth' }); }
+    catch (e) { calSwipeFinish(el, dir); }
+    return dir;
+  }
+  var calTouch = null;
+  function calTouchStart(ev) {
+    var car = ev && ev.target && ev.target.closest ? ev.target.closest('#cal-carousel') : null;
+    if (!car || !ev.touches || !ev.touches.length) { calTouch = null; return null; }
+    calTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, el: car, scrollLeft: Number(car.scrollLeft) || 0 };
+    return calTouch;
+  }
+  function calTouchEnd(ev) {
+    if (!calTouch) return 0;
+    var t0 = calTouch; calTouch = null;
+    if (t0.el && t0.el.dataset && t0.el.dataset.calSwiping) return 0;
+    var ch = ev && ev.changedTouches && ev.changedTouches[0];
+    if (!ch) return 0;
+    var dir = calSwipeDirection(ch.clientX - t0.x, ch.clientY - t0.y);
+    if (!dir) return 0;
+    if (!calSwipeNeedsJs(t0.el, t0.scrollLeft)) return 0;
+    return calSwipeCommit(t0.el, dir);
   }
   function calTopbarHtml() {
     var ui = state.ui.diary;
@@ -5798,6 +5873,12 @@
    * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
+    { version: '1.3.11', date: '2026-12-31', title: '주간 달력 좌우 스와이프', items: [
+      '주간 달력도 월간 달력처럼 좌우로 밀어(스와이프) 이전 주·다음 주로 넘길 수 있습니다. 살짝 밀면 옆 주가 미끄러지듯 넘어가고, 위쪽 연·월 선택과 주 범위(예: 12.28 ~ 01.03)도 함께 바뀝니다.',
+      '주간 달력이 화면 아래까지 꽉 차게 늘어나는 것과 작은 화면에서 위아래로 스크롤되는 것은 그대로입니다.',
+      '일기 보기·쓰기 화면 오른쪽에 손가락으로 직접 잡고 끄는 스크롤바도 그대로입니다.',
+      '설정 › 업데이트 내역에 v1.3.11을 추가했습니다(v1.3.11~v1.0.0).'
+    ] },
     { version: '1.3.10', date: '2026-12-31', title: '주간 달력 꽉 채우기 · 직접 끄는 스크롤바', items: [
       '주간 달력이 화면 아래 남는 빈 공간까지 꽉 채워져 날짜 칸이 커졌습니다. 월요일은 조금 더 크게, 화~일은 같은 크기로 늘어나고, 작은 화면에서는 칸이 줄지 않도록 위아래로 스크롤됩니다.',
       '일기 보기·쓰기(수정) 화면 오른쪽에 손가락으로 직접 잡고 위아래로 끌 수 있는 스크롤바를 넣었습니다(메모·일정 보기/쓰기 화면도 같음).',
@@ -6094,10 +6175,10 @@
         '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>이번 달 일기</strong>(현재 달) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
       '</section>' +
 
-      /* 업데이트 내역 (v1.3.10) */
+      /* 업데이트 내역 (v1.3.11) */
       '<section class="card setting-card" id="set-changelog">' +
         '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.10 → v1.0.0)으로 볼 수 있어요.</p>' +
+        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.11 → v1.0.0)으로 볼 수 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
       '</section>' +
 
@@ -6105,7 +6186,7 @@
       '<section class="card setting-card" id="set-about">' +
         '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
         '<p class="about-dedication small">엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</p>' +
-        '<p class="hint">v1.3.10 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 화면에 꽉 차는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
+        '<p class="hint">v1.3.11 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 좌우로 넘기는 주간 달력, 화면에 꽉 차는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
         '<div class="help-cols">' +
           '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
@@ -7919,23 +8000,12 @@
     document.addEventListener('mouseup', saveRichSelection);
     document.addEventListener('touchend', saveRichSelection);
     document.addEventListener('selectionchange', function () { try { saveRichSelection(); } catch (e) { /* noop */ } });
-    /* 터치 스와이프 보조(가로 스크롤이 없는 환경에서도 좌우 스와이프로 월/주 이동) */
-    var calTouch = null;
-    document.addEventListener('touchstart', function (ev) {
-      var car = ev.target && ev.target.closest ? ev.target.closest('#cal-carousel') : null;
-      if (!car || !ev.touches || !ev.touches.length) { calTouch = null; return; }
-      calTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, el: car };
-    }, { passive: true });
-    document.addEventListener('touchend', function (ev) {
-      if (!calTouch) return;
-      var t0 = calTouch; calTouch = null;
-      var ch = ev.changedTouches && ev.changedTouches[0];
-      if (!ch) return;
-      var w = t0.el.clientWidth || 0, sw = t0.el.scrollWidth || 0;
-      if (w > 0 && sw > w + 4) return; /* 가로 스크롤 캐러셀이 직접 처리 */
-      var dir = calSwipeDirection(ch.clientX - t0.x, ch.clientY - t0.y);
-      if (dir) calStep(dir);
-    }, { passive: true });
+    /* 터치 스와이프 보조(가로 스크롤이 없는 환경에서도 좌우 스와이프로 월/주 이동)
+     * v1.3.11: 주간 보기는 안쪽 세로 스크롤 격자 때문에 네이티브 가로 스크롤이 막히므로
+     * calTouchStart/calTouchEnd가 직접 받아 이전 주/다음 주 슬라이드로 넘긴다(touch-action: pan-y). */
+    document.addEventListener('touchstart', calTouchStart, { passive: true });
+    document.addEventListener('touchend', calTouchEnd, { passive: true });
+    document.addEventListener('touchcancel', calTouchEnd, { passive: true });
     window.addEventListener('afterprint', afterPrintCleanup);
     window.addEventListener('popstate', handlePopState);
     /* v1.3.9: 첫 사용자 제스처 때 가드 위에 현재 항목이 없으면 한 번 재무장(Chrome Back Button Intervention 대응) */
@@ -8124,7 +8194,11 @@
       cscrollHtml: cscrollHtml, cscrollMetrics: cscrollMetrics, cscrollScrollTopForThumb: cscrollScrollTopForThumb, cscrollThumbTopFromDrag: cscrollThumbTopFromDrag,
       cscrollParts: cscrollParts, cscrollSyncEl: cscrollSyncEl, cscrollBindAll: cscrollBindAll, cscrollSyncAll: cscrollSyncAll,
       cscrollOnPointerDown: cscrollOnPointerDown, cscrollOnPointerMove: cscrollOnPointerMove, cscrollOnPointerUp: cscrollOnPointerUp, cscrollOnScroll: cscrollOnScroll, cscrollOnInput: cscrollOnInput,
-      CSCROLL_MIN_THUMB: CSCROLL_MIN_THUMB, cscrollDragState: function () { return cscrollDrag; }
+      CSCROLL_MIN_THUMB: CSCROLL_MIN_THUMB, cscrollDragState: function () { return cscrollDrag; },
+      /* v1.3.11 진단용 */
+      calSwipeNeedsJs: calSwipeNeedsJs, calSwipeTargetScrollLeft: calSwipeTargetScrollLeft, calSwipeCommit: calSwipeCommit, calSwipeFinish: calSwipeFinish,
+      calTouchStart: calTouchStart, calTouchEnd: calTouchEnd, CAL_SWIPE_ANIM_MS: CAL_SWIPE_ANIM_MS, handleCalCarouselScroll: handleCalCarouselScroll,
+      calTouchState: function () { return calTouch; }, calSwipeAnimPending: function () { return calSwipeAnimTimer !== null; }
     };
   }
 
