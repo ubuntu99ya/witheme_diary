@@ -1,7 +1,14 @@
-# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.12 + `.mdw` 변환기
+# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.13 + `.mdw` 변환기
 
 옛날 윈도우용 **위드미(WithMe)** 일기장을 그대로 되살려, **윈도우(Chrome·Edge)와 안드로이드(Chrome)** 에서 함께 쓰는 일기 앱입니다.
-**엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.**
+- **v1.3.13** — UX 8종 개편: **글씨체 4종 실제 이름 + 일기·글 본문에만 적용** · **설정 순서 재배치 + 데이터 메뉴(목록형)** · **업데이트 내역·앱 설치 안내 한 줄 요약** · **주간 달력 실시간 스와이프 + 다중 일기 줄 수 자동 조절** · **월간 달력 하단 본문 미리보기 + 2편 이상 개수 배지 + 제목 글자수 확대** · **뒤로가기 가드 보강(사용자 제스처 pushState)** · **토스트 위쪽 표시 + 하단 툴바 아이콘 7개(글씨 크기 A-/A+ 복원)** · **글 안 사진 커서 위치 직접 삽입(execCommand 대신 Range)**
+  - **글씨체 4종**: `gothic` 노토 산스 (기본 고딕) = `Noto Sans KR` · `dodum` 고운돋움 = `Gowun Dodum` · `myeongjo` 나눔명조 = `Nanum Myeongjo` · `gaegu` 개구체 = `Gaegu`. 앱 UI(`--font-body`/`--font-ui`)는 기본 고딕 고정이고, 고른 글씨체는 `--font-content`로 일기·수필·메모·편지의 제목·본문(읽기 `.read-title`/`.read-content`, 쓰기 제목·`.rt-editor`, 목록 제목·미리보기 등)에만 적용됩니다. 옛 설정값 `serif`→`myeongjo`, `hand`→`gaegu`, `round`→`dodum` 자동 마이그레이션.
+  - **설정 순서·데이터 메뉴**: ① 시작 화면 → ② 화면 테마 → ③ 글씨체·글씨 크기 → ④ `데이터 · 동기화 · PDF` 목록(데이터 가져오기·내보내기 / Google Drive 동기화 / PDF 내보내기 3줄)을 누르면 해당 화면(`state.ui.settingsSection`)으로 들어가고 `← 설정`으로 돌아옵니다.
+  - **주간 달력 스와이프**: `touchmove`에서 손가락 dx를 3장 슬라이드 `translate3d(dx,0,0)`에 즉시 반영하고, 손을 떼면 폭 18%·50px 이상 또는 빠른 플릭(|dx|/dt ≥ 0.45px/ms)이면 `transition: transform 180ms cubic-bezier(0.22,1,0.36,1)`로 화면 밖까지 미끄러뜨린 뒤 `calStep`으로 주를 바꿉니다. 일기 수에 따라 본문 줄 수 자동 조절(1개: 월 4줄·화~일 3줄, 2개: 각 2줄, 3개 이상: 각 1줄).
+  - **월간 달력**: 날짜 칸의 일기가 2편 이상이면 개수 배지(`.cal-count-badge`), 제목 글자 수 확대(`padding: 1px 2px`, 10px, `-0.02em`, 1개면 3줄), 하단 목록에 제목 + 본문 미리보기 1줄(`.cal-list-snippet`) + 태그 1개+N + 사진 표시.
+  - **뒤로가기 가드**: 사용자 제스처(`pointerdown`/`keydown` → `navArmOnce`)나 `navPush` 때 `pushState`로 사용자 제스처 항목을 올려(가드 포함 최대 3칸) Chrome Back Button Intervention을 피하고, 바닥 popstate는 즉시 토스트 + 재무장. 앱을 열자마자 아무 터치 없이 뒤로가기를 누르는 경우는 Chrome 정책상 막을 수 없습니다.
+  - **토스트 위치·하단 툴바**: 편집 중·키보드가 올라왔을 때(`visualViewport.height < innerHeight * 0.82`)·툴바 이름 토스트는 `.toast-root--top`으로 화면 위쪽에 표시. `.rt-bottom-bar`는 글자 라벨 없이 아이콘 7개(카메라·사진·녹음·위치·태그·A-·A+)이고 `aria-label`/`title` 유지, 누르면 이름 토스트.
+  - **글 안 사진 삽입**: `rtInsertHtml()`이 `execCommand('insertHTML')` 대신 저장된 커서(`lastRange`)를 찾아 DOM Range로 직접 삽입합니다(문단 속 커서면 문단을 둘로 갈라 `[앞 문단][사진 블록][뒤 문단 또는 빈 문단]`). 안드로이드 Chrome에서 파일 선택창을 다녀오면 선택이 풀려 사진이 들어가지 않던 문제를 고쳤습니다.
 - **v1.3.12** — UX 패치: **시작 화면 설정** · **PIN 자동 열림(4~6자리)** · **상위로 바로 올라가는 뒤로가기** · **글씨체 4종 웹폰트** · **알림 상태바 아이콘(badge)** · **기간 지정 PDF** · **헌정 한 줄 삭제** · **모바일 가로 폭 확대** · **툴바 위 공백 0px** · **툴바 재배치 + 버튼 이름 토스트** · **목록 태그(오른쪽 하단·1개 +N)** · **그날의 추억 썸네일** · **Drive 동기화 요약**
   - **시작 화면(첫 화면)**: 설정 › `시작 화면 (첫 화면)`에서 `홈 · 일기 · 달력 · 일정 · 메모` 중 하나를 고릅니다(`withme.settings.v1`의 `startTab`, 기본 `home`). 앱을 처음 열거나 새로고침하면 `bootAfterData()`가 `state.ui.view`를 그 탭으로 맞춰 열어 줍니다.
   - **잠금화면 PIN 자동 열림**: PIN을 정할 때 실제 길이(`lockPinLength`, 4~6)를 함께 저장하고, 잠금 해제 화면에서 그 길이에 도달하는 순간 확인 버튼 없이 바로 검증합니다. 틀리면 오류 문구 + 입력 비움(기존과 동일). 일반 비밀번호(문자)는 기존처럼 확인/엔터로 엽니다. v1.3.12 이전에 정한 PIN(길이 미저장)은 4자리에서 한 번 시도해 맞으면 열리고, 틀리면 6자리까지 더 입력하게 둡니다.
@@ -71,7 +78,7 @@
   - 나머지 v1.3.0 기능 유지: 5탭(**홈 · 일기 · 달력 · 일정 · 메모**) + ⚙️ 설정 · 사진 탭(격자↔피드·크기) · 목표·월계획·디데이 · 기분 통계 · PDF 내보내기 · 메모 미분류 폴더
 - v1.2 기능 유지: 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트) · 2025~2028 최신 공휴일 · 앱 잠금 · 글씨체·크기 · Google Drive 동기화 · 뒤로가기 스택 · 블루투스 키보드 스크롤 · 메모 3칸 이름 변경 · 복원 시 수필/메모/편지 폴더 자동 매핑
 - **`.mdw` 백업 변환기**로 예전 일기·일정·수필·편지·설정을 `withme_data.json`으로 복원
-- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.12`, IndexedDB 자동 저장)
+- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.13`, IndexedDB 자동 저장)
 
 ---
 
@@ -174,6 +181,19 @@ py -3 -m http.server 8000
 - 데이터 형식: 기존 `withme_data.json`과 그대로 호환됩니다. 추가된 필드(`diaries[].feelEmoji`, `essays[].kind`, `essays[].folderId`, `letters[].folderId`, `memoFolders`)는 모두 선택 사항이라 옛 파일을 불러와도 그대로 동작합니다.
 
 ---
+
+## 4-0-p. v1.3.13 업데이트 요약 (2026-12-31) — UX 8종 개편 (글씨체 본문 전용 · 설정 데이터 메뉴 · 주간 스와이프 · 월간 배지·미리보기 · 뒤로가기 가드 · 토스트 위쪽 · 아이콘 툴바 · 글 안 사진 직접 삽입)
+
+- **1) 글씨체 4종 — 실제 이름 + 일기·글 본문에만**: `FONT_STACKS`를 `gothic`(`Noto Sans KR`, 라벨 `노토 산스 (기본 고딕)`) · `dodum`(`Gowun Dodum`, `고운돋움`) · `myeongjo`(`Nanum Myeongjo`, `나눔명조`) · `gaegu`(`Gaegu`, `개구체`)로 교체하고 `index.html` Google Fonts 링크도 이 4종(`Gaegu:wght@400;700`·`Gowun+Dodum`·`Nanum+Myeongjo:wght@400;700;800`·`Noto+Sans+KR:wght@400;500;700`)으로 바꿨습니다. `applyTypography()`는 `--font-body`/`--font-ui`를 기본 고딕으로 고정하고 선택한 글씨체를 `--font-content`에만 넣습니다. `styles.css`는 `.read-title`·`.read-content`·`.rt-editor`·쓰기 제목 입력칸·`.entry-title`/`.entry-snippet`(일기·메모 목록)·`.cal-entry`/`.cal-entry-title`/`.cal-entry-preview`·`.cal-list-title`/`.cal-list-snippet`·`.preview-title`/`.preview-summary`·`.font-preview`에만 `var(--font-content)`를 적용합니다. `normalizeFontFamily()`·`FONT_MIGRATE`로 옛 키(`serif`→`myeongjo`·`hand`→`gaegu`·`round`→`dodum`)를 자동 변환하고 `loadSettings()`에서도 정리합니다.
+- **2) 설정 순서 재배치 + 데이터 메뉴 목록**: `renderSettings()`는 ① `#set-start`(시작 화면) → ② `#set-theme`(화면 테마) → ③ `#set-font`(글씨체·글씨 크기) → ④ `#set-data-menu`(목록형: `데이터 가져오기 · 내보내기` / `Google Drive 동기화` / `PDF 내보내기`) → ⑤ 메모 3칸 이름 · 최신 공휴일 · 알림 · 잠금 · 업데이트 내역 · 앱 설치 안내 순서입니다. 목록 행(`data-action="settings-section" data-section="data|drive|pdf"`)을 누르면 `state.ui.settingsSection` 하위 화면(`settingsDataCardHtml`/`settingsDriveCardHtml`/`settingsPdfCardHtml`)으로 들어가고 `← 설정`(`settings-section-back`) 또는 뒤로가기로 돌아옵니다. 기능·버튼·ID(`#set-data`·`#set-drive`·`#set-pdf`·`#drive-sync-summary`·`#print-scope-preview`)는 그대로입니다.
+- **3) 업데이트 내역·앱 설치 안내 간략화**: `APP_CHANGELOG` 17개 버전(`v1.3.13`~`v1.0.0`)의 항목을 짧은 한 줄 목록으로 다듬고, `#set-about`의 긴 버전 설명 문단을 `.about-version` 5줄 목록으로 정리했습니다.
+- **4) 주간 달력 실시간 스와이프 + 다중 일기 줄 수**: `calTouchStart` → `calTouchMove`(dx를 `.cal-slide` 3장의 `translate3d`에 즉시 반영, 가로/세로 축 판정 `CAL_WEEK_AXIS_MIN=6`) → `calTouchEnd`(폭 18%·50px 이상 또는 플릭 `CAL_WEEK_FLICK_V=0.45` → `calWeekSlideCommit`: `transform 180ms cubic-bezier(0.22,1,0.36,1)`로 ±clientWidth까지 → `transitionend`/타이머 → `calWeekSlideFinish` → `calStep`). 임계값 미만은 같은 이징으로 제자리 복귀. 월간 보기는 기존 네이티브 스크롤 + `calSwipeCommit` 보조 유지. 주간 칸의 `.cal-entries--n1/n2/n3`로 본문 줄 수를 자동 조절합니다(1개: 월 4줄·화~일 3줄, 2개: 각 2줄, 3개 이상: 각 1줄, 넘치면 `+N`).
+- **5) 월간 달력 미리보기·개수 배지·제목 확대**: `calDayListHtml()` 행에 `.cal-list-main`(제목 + `.cal-list-snippet` 1줄, 사진 장수·연도 포함) + 태그 1개+N + `읽기 ›`를 출력합니다. 월간 `calCellHtml()`은 일기 2편 이상이면 `.cal-count-badge`(개수)를 날짜 옆에 표시하고, 날짜 칸 제목은 `padding: 1px 2px`·10px(≤380px 9.5px)·`letter-spacing: -0.02em`·`line-height: 1.25`·`word-break: break-all`로 글자 수를 늘렸고 1편일 때 3줄까지 보여 줍니다.
+- **6) 뒤로가기 가드(Chrome User-Activation)**: `navPush()`는 가드 위 앱 항목이 `NAV_MAX_APP_ENTRIES=2` 전이면 `history.pushState({..., armed: true})`로 쌓고 넘으면 `replaceState`로만 갱신합니다. `navArmOnce()`는 현재 항목이 가드이거나 `armed !== true`(앱을 열 때 만든 무제스처 항목)면 사용자 제스처 항목을 한 번 올립니다. `handlePopState()`는 `nav.exiting`이면 무시하고, `navLogicalBack(true)` 실패 시 상태값과 무관하게 `navBottomBack()`(토스트 + 재무장, 2초 안 두 번째는 종료)을 부릅니다. 설정 하위 화면(데이터/Drive/PDF)에서 뒤로가기 → 설정 첫 화면.
+- **7) 토스트 위쪽 + 하단 툴바 아이콘**: `toastUsesTop()`(tool 토스트 · `#rt-editor`가 있는 편집 중 · `visualViewport.height < innerHeight*0.82`)이면 `.toast-root--top`으로 전환하고 `toastTopPx()`(`.rt-toolbar` 바로 아래, 없으면 78~88px)를 인라인 `top`으로 넣습니다. `richBottomBarHtml()`은 카메라·사진·녹음·위치·태그 + `A-`/`A+`(기존 `font-dec`/`font-inc`, `RT_TOOL_NAMES`에 `글씨 작게`/`글씨 크게` 추가) 7개 아이콘 버튼이며 텍스트 라벨(`<span>`)은 없앴습니다(`aria-label`/`title` 유지).
+- **8) 글 안 사진 직접 삽입**: 원인은 `rtInsertHtml()`이 `document.execCommand('insertHTML')`에 의존한 것이었습니다. 안드로이드 Chrome에서는 파일·카메라 선택창을 다녀오면 contenteditable 선택 영역이 풀리고 저장된 `lastRange`도 무효가 되어 `insertHTML`이 빈손으로 돌아오는 일이 있었습니다(반환값이 true여도 DOM에 들어가지 않음). 이제 `rtCaretRangeInEditor()`로 ① 에디터 안의 실제 선택 → ② 편집기 DOM 안에 살아 있는 `lastRange` 순으로 커서 Range를 찾고, `rtInsertAtRange()`가 DOM Range로 직접 노드를 넣습니다. 문단 속 커서면 문단을 커서 뒤에서 둘로 갈라 `[앞 문단][figure.rt-photo-block + 캡션·삭제 ×][뒤 문단 또는 <p><br></p>]`로 blog형 블록을 끼워 넣고 커서를 이어 쓸 문단으로 옮깁니다. 커서가 없으면 맨 끝에 붙습니다. 저장은 기존처럼 `sanitizeRichHtml()`을 거쳐 `contentHtml`에 figure(img+figcaption)로 보존되고 읽기·인쇄·백업·기존 `photos[]`와 호환됩니다. DOM Range를 못 쓰는 환경은 문자열 fallback(`richEditHtml`).
+- **버전·문서**: `APP_VERSION = '1.3.13'`, `sw.js` 캐시 `withme-pwa-v1.3.13`, `APP_CHANGELOG` 맨 앞 `v1.3.13`(17개 버전, 최신 펼침), zip 15개 파일.
+- **검증**: `work/verify_withme_v1313.py`(v1.3.12 테스트 확장 + AE절) · `work/audit_dark_contrast.py`(미달 0건).
 
 ## 4-0-o. v1.3.12 업데이트 요약 (2026-12-31) — UX 9종 패치 (시작 화면 · 자동 PIN · 상위 뒤로가기 · 웹폰트 · badge · 기간 PDF · 헌정 삭제 · 가로 폭 · 툴바 공백)
 
@@ -487,6 +507,7 @@ py -3 -m http.server 8000
 
 ## 8. 검증 메모
 
+- v1.3.13(2026-12-31): 자동 검증 `work/verify_withme_v1313.py` — v1.3.12 회귀 + 글씨체 4종(실제 이름·`--font-content` 본문 전용·`--font-ui` 고정·옛 키 마이그레이션·Google Fonts 링크 교체) · 설정 순서(시작 화면→테마→글씨체→데이터 메뉴)와 목록형 데이터 메뉴 3줄(데이터·Drive·PDF 하위 화면 진입/복귀, Drive 요약·PDF 미리보기·가져오기/내보내기 기능 보존) · 업데이트 내역 17개 버전과 앱 설치 안내 5줄 요약 · 주간 달력 실시간 스와이프(`translate3d`·180ms 이징·임계값/플릭/세로 양보/월간 회귀/연속 스와이프)와 다중 일기 줄 수(`n1/n2/n3` CSS 캐스케이드) · 월간 달력 개수 배지·제목 확대 CSS·하단 목록 본문 미리보기/태그/사진 표시 · 뒤로가기 가드(가드+앱 항목 최대 3칸·`armed` 항목 push·바닥 popstate 토스트+재무장·설정 하위 화면 뒤로가기) · 토스트 위쪽(`toast-root--top`·`toastTopPx`)과 하단 툴바 아이콘 7개(A-/A+ 복원·aria-label 유지) · 글 안 사진 커서 위치 직접 삽입(Range 분할·`<p><br></p>`·커서 이동·sanitize/contentHtml/백업 보존·기존 photos[] 호환) · 다크 대비 감사(미달 0건) · zip 15개 파일 CRC.
 - v1.3.12(2026-12-31): 자동 검증 `work/verify_withme_v1312.py` — v1.3.11 회귀(268개) + 시작 화면 설정(5택·저장·재열기) · PIN 저장 길이(4/5/6자리) 자동 검증·오류 비움·구버전 PIN 호환 · 상위 뒤로가기 계층(모달→달력→라이트박스→검색→하위 화면→시작 화면→토스트→종료, 히스토리 1칸 유지·20회 오간 뒤에도 3번 안에 닫힘) · 웹폰트 링크·FONT_STACKS 우선순위·설정 버튼 미리보기 · badge-96.png 규격(96×96 RGBA·투명 바탕·흰색 단색·알림 옵션·SW 캐시) · PDF 올해/기간 지정·미리보기·날짜 팝업 · 헌정 문구 삭제 · 모바일 가로 폭 CSS 캐스케이드 · 툴바 공백 0px CSS(캐스케이드) · 다크 대비 감사(미달 0건) · zip 15개 파일 CRC. 실기기 안드로이드 Chrome의 실제 알림 표시·웹폰트 로드·하드웨어 뒤로가기 동작은 이 환경에서 확인하지 못했습니다.
 - 변환기: 위드미 `.mdw`(Access 97 / Jet 3, 코드페이지 949, 2,427 페이지)로 검증 —
   일기 428 · 일정 352 · 기념일 56 · 수필 32 · 편지 12 · 기분 8 · 날씨 18 · 검색어 14, 디코딩 대체문자 0, 메모 길이 불일치 0, RTF 472/472 평문 일치.

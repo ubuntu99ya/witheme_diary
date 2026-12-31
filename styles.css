@@ -27,6 +27,8 @@
   --radius-sm: 12px;
 
   --font-body: "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Noto Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-content: "Noto Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif;
   --read-size: 16px;
   --read-lh: 1.85;
 
@@ -610,7 +612,7 @@ textarea.input { resize: vertical; }
 .read-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .read-sub { color: var(--ink-soft); font-size: 13px; margin-top: 4px; }
 .read-content {
-  font-family: var(--font-body);
+  font-family: var(--font-content);
   font-size: var(--read-size);
   line-height: var(--read-lh);
   white-space: pre-wrap;
@@ -642,7 +644,7 @@ textarea.input { resize: vertical; }
 .field-date { flex: 0 1 160px; }
 .content-field { margin-top: 2px; }
 .editor-textarea {
-  font-family: var(--font-body);
+  font-family: var(--font-content);
   font-size: var(--read-size);
   line-height: var(--read-lh);
   min-height: 40vh;
@@ -739,7 +741,7 @@ textarea.input { resize: vertical; }
 .size-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .size-presets small { opacity: 1; font-weight: 600; }
 .font-preview {
-  font-family: var(--font-body);
+  font-family: var(--font-content);
   font-size: var(--read-size);
   line-height: var(--read-lh);
   background: #fbf4e8;
@@ -2551,3 +2553,118 @@ html[data-theme="dark"] .entry-tags .entry-tag.entry-tag-more { background: #222
 .entry-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 html[data-theme="dark"] .entry-thumb { background: #222834; border-color: var(--line); }
 .drive-sync-summary { margin-top: 6px; font-weight: 700; }
+
+/* =========================================================================
+   v1.3.13 업데이트 (2026-12-31) — UX 8종 개편
+   · 글씨체 4종 실제 이름(노토 산스·고운돋움·나눔명조·개구체) + 일기·글 본문에만 적용(앱 UI는 기본 고딕 고정)
+   · 설정: 시작 화면 → 화면 테마 → 글씨체·글씨 크기 → 데이터 메뉴(목록형)
+   · 주간 달력 실시간 스와이프(translate3d) + 다중 일기 줄 수 자동 조절
+   · 월간 달력: 2편 이상 개수 배지 · 날짜 칸 제목 글자수 확대 · 하단 목록 본문 미리보기
+   · 쓰기 화면: 토스트 위쪽 표시 · 하단 툴바 아이콘 7개(글씨 크기 A-/A+ 복원)
+   ========================================================================= */
+
+/* ---- 1) 선택한 글씨체는 일기·수필·메모·편지의 제목과 본문에만 ---- */
+.read-title, .read-content,
+.entry-row.diary-entry .entry-title, .entry-row.diary-entry .entry-snippet,
+.entry-row.memo-row .entry-title, .entry-row.memo-row .entry-snippet,
+.memory-row .entry-title, .memory-row .entry-snippet,
+.cal-entry, .cal-entry-title, .cal-entry-preview,
+.cal-list-title, .cal-list-snippet,
+.preview-title, .preview-summary, .font-preview,
+.editor-form input[data-field="title"][data-input="diary-field"],
+.editor-form input[data-field="title"][data-input="essay-field"],
+.editor-form input[data-field="title"][data-input="letter-field"],
+.area-fields textarea {
+  font-family: var(--font-content);
+}
+body, button, input, select, textarea { font-family: var(--font-ui); }
+.rt-editor, .read-content, .font-preview { font-family: var(--font-content); }
+
+/* ---- 2) 설정 › 데이터 메뉴(목록형) · 하위 화면 ---- */
+.settings-menu { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.settings-menu-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 58px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink);
+}
+.settings-menu-row:hover { border-color: var(--accent); background: var(--accent-soft); }
+.settings-menu-ico { flex: none; font-size: 20px; line-height: 1; width: 26px; text-align: center; }
+.settings-menu-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.settings-menu-txt strong { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.settings-menu-txt small { font-size: 12px; font-weight: 600; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-menu-arrow { flex: none; font-size: 22px; line-height: 1; color: var(--ink-faint); }
+.settings-sub-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.settings-sub-head .page-title { margin: 0; }
+.settings-back-btn { flex: none; }
+html[data-theme="dark"] .settings-menu-row { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .settings-menu-row:hover { background: #222834; }
+
+/* ---- 3) 앱 설치 안내 버전 요약 목록 ---- */
+.about-version { margin: 4px 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.about-version li { font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+
+/* ---- 4) 주간 달력: 다중 일기 본문 줄 수 자동 조절 ----
+   1개: 월 4줄 · 화~일 3줄 / 2개: 각 2줄 / 3개 이상: 각 1줄 */
+.cal-cell--week .cal-entries--week .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 3; }
+.cal-cell--week.cal-cell--mon .cal-entries--week .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 4; }
+.cal-cell--week .cal-entries--n2 .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 2; }
+.cal-cell--week .cal-entries--n3 .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 1; }
+.cal-cell--sun .cal-entries--week .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 3; }
+.cal-cell--sun.cal-cell--week .cal-entries--n2 .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 2; }
+.cal-cell--sun.cal-cell--week .cal-entries--n3 .cal-entry-btn--blog .cal-entry-preview { -webkit-line-clamp: 1; }
+
+/* ---- 5) 월간 달력: 날짜 칸 제목 글자수 확대 + 2편 이상 개수 배지 ---- */
+.cal-cell--month .cal-entry {
+  padding: 1px 2px;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  border-radius: 4px;
+  max-height: 1.35em;
+  -webkit-line-clamp: 1;
+  word-break: break-all;
+}
+.cal-cell--month .cal-entries.has-one .cal-entry {
+  -webkit-line-clamp: 3;
+  max-height: 3.85em;
+  white-space: normal;
+}
+.view-calendar .cal-cell--month .cal-entries .cal-entry { font-size: 10px; }
+@media (max-width: 380px) {
+  .cal-cell--month .cal-entry, .view-calendar .cal-cell--month .cal-entries .cal-entry { font-size: 9.5px; }
+}
+.cal-top-marks { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.cal-count-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
+  letter-spacing: 0;
+}
+html[data-theme="dark"] .cal-count-badge { background: #96451c; color: #fff; }
+
+/* ---- 5b) 월간 달력 하단 목록: 제목 + 본문 미리보기 1줄 + 태그 + 사진 표시 ---- */
+.cal-list-row { align-items: center; }
+.cal-list-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cal-list-main .cal-list-title { flex: none; max-width: 100%; }
+.cal-list-snippet { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-list-row .entry-tags { align-self: center; margin-left: 0; max-width: 34%; }
+html[data-theme="dark"] .cal-list-snippet { color: var(--ink-soft); }
+
+/* ---- 7) 토스트 위쪽 표시(키보드에 가리지 않게) + 하단 툴바 아이콘 7개 ---- */
+.toast-root.toast-root--top { top: 78px; bottom: auto; }
+.toast.toast-top { box-shadow: 0 6px 20px rgba(0, 0, 0, .34); }
+.toast.is-out { transform: translateY(6px); }
+.toast-root.toast-root--top .toast.is-out { transform: translateY(-6px); }
+.rt-bottom-bar { gap: 4px; }
+.rt-bottom-bar .rt-bottom-btn {
+  flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 2px !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 800; line-height: 1;
+}
+.rt-bottom-bar .rt-vsep { flex: none; width: 1px; height: 26px; background: var(--line-strong); opacity: .7; }
+.rt-bottom-bar .rt-aa-btn { font-size: 15px; font-weight: 900; letter-spacing: -0.03em; font-family: Georgia, "Times New Roman", serif; }
+@media (max-width: 380px) {
+  .rt-bottom-bar { gap: 3px; }
+  .rt-bottom-bar .rt-bottom-btn { font-size: 17px; min-height: 44px; }
+  .rt-bottom-bar .rt-aa-btn { font-size: 14px; }
+}

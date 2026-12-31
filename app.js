@@ -1,5 +1,5 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.12)
+   위드미일기장(WithMe) PWA — app.js (v1.3.13)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
    · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
@@ -15,6 +15,7 @@
    · v1.3.9: 메인 화면 뒤로가기 종료를 토스트 방식으로 변경(1번째: 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장 · 2초 안에 2번째: 종료) · 종료 확인 모달 제거 · 뒤로가기 닫기 순서에 작은 달력 팝업 추가 · 첫 사용자 제스처 때 가드 재무장(navArmOnce, Back Button Intervention 대응)
    · v1.3.10: 주간 달력이 화면 아래 빈 공간까지 꽉 차게(월 1.12fr·화~일 1fr, 최소 116/104px, 작은 화면은 스크롤) · 일기 보기·쓰기(메모·일정 에디터 포함) 오른쪽에 직접 잡고 끄는 커스텀 스크롤바(터치 영역 26px·썸 8px pill·pointer 이벤트·비례 scrollTop)
    · v1.3.11: 주간 달력 좌우 스와이프 복구 — 세로 스크롤 격자(overflow-y:auto) 안에서도 터치 가로 드래그를 직접 받아 이전/다음 주 슬라이드로 부드럽게 전환(touch-action: pan-y · calTouchStart/End · calSwipeCommit · calSwipeFinish · scrollend)
+   · v1.3.13: 글씨체 4종 실제 이름(노토 산스·고운돋움·나눔명조·개구체)+일기·글 본문에만 적용 · 설정 순서 재배치+데이터 메뉴 목록(가져오기/내보내기·Drive·PDF) · 업데이트 내역·앱 설치 안내 한 줄 요약 · 주간 달력 60fps 실시간 스와이프+다중 일기 줄 수 자동 조절 · 월간 달력 하단 본문 미리보기+2편 이상 개수 배지+제목 글자수 확대 · 뒤로가기 가드(사용자 제스처 pushState) · 토스트 위쪽 표시+하단 툴바 아이콘만+글씨 크기 A-/A+ 복원 · 글 안 사진 커서 위치 직접 삽입(execCommand 대신 Range)
    · 손가는 대로(미분류 폴더 포함, 폴더/목록 스크롤 분리) · PDF로 저장(@media print)
    · IndexedDB 자동 저장 · Service Worker 오프라인 캐시 · 글씨체/크기 · 앱 잠금 · 일기쓰기 알림 · Google Drive 동기화
    · 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM) · 뒤로가기 히스토리 · 블루투스 키보드 스크롤
@@ -703,7 +704,7 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.12';
+  var APP_VERSION = '1.3.13';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
@@ -712,16 +713,24 @@
   var START_TABS = [['home', '홈'], ['diary', '일기'], ['calendar', '달력'], ['schedule', '일정'], ['essay', '메모']];
   var RICH_HISTORY_MAX = 100;
 
-  /* v1.3.12: index.html에서 불러오는 무료 한글 웹폰트(Google Fonts)를 최우선으로 —
-     깔끔한 고딕(Noto Sans KR) · 차분한 명조(Gowun Batang) · 손글씨(Nanum Pen Script) · 둥근 고딕(Jua)이
-     안드로이드 폰에서도 확실히 다르게 보입니다. 오프라인·로드 실패 시 기기 글꼴로 자연스럽게 폴백. */
+  /* v1.3.13: 글씨체 4종 — 실제 이름 그대로(노토 산스 · 고운돋움 · 나눔명조 · 개구체).
+     index.html에서 불러오는 무료 한글 웹폰트(Google Fonts)를 최우선으로 쓰고, 오프라인·로드 실패 시 기기 글꼴로 폴백.
+     선택한 글씨체(--font-content)는 일기·수필·메모·편지의 제목과 본문에만 적용하고,
+     앱 화면(버튼·탭·설정·헤더·달력 요일 등, --font-body/--font-ui)은 깔끔한 기본 고딕으로 고정한다. */
+  var FONT_UI_STACK = '"Noto Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif';
   var FONT_STACKS = {
     gothic: '"Noto Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif',
-    serif: '"Gowun Batang", "고운 바탕", "고운바탕", "Batang", "바탕", "Noto Serif KR", "Noto Serif CJK KR", Georgia, "Times New Roman", serif',
-    hand: '"Nanum Pen Script", "나눔손글씨 펜", "Gaegu", "개구", "Segoe Print", "Comic Sans MS", "Malgun Gothic", "맑은 고딕", cursive',
-    round: '"Jua", "Gowun Dodum", "고운돋움", "Nanum Square Round", "나눔스퀘어라운드", "Nanum Gothic", "나눔고딕", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
+    dodum: '"Gowun Dodum", "고운돋움", "Nanum Gothic", "나눔고딕", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+    myeongjo: '"Nanum Myeongjo", "나눔명조", "Noto Serif KR", "Batang", "바탕", "AppleMyungjo", Georgia, "Times New Roman", serif',
+    gaegu: '"Gaegu", "개구", "Nanum Pen Script", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", cursive'
   };
-  var FONT_LABELS = { gothic: '깔끔한 고딕', serif: '차분한 명조', hand: '손글씨 느낌', round: '둥근 고딕' };
+  var FONT_LABELS = { gothic: '노토 산스 (기본 고딕)', dodum: '고운돋움', myeongjo: '나눔명조', gaegu: '개구체' };
+  /* v1.3.13: v1.3.12까지 저장된 옛 키(serif·hand·round)도 새 4종으로 자동 연결 */
+  var FONT_MIGRATE = { serif: 'myeongjo', hand: 'gaegu', round: 'dodum', batang: 'myeongjo', pen: 'gaegu', gowun: 'dodum', dodum: 'dodum', myeongjo: 'myeongjo', gaegu: 'gaegu', gothic: 'gothic' };
+  function normalizeFontFamily(v) {
+    var k = FONT_MIGRATE[String(v == null ? '' : v)];
+    return (k && FONT_STACKS[k]) ? k : 'gothic';
+  }
 
   /* 오늘기분 이모티콘 목록 (선택 + 텍스트 직접 입력 모두 지원) */
   var FEEL_EMOJIS = [
@@ -952,6 +961,7 @@
     settings: null,
     ui: {
       view: 'home',
+      settingsSection: '',
       locked: false,
       hiddenAt: 0,
       pendingWriteToday: false,
@@ -992,6 +1002,7 @@
       merged.areaLabels = cleanAreaLabels(merged.areaLabels);
       if (merged.showHolidays === undefined || merged.showHolidays === null) merged.showHolidays = true;
       if (merged.theme !== 'dark' && merged.theme !== 'light') merged.theme = 'light';
+      merged.fontFamily = normalizeFontFamily(merged.fontFamily);
       if (!startTabValid(merged.startTab)) merged.startTab = 'home';
       var pl = parseInt(merged.lockPinLength, 10);
       merged.lockPinLength = (pl >= 4 && pl <= 6) ? pl : 0;
@@ -1032,11 +1043,16 @@
   }
   function applyTypography() {
     var s = state.settings;
+    var key = normalizeFontFamily(s.fontFamily);
+    if (s.fontFamily !== key) s.fontFamily = key;
     var size = Math.min(24, Math.max(13, parseInt(s.fontSize, 10) || 16));
-    var stack = FONT_STACKS[s.fontFamily] || FONT_STACKS.gothic;
+    var stack = FONT_STACKS[key] || FONT_STACKS.gothic;
     var lh = size <= 14 ? 1.75 : size <= 17 ? 1.85 : size <= 20 ? 1.95 : 2.05;
     var root = document.documentElement.style;
-    root.setProperty('--font-body', stack);
+    /* v1.3.13: 앱 UI(--font-body/--font-ui)는 기본 고딕 고정, 선택한 글씨체는 글 본문(--font-content)에만 */
+    root.setProperty('--font-ui', FONT_UI_STACK);
+    root.setProperty('--font-body', FONT_UI_STACK);
+    root.setProperty('--font-content', stack);
     root.setProperty('--read-size', size + 'px');
     root.setProperty('--read-lh', String(lh));
     applyTheme();
@@ -1687,6 +1703,31 @@
     if (toolToastEl && toolToastEl.parentNode) toolToastEl.parentNode.removeChild(toolToastEl);
     toolToastEl = null;
   }
+  /* v1.3.13: 키보드·손가락에 가리지 않게 토스트를 위쪽에 띄우는 경우 —
+     툴바 버튼 이름 토스트(kind='tool') · 글쓰기 화면(에디터가 떠 있을 때) · 모바일 키보드가 올라왔을 때(visualViewport). */
+  function toastUsesTop(kind) {
+    if (kind === 'tool') return true;
+    try {
+      if (document.getElementById('rt-editor')) return true;
+      var vv = window.visualViewport;
+      if (vv && window.innerHeight && vv.height > 0 && vv.height < window.innerHeight * 0.82) return true;
+    } catch (e) { /* noop */ }
+    return false;
+  }
+  /* 위쪽 토스트의 세로 위치(px) — .rt-toolbar(고정 서식 툴바) 바로 아래, 없으면 상단 78~88px */
+  function toastTopPx() {
+    var base = 78;
+    try {
+      var tb = document.getElementById('rt-toolbar');
+      if (tb && typeof tb.getBoundingClientRect === 'function') {
+        var r = tb.getBoundingClientRect();
+        if (r && r.height > 0 && r.bottom > 0) return Math.max(64, Math.round(r.bottom + 28));
+      }
+      var vv = window.visualViewport;
+      if (vv && window.innerHeight && vv.height > 0 && vv.height < window.innerHeight * 0.82) return 88;
+    } catch (e) { /* noop */ }
+    return base;
+  }
   function toast(msg, kind, opts) {
     var root = document.getElementById('toast-root');
     if (!root) return;
@@ -1694,13 +1735,19 @@
     var isTool = kind === 'tool';
     /* v1.3.12: 툴바 버튼 이름 토스트는 짧게(약 1.1초) — 기능이 자기 토스트를 띄우면 이름 토스트는 바로 치운다 */
     if (!isTool) dismissToolToast();
+    /* v1.3.13: 편집 중·키보드·툴바 이름 토스트는 화면 위쪽에 (키보드에 가리지 않게) */
+    var topMode = toastUsesTop(kind);
+    try {
+      if (root.classList) { if (topMode) root.classList.add('toast-root--top'); else root.classList.remove('toast-root--top'); }
+      if (root.style) root.style.top = topMode ? (toastTopPx() + 'px') : '';
+    } catch (eTop) { /* noop */ }
     var el = document.createElement('div');
-    el.className = 'toast' + (kind === 'error' ? ' toast-error' : '') + (isTool ? ' toast-tool' : '');
+    el.className = 'toast' + (kind === 'error' ? ' toast-error' : '') + (isTool ? ' toast-tool' : '') + (topMode ? ' toast-top' : '');
     el.textContent = msg;
     root.appendChild(el);
     if (isTool) { dismissToolToast(); toolToastEl = el; }
     var dur = (typeof opts.duration === 'number' && opts.duration > 0) ? opts.duration : 2600;
-    setTimeout(function () { el.classList.add('is-out'); }, dur);
+    setTimeout(function () { if (el.classList) el.classList.add('is-out'); }, dur);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (toolToastEl === el) toolToastEl = null; }, dur + 400);
   }
   function openModal(opts) {
@@ -3081,9 +3128,12 @@
     evs.forEach(function (e) { if (e.type === 'memorial') tips.push('기념일: ' + e.title); else if (e.type === 'schedule') tips.push('일정: ' + e.title); });
 
     var badges = (evs.some(function (e) { return e.type === 'memorial'; }) ? '<span class="cal-star" aria-hidden="true">★</span>' : '');
+    /* v1.3.13: 월간 달력 — 일기가 2편 이상인 날은 날짜 옆에 작은 개수 배지(2, 3…)로 1편/여러 편을 구분 */
+    var countBadge = (!isWeek && ds.length >= 2)
+      ? '<span class="cal-count-badge" title="일기 ' + ds.length + '편" aria-label="일기 ' + ds.length + '편">' + ds.length + '</span>' : '';
     var top = isWeek
       ? '<div class="cal-cell-top cal-cell-top--week"><span class="cal-day cal-day--week">' + esc(dayNum) + '</span><span class="cal-weekday">' + esc(wd) + '</span>' + badges + '</div>'
-      : '<div class="cal-cell-top"><span class="cal-day">' + esc(dayNum) + '</span>' + badges + '</div>';
+      : '<div class="cal-cell-top"><span class="cal-day">' + esc(dayNum) + '</span><span class="cal-top-marks">' + badges + countBadge + '</span></div>';
     var addBtn = isWeek
       ? '<button type="button" class="cal-cell-add" data-action="diary-write-date" data-date="' + esc(iso) + '" aria-label="' + esc(fmtKoDate(iso)) + ' 새 일기 쓰기" title="이 날 일기 쓰기">+</button>'
       : '';
@@ -3124,9 +3174,10 @@
       }
       if (evs.length > maxEv) evHtml += '<span class="cal-ev-more">+' + (evs.length - maxEv) + '</span>';
     }
+    var entriesCls = 'cal-entries' + (isWeek ? (' cal-entries--week' + (ds.length ? ' cal-entries--n' + Math.min(ds.length, 3) : '')) : (ds.length === 1 ? ' has-one' : ''));
     return '<div class="' + cls + '" data-action="diary-cal-select" data-date="' + iso + '" title="' + esc(tips.join(' / ')) + '" role="button" tabindex="0">' +
       top +
-      '<div class="cal-entries' + (ds.length === 1 ? ' has-one' : '') + '">' + entriesHtml + '</div>' +
+      '<div class="' + entriesCls + '">' + entriesHtml + '</div>' +
       '<div class="cal-events">' + evHtml + '</div>' +
       addBtn +
       '</div>';
@@ -3261,7 +3312,19 @@
    * 가로 드래그는 아래 calTouchStart/calTouchEnd가 받아 이전 | 현재 | 다음 주 슬라이드로 부드럽게 미끄러뜨린 뒤
    * calStep(dir)로 주를 바꾼다(연·월 선택과 주 범위 라벨도 함께 갱신).
    * 월간 보기는 기존처럼 네이티브 가로 스크롤 캐러셀이 처리하고(스크롤 폭이 없을 때만 JS가 보조). */
-  var CAL_SWIPE_ANIM_MS = 280;
+  var CAL_SWIPE_ANIM_MS = 280; /* 월간 보조(네이티브 가로 스크롤이 없을 때) 전환 시간 */
+  /* v1.3.13: 주간 달력 60fps 실시간 스와이프 —
+     · touchstart에서 시작점 기록 → touchmove에서 손가락 dx를 3장 슬라이드(.cal-slide)의 translate3d에 즉시 반영(실시간으로 따라옴)
+     · 손을 떼면 폭의 18% 또는 50px 이상, 또는 빠른 플릭(|dx|/dt ≥ 0.45px/ms)이면
+       transition: transform 180ms cubic-bezier(0.22,1,0.36,1)로 화면 밖까지 미끄러뜨린 뒤 calStep(dir)로 주 전환
+     · 임계값 미만이면 같은 이징으로 제자리 복귀
+     · 세로 드래그(axis='y')는 건드리지 않아 격자의 세로 스크롤을 방해하지 않는다(touch-action: pan-y) */
+  var CAL_WEEK_SLIDE_MS = 180;
+  var CAL_WEEK_SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  var CAL_WEEK_COMMIT_RATIO = 0.18;
+  var CAL_WEEK_COMMIT_MIN = 50;
+  var CAL_WEEK_FLICK_V = 0.45;
+  var CAL_WEEK_AXIS_MIN = 6;
   /* 이 캐러셀을 JS가 직접 넘겨야 하는가? (주간: 네이티브 스크롤이 움직이지 않았으면 직접 · 월간: 가로 스크롤 폭이 없을 때만) */
   function calSwipeNeedsJs(el, startScrollLeft) {
     if (!el) return false;
@@ -3286,7 +3349,7 @@
     if (el && el.dataset) { try { delete el.dataset.calSwiping; } catch (e) { el.dataset.calSwiping = ''; } }
     return calStep(dir);
   }
-  /* 한 번 밀면 이웃 슬라이드로 부드럽게 이동(scrollTo smooth)한 뒤 주를 바꾼다 */
+  /* 월간 보조: 한 번 밀면 이웃 슬라이드로 부드럽게 이동(scrollTo smooth)한 뒤 월을 바꾼다 */
   function calSwipeCommit(el, dir) {
     if (!el || !dir) return 0;
     var w = Number(el.clientWidth) || 0;
@@ -3307,18 +3370,107 @@
     catch (e) { calSwipeFinish(el, dir); }
     return dir;
   }
+  /* ---- v1.3.13 주간 실시간 스와이프 도우미 ---- */
+  function calWeekIsWeek(el) { return !!(el && el.dataset && el.dataset.calKind === 'week'); }
+  function calWeekSlides(el) {
+    if (!el || typeof el.querySelectorAll !== 'function') return [];
+    try { return Array.prototype.slice.call(el.querySelectorAll('.cal-slide')); } catch (e) { return []; }
+  }
+  /* 3장 슬라이드를 dx만큼 translate3d로 이동 (animate=true면 180ms 이징 전환) */
+  function calWeekSlideTransform(el, dx, animate) {
+    var slides = calWeekSlides(el);
+    for (var i = 0; i < slides.length; i++) {
+      var s = slides[i];
+      if (!s || !s.style) continue;
+      s.style.transition = animate ? ('transform ' + CAL_WEEK_SLIDE_MS + 'ms ' + CAL_WEEK_SLIDE_EASE) : 'none';
+      s.style.transform = dx ? ('translate3d(' + Math.round(dx) + 'px,0,0)') : '';
+    }
+    return slides.length;
+  }
+  function calWeekSlideFinish(el, dir, moved) {
+    if (calSwipeAnimTimer) { clearTimeout(calSwipeAnimTimer); calSwipeAnimTimer = null; }
+    if (el && el.dataset) { try { delete el.dataset.calSwiping; } catch (e) { el.dataset.calSwiping = ''; } }
+    if (!moved) { calWeekSlideTransform(el, 0, false); return 0; }
+    return calStep(dir);
+  }
+  function calWeekSlideCommit(el, dir) {
+    if (!el || !dir) return 0;
+    var w = Number(el.clientWidth) || 0;
+    if (!(w > 0)) return calStep(dir); /* 폭을 모르면 바로 주 전환 */
+    if (el.dataset) el.dataset.calSwiping = '1';
+    var target = dir > 0 ? -w : w;
+    if (calSwipeAnimTimer) clearTimeout(calSwipeAnimTimer);
+    calSwipeAnimTimer = setTimeout(function () { calWeekSlideFinish(el, dir, true); }, CAL_WEEK_SLIDE_MS + 10);
+    var slides = calWeekSlides(el);
+    if (slides.length && slides[0] && slides[0].style) {
+      calWeekSlideTransform(el, target, true);
+      if (typeof slides[0].addEventListener === 'function') {
+        try {
+          slides[0].addEventListener('transitionend', function () {
+            if (el.dataset && el.dataset.calSwiping) calWeekSlideFinish(el, dir, true);
+          }, { once: true });
+        } catch (e) { /* noop */ }
+      }
+    } else {
+      /* 슬라이드 DOM이 없는 환경 → 바로 주 전환 */
+      calWeekSlideFinish(el, dir, true);
+    }
+    return dir;
+  }
   var calTouch = null;
   function calTouchStart(ev) {
     var car = ev && ev.target && ev.target.closest ? ev.target.closest('#cal-carousel') : null;
     if (!car || !ev.touches || !ev.touches.length) { calTouch = null; return null; }
-    calTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, el: car, scrollLeft: Number(car.scrollLeft) || 0 };
+    if (calWeekIsWeek(car) && car.dataset && car.dataset.calSwiping) return null; /* 전환 애니메이션 중에는 새 터치 무시 */
+    var week = calWeekIsWeek(car);
+    calTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, el: car, scrollLeft: Number(car.scrollLeft) || 0,
+      t: Date.now(), axis: '', dx: 0, week: week };
     return calTouch;
+  }
+  function calTouchMove(ev) {
+    if (!calTouch || !calTouch.week) return 0;
+    var t0 = calTouch;
+    var ch = ev && ev.touches && ev.touches[0];
+    if (!ch) return 0;
+    var dx = ch.clientX - t0.x, dy = ch.clientY - t0.y;
+    t0.dx = dx;
+    if (!t0.axis) {
+      if (Math.abs(dx) < CAL_WEEK_AXIS_MIN && Math.abs(dy) < CAL_WEEK_AXIS_MIN) return 0;
+      /* 가로가 세로보다 뚜렷할 때만 스와이프로 판정 — 세로 스크롤은 격자에 양보 */
+      t0.axis = (Math.abs(dx) > Math.abs(dy) * 1.2) ? 'x' : 'y';
+      if (t0.axis === 'x' && t0.el && t0.el.dataset) { try { t0.el.dataset.calSwiping = '1'; } catch (e) { t0.el.dataset.calSwiping = 'x'; } }
+    }
+    if (t0.axis !== 'x') return 0;
+    /* 손가락 이동 거리 dx를 즉시 translate3d로 반영(실시간 60fps 따라오기) */
+    calWeekSlideTransform(t0.el, dx, false);
+    return dx;
   }
   function calTouchEnd(ev) {
     if (!calTouch) return 0;
     var t0 = calTouch; calTouch = null;
-    if (t0.el && t0.el.dataset && t0.el.dataset.calSwiping) return 0;
     var ch = ev && ev.changedTouches && ev.changedTouches[0];
+    if (t0.week) {
+      if (!ch || t0.axis !== 'x') { calWeekSlideFinish(t0.el, 0, false); return 0; }
+      var dxw = ch.clientX - t0.x, dyw = ch.clientY - t0.y;
+      var w = Number(t0.el.clientWidth) || 0;
+      var dt = Math.max(1, Date.now() - (t0.t || Date.now()));
+      var velocity = Math.abs(dxw) / dt;
+      var far = Math.abs(dxw) >= Math.max(CAL_WEEK_COMMIT_MIN, w * CAL_WEEK_COMMIT_RATIO);
+      var flick = velocity >= CAL_WEEK_FLICK_V && Math.abs(dxw) >= 24;
+      if (Math.abs(dxw) < Math.abs(dyw) * 1.4 || (!far && !flick)) {
+        /* 임계값 미만 → 제자리로 부드럽게 복귀 */
+        calWeekSlideTransform(t0.el, 0, true);
+        if (calSwipeAnimTimer) clearTimeout(calSwipeAnimTimer);
+        calSwipeAnimTimer = setTimeout(function () { calWeekSlideFinish(t0.el, 0, false); }, CAL_WEEK_SLIDE_MS + 10);
+        return 0;
+      }
+      var dirw = dxw > 0 ? -1 : 1;
+      /* 네이티브 스크롤이 대신 움직인 경우(넓은 터치스크린 등)는 양보 */
+      if (!calSwipeNeedsJs(t0.el, t0.scrollLeft)) { calWeekSlideFinish(t0.el, 0, false); return 0; }
+      return calWeekSlideCommit(t0.el, dirw);
+    }
+    /* 월간 보기: 네이티브 가로 스크롤이 처리(스크롤 폭이 없을 때만 JS 보조) */
+    if (t0.el && t0.el.dataset && t0.el.dataset.calSwiping) return 0;
     if (!ch) return 0;
     var dir = calSwipeDirection(ch.clientX - t0.x, ch.clientY - t0.y);
     if (!dir) return 0;
@@ -3358,7 +3510,7 @@
     '</div>';
   }
   function diaryCalToolbarHtml() { return calTopbarHtml(); }
-  /* 월간 달력 아래 목록: 선택한 날짜의 '글 제목만' (본문 요약 없음). 여기서 글을 눌러 읽기 */
+  /* 월간 달력 아래 목록: 선택한 날짜의 일기 — 제목 + 본문 미리보기 1줄(일기 목록처럼) + 태그 1개+N · 사진 있음 표시. 여기서 글을 눌러 읽기 */
   function calDayListHtml() {
     var ui = state.ui.diary;
     var monthStr = ui.month || todayISO().slice(0, 7);
@@ -3369,8 +3521,15 @@
     var hol = showEvent ? holidayOn(iso) : '';
     var rows = ds.map(function (d) {
       var activeRow = (ui.selectedId === d.id && ui.mode === 'read');
+      var plain = snippet(plainOf(d), 90);
+      var phN = diaryAllPhotos(d).length;
+      var snippetLine = d.date.slice(0, 4) + (phN ? ' · 📷 ' + phN + '장' : '') + (plain ? ' · ' + plain : '');
       return '<button type="button" class="cal-list-row' + (activeRow ? ' is-active' : '') + '" data-action="diary-cal-entry" data-date="' + iso + '" data-id="' + esc(d.id) + '">' +
-        '<span class="cal-list-title">' + esc(diaryDisplayTitle(d)) + '</span>' +
+        '<span class="cal-list-main">' +
+          '<span class="cal-list-title">' + esc(diaryDisplayTitle(d)) + '</span>' +
+          '<span class="cal-list-snippet">' + esc(snippetLine) + '</span>' +
+        '</span>' +
+        diaryListTagsHtml(d.tags) +
         '<span class="cal-list-open">읽기 ›</span></button>';
     }).join('');
     var evRows = showEvent ? (function () {
@@ -3454,12 +3613,13 @@
   /* v1.3.12 리치 툴바 재배치 —
    *   · 위쪽 기본 줄: 실행취소(↩) · 다시실행(↪) · 진하게(B) · 기울이기(I) · 취소선(S) · 밑줄(U) · 글자색 · 배경색 · ＋(더 보기)
    *   · ＋ 더 보기 줄: 나머지 서식 도구 전부(정렬 · 번호/점 목록 · 인용 · 코드 · 들여쓰기/내어쓰기 · 링크 · 서식 지우기)
-   *   · 하단 툴바(richBottomBarHtml): 카메라 · 사진 · 녹음 · 위치 · 태그
-   *   · 버튼을 누르면 짧은 이름 토스트(약 1.1초) — 기능 토스트가 뜨면 이름 토스트는 바로 치운다. */
+   *   · 하단 툴바(richBottomBarHtml): v1.3.13부터 글자 없는 아이콘 7개 — 카메라 · 사진 · 녹음 · 위치 · 태그 · 글씨 작게(A-) · 글씨 크게(A+)
+   *   · 버튼을 누르면 짧은 이름 토스트(약 1.1초, 위쪽 표시) — 기능 토스트가 뜨면 이름 토스트는 바로 치운다. */
   var RT_TOOL_NAMES = {
     'rt-undo': '실행취소', 'rt-redo': '다시실행', 'rt-format-toggle': '더 보기',
     'rt-code': '코드 블록', 'rt-quote': '인용구', 'rt-link': '링크',
-    'rt-record': '녹음', 'rt-location': '위치', 'rt-tag-add': '태그'
+    'rt-record': '녹음', 'rt-location': '위치', 'rt-tag-add': '태그',
+    'font-dec': '글씨 작게', 'font-inc': '글씨 크게'
   };
   var RT_CMD_NAMES = {
     bold: '진하게', italic: '기울이기', underline: '밑줄', strikeThrough: '취소선',
@@ -3518,15 +3678,19 @@
       '</div>' +
     '</div>';
   }
-  /* v1.3.12: 쓰기 화면 하단 툴바 — 카메라 · 사진 · 녹음 · 위치 · 태그 (첨부 도구 5개, 360px 폭에서도 한 줄) */
+  /* v1.3.13: 쓰기 화면 하단 툴바 — 이름(텍스트) 없이 깔끔한 아이콘 7개
+     (카메라 · 사진 · 녹음 · 위치 · 태그 + 글씨 작게 A- · 글씨 크게 A+). 접근성용 title·aria-label은 유지. */
   function richBottomBarHtml() {
     var recState = state.ui.rec && state.ui.rec.state || 'idle';
-    return '<div class="rt-bottom-bar" id="rt-bottom-bar" role="toolbar" aria-label="첨부 도구">' +
-      '<label class="rt-btn file-btn rt-labeled rt-bottom-btn" title="카메라로 찍어 넣기" aria-label="카메라로 찍어 넣기" data-toast="카메라">📷<span>카메라</span><input type="file" accept="image/*" capture="environment" data-change="rt-camera-input" hidden></label>' +
-      '<label class="rt-btn file-btn rt-labeled rt-bottom-btn" title="사진 넣기" aria-label="사진 넣기" data-toast="사진">🖼<span>사진</span><input type="file" accept="image/*" multiple data-change="rt-photo-input" hidden></label>' +
-      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn' + (recState !== 'idle' ? ' is-rec' : '') + '" data-action="rt-record" title="녹음 시작 (일시정지·재개·정지)" aria-label="녹음">🎙<span>녹음</span></button>' +
-      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn" data-action="rt-location" title="현재 위치 저장" aria-label="위치">📍<span>위치</span></button>' +
-      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn" data-action="rt-tag-add" title="태그 추가" aria-label="태그 추가">#<span>태그</span></button>' +
+    return '<div class="rt-bottom-bar" id="rt-bottom-bar" role="toolbar" aria-label="첨부 · 글씨 도구">' +
+      '<label class="rt-btn file-btn rt-bottom-btn" title="카메라로 찍어 넣기" aria-label="카메라로 찍어 넣기" data-toast="카메라">📷<input type="file" accept="image/*" capture="environment" data-change="rt-camera-input" hidden></label>' +
+      '<label class="rt-btn file-btn rt-bottom-btn" title="사진 넣기" aria-label="사진 넣기" data-toast="사진">🖼<input type="file" accept="image/*" multiple data-change="rt-photo-input" hidden></label>' +
+      '<button type="button" class="rt-btn rt-bottom-btn' + (recState !== 'idle' ? ' is-rec' : '') + '" data-action="rt-record" title="녹음 시작 (일시정지·재개·정지)" aria-label="녹음">🎙</button>' +
+      '<button type="button" class="rt-btn rt-bottom-btn" data-action="rt-location" title="현재 위치 저장" aria-label="위치">📍</button>' +
+      '<button type="button" class="rt-btn rt-bottom-btn" data-action="rt-tag-add" title="태그 추가" aria-label="태그 추가">#</button>' +
+      '<span class="rt-vsep" aria-hidden="true"></span>' +
+      '<button type="button" class="rt-btn rt-bottom-btn rt-aa-btn" data-action="font-dec" title="글씨 작게" aria-label="글씨 작게">A-</button>' +
+      '<button type="button" class="rt-btn rt-bottom-btn rt-aa-btn" data-action="font-inc" title="글씨 크게" aria-label="글씨 크게">A+</button>' +
     '</div>';
   }
   function richMetaChipsHtml(dr) {
@@ -3645,16 +3809,143 @@
       return true;
     } catch (e) { return false; }
   }
+  /* v1.3.13: 커서가 지금 어디에 있는지 — ① 에디터 안의 실제 선택 → ② 파일 선택창을 여느라 포커스를 잃기 전에 기억해 둔 마지막 커서(lastRange).
+     (안드로이드 Chrome은 파일/카메라 선택창을 다녀오면 선택 영역이 풀려서 execCommand(insertHTML)가 빈손으로 돌아오는 일이 많았다) */
+  function rtCaretRangeInEditor(editor) {
+    try {
+      if (typeof window.getSelection === 'function') {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          var r = sel.getRangeAt(0);
+          if (r && editor.contains && editor.contains(r.commonAncestorContainer)) return r;
+        }
+      }
+    } catch (e) { /* noop */ }
+    try {
+      var lr = state.ui.rich && state.ui.rich.lastRange;
+      if (lr && editor.contains && editor.contains(lr.commonAncestorContainer)) return lr;
+    } catch (e2) { /* noop */ }
+    return null;
+  }
+  var RICH_BLOCK_TAGS = { P: 1, DIV: 1, LI: 1, BLOCKQUOTE: 1, PRE: 1, FIGURE: 1, H1: 1, H2: 1, H3: 1, H4: 1 };
+  function rtClosestBlock(node, editor) {
+    var n = node;
+    while (n && n !== editor) {
+      if (n.nodeType === 1 && RICH_BLOCK_TAGS[String(n.tagName || '').toUpperCase()]) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function rtSetCaretInside(node, atEnd) {
+    try {
+      var editor = document.getElementById('rt-editor');
+      if (editor && typeof editor.focus === 'function') editor.focus();
+      if (!node || typeof document.createRange !== 'function') return false;
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (!sel) return false;
+      var r = document.createRange();
+      r.selectNodeContents(node);
+      r.collapse(!!atEnd);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      saveRichSelection();
+      return true;
+    } catch (e) { return false; }
+  }
+  function rtSetCaretAfterNode(node) {
+    try {
+      if (!node || !node.parentNode || typeof document.createRange !== 'function') return false;
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (!sel) return false;
+      var r = document.createRange();
+      r.setStartAfter(node);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      saveRichSelection();
+      return true;
+    } catch (e) { return false; }
+  }
+  /* v1.3.13: 커서 위치에 HTML을 DOM Range로 직접 삽입(execCommand 의존 제거).
+     · 인라인(링크·녹음 등)은 커서 자리에 그대로 넣고 커서를 그 뒤로 옮긴다.
+     · 블록(figure·pre·blockquote·p…)을 문단(p/div/li…) 안 커서 자리에 넣으면, 원래 문단을 커서 뒤에서 둘로 갈라
+       [앞 문단] [사진 블록] [뒤 문단(또는 빈 문단)] 순서로 끼워 넣는다(블로그형 자유 삽입). 뒤에 이어 쓸 글이 있으면
+       빈 문단을 만들지 않고 그 문단의 첫 자리로 커서를 옮긴다. */
+  function rtInsertAtRange(editor, range, html) {
+    var holder = document.createElement('div');
+    holder.innerHTML = html;
+    var nodes = [];
+    while (holder.firstChild) nodes.push(holder.removeChild(holder.firstChild));
+    if (!nodes.length) return false;
+    var first = nodes[0];
+    var blockLevel = !!(first && first.nodeType === 1 && RICH_BLOCK_TAGS[String(first.tagName || '').toUpperCase()]);
+    var block = rtClosestBlock(range.startContainer, editor);
+    if (!blockLevel) {
+      range.deleteContents();
+      var fragIn = document.createDocumentFragment();
+      for (var i = 0; i < nodes.length; i++) fragIn.appendChild(nodes[i]);
+      range.insertNode(fragIn);
+      rtSetCaretAfterNode(nodes[nodes.length - 1]);
+      return true;
+    }
+    if (block && block !== editor) {
+      var afterBlock = null;
+      try {
+        afterBlock = block.cloneNode(false);
+        var tail = document.createRange();
+        tail.setStart(range.startContainer, range.startOffset);
+        tail.setEnd(block, block.childNodes.length);
+        afterBlock.appendChild(tail.extractContents());
+      } catch (eSplit) { afterBlock = null; range.deleteContents(); }
+      var tailText = afterBlock ? String(afterBlock.textContent || '').replace(/\u200b/g, '').trim() : '';
+      var tailRich = !!(afterBlock && afterBlock.querySelector && afterBlock.querySelector('img,audio,figure'));
+      var hasTail = !!(tailText || tailRich);
+      var insertNodes = nodes.slice();
+      /* 뒤에 이어 쓸 내용이 있으면 맨 끝 빈 문단(<p><br></p>)은 빼고 뒤 문단에 그대로 이어 쓴다 */
+      if (hasTail && insertNodes.length > 1) {
+        var lastCandidate = insertNodes[insertNodes.length - 1];
+        if (lastCandidate && lastCandidate.nodeType === 1 && String(lastCandidate.tagName || '').toUpperCase() === 'P'
+            && !String(lastCandidate.textContent || '').trim()) {
+          insertNodes.pop();
+        }
+      }
+      var parent = block.parentNode || editor;
+      var ref = block.nextSibling;
+      for (var j = 0; j < insertNodes.length; j++) parent.insertBefore(insertNodes[j], ref);
+      if (hasTail) parent.insertBefore(afterBlock, ref);
+      /* 커서: 뒤 문단이 있으면 그 첫 자리, 없으면 마지막에 넣은 빈 문단(또는 사진 블록 바로 뒤) */
+      var caretTarget = hasTail ? afterBlock : (insertNodes.length ? insertNodes[insertNodes.length - 1] : null);
+      if (caretTarget && caretTarget.nodeType === 1 && String(caretTarget.tagName || '').toUpperCase() === 'P') rtSetCaretInside(caretTarget, false);
+      else if (caretTarget === afterBlock) rtSetCaretInside(afterBlock, false);
+      else if (caretTarget) rtSetCaretAfterNode(caretTarget);
+      return true;
+    }
+    /* 커서가 문단 밖(에디터 바로 아래)일 때: 커서 자리에 블록들을 그대로 넣고 커서를 마지막 블록 뒤로 */
+    range.deleteContents();
+    var fragB = document.createDocumentFragment();
+    for (var k = 0; k < nodes.length; k++) fragB.appendChild(nodes[k]);
+    range.insertNode(fragB);
+    var lastB = nodes[nodes.length - 1];
+    if (lastB && String(lastB.tagName || '').toUpperCase() === 'P') rtSetCaretInside(lastB, false);
+    else rtSetCaretAfterNode(lastB);
+    return true;
+  }
   function rtInsertHtml(html) {
     if (!html) return false;
-    restoreRichSelection();
-    var done = false;
-    if (typeof document.execCommand === 'function') {
-      try { done = document.execCommand('insertHTML', false, html); } catch (e) { done = false; }
-    }
-    if (!done) {
-      var el = document.getElementById('rt-editor');
-      if (el) el.innerHTML = sanitizeRichHtml(el.innerHTML + html);
+    var editor = document.getElementById('rt-editor');
+    if (!editor) return false;
+    var ok = false;
+    try {
+      var range = rtCaretRangeInEditor(editor);
+      if (range && typeof document.createRange === 'function' && typeof document.createDocumentFragment === 'function' && typeof document.createElement === 'function') {
+        ok = rtInsertAtRange(editor, range, html);
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      /* DOM Range를 쓸 수 없는 환경(테스트 스텁 등): 문자열로 이어 붙임 — 편집 도구(삭제 ×·캡션)가 유지되도록 richEditHtml 사용 */
+      editor.innerHTML = richEditHtml(String(editor.innerHTML || '') + html);
+      var pmid = /<figure[^>]*data-photo-id="([A-Za-z0-9_-]+)"/.exec(html);
+      if (pmid) { try { placeCaretAfterPhotoBlock(pmid[1]); } catch (eP) { /* noop */ } }
     }
     syncRichDraftFromDom();
     richPushHistory();
@@ -3725,8 +4016,8 @@
           return ph;
         }).then(function (ph) {
           var photo = { id: newId('photo'), mime: ph.mime, data: ph.data, w: ph.w, h: ph.h };
+          /* v1.3.13: 커서 위치(없으면 맨 끝)에 블로그형 사진 블록 + 아래 빈 문단을 바로 삽입 — rtInsertHtml이 커서도 옮겨 준다 */
           rtInsertHtml(inlinePhotoHtml(photo));
-          placeCaretAfterPhotoBlock(photo.id);
           added += 1;
         }).catch(function () { failed += 1; });
       });
@@ -6024,109 +6315,114 @@
    * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
-    { version: '1.3.12', date: '2026-12-31', title: 'UX 패치 — 시작 화면·자동 PIN·상위 뒤로가기·웹폰트·기간 PDF·툴바 재배치·목록 태그', items: [
-      '설정 › 시작 화면(첫 화면)에서 홈·일기·달력·일정·메모 중 앱을 열 때 가장 먼저 보일 화면을 고를 수 있습니다. 앱을 처음 열거나 새로고침하면 그 화면부터 열립니다.',
-      '잠금 화면: 저장된 PIN의 실제 길이(4~6자리)까지 입력하면 확인 버튼을 누르지 않아도 바로 검증해 열립니다. 틀리면 오류 안내와 함께 입력값을 비웁니다. 일반 비밀번호는 기존처럼 확인/엔터로 엽니다.',
-      '뒤로가기: 지나온 탭·날짜를 하나씩 되감지 않고 상위 화면으로 바로 올라갑니다. 모달·작은 달력·사진 크게 보기·검색은 먼저 닫고, 일기·메모·수필·편지·일정 상세/작성/수정 화면은 소속 탭 목록으로, 다른 탭이나 설정은 시작 화면으로 한 번에 이동합니다. 시작 화면에서는 뒤로가기 두 번(토스트)으로 종료합니다.',
-      '글씨체 4종(깔끔한 고딕·차분한 명조·손글씨 느낌·둥근 고딕)에 무료 한글 웹폰트(Noto Sans KR·Gowun Batang·Nanum Pen Script·Jua)를 연결해 안드로이드 폰에서도 확실히 다르게 보입니다. 설정의 각 버튼 글씨로 미리 볼 수 있고, 오프라인일 때는 기기 글꼴로 표시됩니다.',
-      '일기쓰기 알림의 안드로이드 상단 상태바 아이콘용 흰색 하트 실루엣(badge-96.png, 투명 배경)을 추가했습니다.',
-      'PDF 내보내기에 올해 일기·기간 직접 지정을 추가했습니다. 시작일·종료일을 YYYY-MM-DD 한 줄 입력이나 작은 달력으로 고르고, 선택한 범위의 일기 편수를 미리 확인할 수 있습니다.',
-      '앱 설치 안내 맨 위의 헌정 문구 한 줄을 삭제했습니다.',
-      '모바일 일기 보기·쓰기 화면의 좌우 여백을 줄여 본문 가로 폭을 넓혔습니다. (왼쪽 11px · 오른쪽 7px, 오른쪽 스크롤바와 겹치지 않음)',
-      '일기 쓰기 화면을 스크롤할 때 서식/작업 툴바와 맨 위 일기쓰기 바 사이에 생기던 빈 공백을 없애 두 바가 0px 틈 없이 붙어 있게 했습니다.',
-      '일기 쓰기 서식 툴바를 새로 배치했습니다. 위쪽 기본 줄은 실행취소·다시실행·진하게·기울이기·취소선·밑줄·글자색·배경색·＋(더 보기)이고, ＋ 더 보기 줄에는 정렬·번호/점 목록·인용·코드·들여쓰기/내어쓰기·링크·서식 지우기가 모두 들어 있습니다.',
-      '쓰기 화면 하단 툴바에는 카메라·사진·녹음·위치·태그 5개를 한 줄로 옮겼습니다.',
-      '툴바 버튼을 누르면 버튼 이름(실행취소·다시실행·진하게·사진·녹음 등)이 약 1.1초 동안 짧게 토스트로 표시됩니다.',
-      '일기 목록의 태그는 오른쪽 하단에 고정해 한 개만 보여 주고, 태그가 더 있으면 +N(예: #7Days +2)으로 표시합니다.',
-      '홈 화면 그날의 추억 카드에 사진이 첨부된 일기면 오른쪽에 작은 정사각 썸네일(44px)이 보입니다.',
-      '설정 › Google Drive 동기화 카드에 마지막 동기화 시각과 로컬 일기 수 / 드라이브 일기 수를 한 줄로 보여 줍니다.',
-      '설정 › 업데이트 내역에 v1.3.12를 추가했습니다(v1.3.12~v1.0.0).'
+    { version: '1.3.13', date: '2026-12-31', title: 'UX 8종 개편 — 글씨체 · 설정 메뉴 · 달력 · 사진', items: [
+      '글씨체 4종을 실제 이름(노토 산스·고운돋움·나눔명조·개구체)으로 바꿨습니다.',
+      '고른 글씨체는 일기·수필·메모·편지의 제목과 본문에만 적용되고, 앱 화면은 기본 고딕으로 유지됩니다.',
+      '설정 순서를 시작 화면 → 화면 테마 → 글씨체·글씨 크기로 바꿨습니다.',
+      '데이터 가져오기·내보내기 / Google Drive 동기화 / PDF 내보내기를 한 목록으로 묶어 눌러서 들어가게 했습니다.',
+      '업데이트 내역과 앱 설치 안내의 버전 설명을 짧은 한 줄 목록으로 정리했습니다.',
+      '주간 달력 스와이프를 손가락을 따라 실시간으로 움직이게 고쳤습니다.',
+      '주간 달력에서 일기가 1개면 월 4줄·화~일 3줄, 2개면 각 2줄, 3개 이상이면 각 1줄로 본문을 줄입니다.',
+      '월간 달력에서 날짜를 누르면 아래 목록에 본문 미리보기·태그·사진 표시가 함께 나옵니다.',
+      '월간 달력에서 일기가 2개 이상인 날은 개수 배지(2, 3…)로 구분됩니다.',
+      '월간 달력 날짜 칸의 제목 글자 수를 늘렸습니다(1개면 3줄까지).',
+      '뒤로가기를 누를 때 앱이 바로 닫히지 않고 「한 번 더 누르면 종료됩니다.」 안내가 뜨도록 가드를 보강했습니다.',
+      '글쓰기 토스트를 키보드 위쪽에 띄워 잘 보이게 했습니다.',
+      '쓰기 화면 하단 툴바를 아이콘만으로 정리하고 글씨 크기(A-·A+) 버튼을 되살렸습니다.',
+      '사진·카메라로 고른 사진이 커서 위치에 블로그형 사진 블록으로 바로 들어가고, 그 아래에 이어 쓸 빈 줄이 생깁니다.',
+      '설정 › 업데이트 내역에 v1.3.13을 추가했습니다(v1.3.13~v1.0.0).'
+    ] },
+    { version: '1.3.12', date: '2026-12-31', title: 'UX 패치 — 시작 화면 · 자동 PIN · 웹폰트 · 기간 PDF', items: [
+      '설정에서 시작 화면(홈·일기·달력·일정·메모)을 고를 수 있습니다.',
+      'PIN은 정해진 자리(4~6자리)까지 넣으면 확인 버튼 없이 바로 열립니다.',
+      '뒤로가기는 지나온 화면을 되감지 않고 상위 화면으로 바로 올라갑니다.',
+      '글씨체 4종에 무료 한글 웹폰트를 연결했습니다.',
+      '일기쓰기 알림의 상태바 아이콘(badge)을 추가했습니다.',
+      'PDF 내보내기에 올해·기간 직접 지정을 넣었습니다.',
+      '앱 설치 안내의 헌정 문구 한 줄을 지웠습니다.',
+      '모바일 일기 보기·쓰기 화면의 좌우 여백을 줄였습니다.',
+      '쓰기 툴바와 위 바 사이의 빈 공백을 없앴습니다.',
+      '서식 툴바를 두 줄로 재배치하고 버튼 이름 토스트를 넣었습니다.',
+      '일기 목록 태그는 1개만 보여 주고 나머지는 +N으로 표시합니다.',
+      '그날의 추억에 사진 썸네일을, Drive 동기화에 마지막 동기화 요약을 넣었습니다.'
     ] },
     { version: '1.3.11', date: '2026-12-31', title: '주간 달력 좌우 스와이프', items: [
-      '주간 달력도 월간 달력처럼 좌우로 밀어(스와이프) 이전 주·다음 주로 넘길 수 있습니다. 살짝 밀면 옆 주가 미끄러지듯 넘어가고, 위쪽 연·월 선택과 주 범위(예: 12.28 ~ 01.03)도 함께 바뀝니다.',
-      '주간 달력이 화면 아래까지 꽉 차게 늘어나는 것과 작은 화면에서 위아래로 스크롤되는 것은 그대로입니다.',
-      '일기 보기·쓰기 화면 오른쪽에 손가락으로 직접 잡고 끄는 스크롤바도 그대로입니다.',
-      '설정 › 업데이트 내역에 v1.3.11을 추가했습니다(v1.3.11~v1.0.0).'
+      '주간 달력도 좌우로 밀어 이전 주·다음 주로 넘길 수 있습니다.',
+      '주간 달력의 꽉 채우기와 세로 스크롤은 그대로입니다.'
     ] },
     { version: '1.3.10', date: '2026-12-31', title: '주간 달력 꽉 채우기 · 직접 끄는 스크롤바', items: [
-      '주간 달력이 화면 아래 남는 빈 공간까지 꽉 채워져 날짜 칸이 커졌습니다. 월요일은 조금 더 크게, 화~일은 같은 크기로 늘어나고, 작은 화면에서는 칸이 줄지 않도록 위아래로 스크롤됩니다.',
-      '일기 보기·쓰기(수정) 화면 오른쪽에 손가락으로 직접 잡고 위아래로 끌 수 있는 스크롤바를 넣었습니다(메모·일정 보기/쓰기 화면도 같음).',
-      '스크롤바 손잡이는 양옆 26px 넓은 영역을 잡을 수 있고, 내용이 짧아 스크롤할 것이 없으면 숨겨집니다.',
-      '설정 › 업데이트 내역에 v1.3.10을 추가했습니다(v1.3.10~v1.0.0).'
+      '주간 달력이 화면 아래까지 꽉 차게 늘어났습니다.',
+      '보기·쓰기 화면 오른쪽에 직접 잡고 끄는 스크롤바를 넣었습니다.',
+      '스크롤할 내용이 없으면 스크롤바는 숨겨집니다.'
     ] },
     { version: '1.3.9', date: '2026-12-31', title: '뒤로가기 토스트 종료', items: [
-      '메인 화면에서 뒤로가기를 누르면 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트가 뜹니다. 2초 안에 한 번 더 누르면 앱이 종료됩니다.',
-      '기존의 종료 확인 팝업(취소/종료 버튼)을 없앴습니다.',
-      '모달·작은 달력·사진 보기·검색이 열려 있을 때 뒤로가기를 누르면 그것부터 닫고, 종료 안내는 뜨지 않습니다.',
-      '앱을 처음 만진 뒤에는 뒤로가기 한 번에 바로 종료 안내 토스트가 뜨도록 히스토리 가드를 보강했습니다.',
-      '설정 › 업데이트 내역에 v1.3.9를 추가했습니다(v1.3.9~v1.0.0).'
+      '메인 화면에서 뒤로가기를 누르면 종료 안내 토스트가 뜨고, 2초 안에 한 번 더 누르면 종료됩니다.',
+      '종료 확인 팝업을 없앴습니다.',
+      '모달·작은 달력·사진 보기·검색이 열려 있으면 그것부터 닫습니다.'
     ] },
     { version: '1.3.8', date: '2026-12-31', title: '날짜 입력 · 작은 달력 팝업 · 업데이트 내역', items: [
-      '날짜 입력을 어디서나 YYYY-MM-DD 한 줄 입력으로 통일하고, 옆의 달력 버튼으로 작은 달력 팝업을 엽니다. 직접 타이핑해도 되고, 숫자 8자리를 치면 자동으로 하이픈이 들어갑니다.',
-      '작은 달력 팝업: 이전/다음 달, 요일, 날짜 탭, 오늘 버튼, 닫기(ESC로도 닫힘).',
-      '일정 추가·수정에서 매년 문구를 없애고 날짜를 년-월-일 한 줄로 바꿨습니다. 옛 MM-DD 일정도 그대로 표시·수정·저장되고 매칭됩니다.',
-      '기념일은 매년 반복을 켜든 끄든 날짜를 년-월-일 한 줄 + 작은 달력으로 고릅니다. 켜면 월·일을 매년 반복, 끄면 그 날짜 하루만.',
-      '일기·메모·편지·디데이 날짜와 달력·일기·월계획의 날짜 이동에도 같은 작은 달력 버튼을 넣었습니다.',
-      '설정 › 업데이트 내역에서 버전별 변경 사항(v1.3.8~v1.0.0)을 볼 수 있습니다.'
+      '날짜 입력을 YYYY-MM-DD 한 줄로 통일하고 작은 달력 팝업을 넣었습니다.',
+      '일정·기념일 날짜를 년-월-일 한 줄로 바꿨습니다(옛 MM-DD 일정도 호환).',
+      '설정 › 업데이트 내역에서 버전별 변경 사항을 볼 수 있습니다.'
     ] },
-    { version: '1.3.7', date: '2026-12-29', title: '주간 달력 높이 확대 · 기념일 매년 반복 · 군더더기 숨김', items: [
-      '주간 달력 세로 높이를 반 칸 늘렸습니다(월 116px · 화~일 104px · 전체 440px).',
-      '기념일 추가·수정에 매년 반복 체크를 넣었습니다. 끄면 연도가 포함된 날짜로 그 하루만(지난 날은 D+n).',
-      '기념일·일정 추가/수정/읽기 화면의 군더더기(기념일/공휴일·표시·알람·기타·D-Day·예전 설명)를 숨겼습니다. 값은 데이터에 그대로 보존됩니다.'
+    { version: '1.3.7', date: '2026-12-29', title: '주간 달력 높이 확대 · 기념일 매년 반복', items: [
+      '주간 달력 세로 높이를 늘렸습니다(월 116px · 화~일 104px).',
+      '기념일마다 매년 반복을 켜고 끌 수 있습니다.',
+      '일정·기념일 화면의 군더더기를 숨겼습니다(데이터는 보존).'
     ] },
     { version: '1.3.6', date: '2026-12-29', title: '주간 달력 컴팩트 · 메모 폴더 중심', items: [
-      '주간 달력을 월요일 전체 폭 + 화~일 2×3으로 한 화면에 들어오게 줄였습니다.',
-      '일정·기념일 공휴일의 휴 접두어와 예전 구분(1/2)을 숨겼습니다(데이터 보존).',
-      '메모의 종류 선택 줄을 없애고 폴더로 통합했습니다. 목록의 폴더 칩은 전체에서만 표시합니다.'
+      '주간 달력을 월요일 전체 폭 + 화~일 2×3으로 줄였습니다.',
+      '공휴일의 휴 접두어와 예전 구분을 숨겼습니다.',
+      '메모 종류 선택을 폴더로 통합했습니다.'
     ] },
     { version: '1.3.5', date: '2026-12-29', title: '달력 월간 + 쓰기 버튼', items: [
-      '달력-월간 아래 날짜 목록의 일기 쓰기 버튼을 + 쓰기로 짧게 바꿨습니다.'
+      '월간 달력 아래 일기 쓰기 버튼을 + 쓰기로 줄였습니다.'
     ] },
-    { version: '1.3.4', date: '2026-12-29', title: '홈 정리 · 공휴일 휴 배지 삭제 · 다크 테마 대비', items: [
-      '홈의 최근 일기·지난번에 보던 기록 카드를 삭제하고, 그날의 추억을 일기 목록 한 줄로 정리했습니다.',
-      '달력 공휴일의 휴 배지를 없앴습니다(빨간 날짜 숫자·공휴일 이름은 유지).',
-      '다크 테마에서 안 보이던 글자·배경을 전수 점검해 고쳤습니다(대비 4.5:1 이상).'
+    { version: '1.3.4', date: '2026-12-29', title: '홈 정리 · 다크 테마 대비', items: [
+      '홈의 최근 일기·지난번 카드를 지우고 그날의 추억을 한 줄로 정리했습니다.',
+      '달력 공휴일의 휴 배지를 없앴습니다.',
+      '다크 테마에서 안 보이던 글자를 고쳤습니다.'
     ] },
     { version: '1.3.3', date: '2026-12-29', title: '메모 글쓰기 버튼 통합', items: [
-      '메모 목록의 + 수필·+ 메모·+ 편지 버튼을 + 글쓰기 하나로 통합했습니다.',
-      '모바일 상단 가로 폴더 칩을 유지하고, 데스크톱은 3단(레일·목록·에디터)을 유지합니다.'
+      '메모 목록의 + 수필·+ 메모·+ 편지 버튼을 + 글쓰기 하나로 합쳤습니다.',
+      '모바일은 가로 폴더 칩, 데스크톱은 3단을 유지합니다.'
     ] },
     { version: '1.3.2', date: '2026-12-29', title: 'UI 정리', items: [
-      '일기 목록: 이모티콘 태그 삭제 · 제목/본문 확대 · 헤어라인 구분선.',
-      '일기 쓰기: 날씨·기상·취침 한 줄, 오늘의 기분 접이식, 아래 섹션(메모 3칸·이달의 기념일·오늘은) 접기.',
-      '리치 툴바: 기본 줄 + ＋ 더 보기 줄로 정리.',
-      '달력: 이전/다음 버튼 삭제, 주간 월요일 큰 칸, 일기/일정 체크 가운데.',
-      '메모: 모바일 상단 가로 폴더 칩 · 스크롤 수정.'
+      '일기 목록의 이모티콘 태그를 지우고 제목·본문을 키웠습니다.',
+      '쓰기 화면의 날씨·기상·취침을 한 줄로, 기분은 접이식으로 정리했습니다.',
+      '리치 툴바를 기본 줄 + ＋ 더 보기 줄로 나눴습니다.',
+      '달력의 이전/다음 버튼을 지우고 주간 월요일을 크게 했습니다.',
+      '메모 스크롤을 고치고 모바일 가로 폴더 칩을 넣었습니다.'
     ] },
     { version: '1.3.1', date: '2026-12-27', title: '디데이 박스 · 다크 테마 · 서식 도구', items: [
-      '홈 디데이 박스(카드 그리드), 주간 달력 2×3+1, 월간 칸 확대.',
-      '다크(검정) 테마와 빠른 토글(🌙/☀️)을 넣었습니다.',
-      '초슬림 Aa 접이식 서식 툴바 · 블로그형 사진 블록(캡션·삭제).',
-      '서식 도구 5개 추가: 코드 블록 · 인용구 · 들여쓰기/내어쓰기 · 링크 삽입.'
+      '홈 디데이 박스, 주간 2×3+1, 월간 칸 확대를 넣었습니다.',
+      '다크(검정) 테마와 빠른 토글을 넣었습니다.',
+      '블로그형 사진 블록(캡션·삭제)과 Aa 접이식 툴바를 넣었습니다.',
+      '코드·인용구·들여쓰기·링크 도구를 추가했습니다.'
     ] },
     { version: '1.3.0', date: '2026-12-27', title: '5탭 개편 · 리치 에디터 · 일정', items: [
-      '5탭(홈·일기·달력·일정·메모) + 우측 상단 ⚙️ 설정, 이름을 위드미일기장으로 바꿨습니다.',
-      '일정 탭: 목표 · 월계획 · 디데이 · 일정·기념일(전체/일정/기념일/공휴일).',
-      '리치 텍스트 에디터(사진·녹음·위치·태그·글자색·실행취소), 사진 탭(격자/크게 보기·크기).',
-      '기분 통계, PDF 내보내기, 메모 미분류 폴더와 독립 스크롤.'
+      '5탭(홈·일기·달력·일정·메모) + ⚙️ 설정으로 개편했습니다.',
+      '일정 탭에 목표·월계획·디데이·일정·기념일을 넣었습니다.',
+      '리치 에디터, 사진 탭, 기분 통계, PDF 내보내기를 넣었습니다.',
+      '메모 미분류 폴더와 독립 스크롤을 넣었습니다.'
     ] },
     { version: '1.2.0', date: '2026-12-26', title: '암호화 백업 · 사진 탭 · 뒤로가기', items: [
-      '비밀번호 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트).',
-      '잡아서 끄는 스크롤바, 일기 조회에도 이달의 기념일·오늘은, 뒤로가기 스택과 종료 확인.',
-      '사진 첨부·사진 탭(격자/크게 보기·날짜별 묶음·용량 표시).',
-      '블루투스 키보드 스크롤, 메모 분류를 폴더로 통일.'
+      '비밀번호 암호화 백업/복원(PBKDF2 + AES-256-GCM)을 넣었습니다.',
+      '잡아서 끄는 스크롤바와 뒤로가기 스택을 넣었습니다.',
+      '사진 첨부·사진 탭(격자/크게 보기·용량 표시)을 넣었습니다.',
+      '블루투스 키보드 스크롤과 메모 폴더를 넣었습니다.'
     ] },
     { version: '1.1.0', date: '2026-12-25', title: '일기 탭 · 공휴일 · 기분 달력', items: [
-      '일기 탭 목록 우선, 연도·월 선택과 기간 필터 8종.',
-      '편지를 메모(손가는 대로) 폴더로 통합, 접이식 폴더 레일.',
-      '일기 쓰기에 날씨·오늘의 기분(이모티콘)·기상/취침 한 줄·메모 3칸 이름 변경·이달의 기념일·오늘은.',
-      '제목 달력 ↔ 기분 달력, 주간·넓은 달력, 2025~2028 대한민국 최신 공휴일 내장.',
-      '설정의 글씨체·글씨 크기.'
+      '일기 탭 목록과 기간 필터 8종, 연도·월 선택을 넣었습니다.',
+      '편지를 메모 폴더로 합치고 접이식 폴더 레일을 넣었습니다.',
+      '날씨·기분 이모티콘·기상/취침·메모 3칸·오늘은을 넣었습니다.',
+      '제목/기분 달력, 주간·넓은 달력, 2025~2028 공휴일을 넣었습니다.',
+      '설정에 글씨체·글씨 크기를 넣었습니다.'
     ] },
     { version: '1.0.0', date: '2026-12-22', title: '첫 전달 — 위드미일기장 PWA + .mdw 변환기', items: [
-      '옛 윈도우 위드미 .mdw 백업을 withme_data.json으로 바꾸는 변환기와 PWA 일기장을 처음 전달했습니다.',
-      '일기·일정·기념일·수필·편지·기분/날씨 목록·설정 복원, 달력 날짜 칸에 일기 제목 표시, 그날의 추억.',
-      '사진·배경색·배경이미지, 모바일·윈도우 화면, Google Drive 동기화·앱 잠금·일기쓰기 알림·글씨체/크기.'
+      '.mdw 백업을 withme_data.json으로 바꾸는 변환기와 PWA 일기장을 처음 전달했습니다.',
+      '일기·일정·기념일·수필·편지·설정 복원과 달력 제목 표시를 넣었습니다.',
+      '사진·배경, Drive 동기화, 잠금, 알림, 글씨체·크기를 넣었습니다.'
     ] }
   ];
   function changelogHtml() {
@@ -6147,9 +6443,137 @@
       buttons: [{ label: '닫기', value: 'close', kind: 'primary' }]
     });
   }
+  /* ---- v1.3.13: 설정 › 데이터 메뉴(목록형) — 데이터 가져오기·내보내기 / Google Drive 동기화 / PDF 내보내기 ---- */
+  var SETTINGS_SECTIONS = { data: '데이터 가져오기 · 내보내기', drive: 'Google Drive 동기화', pdf: 'PDF 내보내기' };
+  function settingsSectionValue() {
+    var sec = state.ui && state.ui.settingsSection;
+    return (sec && SETTINGS_SECTIONS[sec]) ? sec : '';
+  }
+  function settingsDataMenuHtml() {
+    var d = state.data;
+    var dataSub = '일기 ' + d.diaries.length + '편 · 수필·메모·편지 ' + (d.essays.length + d.letters.length) + '편 · 마지막 저장 ' + fmtDateTime(d.updatedAt);
+    var driveSub = driveSyncSummaryText();
+    var pdfSub = '전체 · 올해 · 이번 달 · 기간 직접 지정 → 브라우저 인쇄/PDF 저장';
+    function row(section, ico, title, sub) {
+      return '<button type="button" class="settings-menu-row" data-action="settings-section" data-section="' + section + '">' +
+        '<span class="settings-menu-ico" aria-hidden="true">' + ico + '</span>' +
+        '<span class="settings-menu-txt"><strong>' + title + '</strong><small>' + esc(sub) + '</small></span>' +
+        '<span class="settings-menu-arrow" aria-hidden="true">›</span></button>';
+    }
+    return '<section class="card setting-card" id="set-data-menu">' +
+      '<div class="card-head"><h2>데이터 · 동기화 · PDF</h2><span class="pane-sub">목록을 눌러 들어가기</span></div>' +
+      '<div class="settings-menu" role="group" aria-label="데이터 관리 메뉴">' +
+        row('data', '💾', '데이터 가져오기 · 내보내기', dataSub) +
+        row('drive', '☁️', 'Google Drive 동기화', driveSub) +
+        row('pdf', '🖨️', 'PDF 내보내기', pdfSub) +
+      '</div>' +
+    '</section>';
+  }
+  function settingsDataCardHtml() {
+    var s = state.settings;
+    var d = state.data;
+    var sourceDesc = '';
+    if (d.source && d.source.fileName) {
+      sourceDesc = '<p class="hint">원본: ' + esc(d.source.fileName) + ' · ' + esc(d.source.engine || '') + ' · 코드페이지 ' + esc(d.source.codepage != null ? d.source.codepage : '') + '</p>';
+    }
+    var goalsN = (d.goals || []).length, plansN = (d.monthlyPlans || []).length, ddaysN = (d.ddays || []).length;
+    return '<section class="card setting-card" id="set-data">' +
+      '<div class="card-head"><h2>데이터 가져오기 · 내보내기</h2></div>' +
+      '<div class="data-summary">' +
+        '<span class="stat-pill">일기 <strong>' + d.diaries.length + '</strong></span>' +
+        '<span class="stat-pill">수필·메모·편지 <strong>' + d.essays.length + '+' + d.letters.length + '</strong></span>' +
+        '<span class="stat-pill">일정 <strong>' + d.schedules.length + '</strong></span>' +
+        '<span class="stat-pill">기념일 <strong>' + d.memorials.length + '</strong></span>' +
+        '<span class="stat-pill">목표·월계획·디데이 <strong>' + goalsN + '/' + plansN + '/' + ddaysN + '</strong></span>' +
+        '<span class="stat-pill">기분/날씨 목록 <strong>' + d.moods.length + '/' + d.weathers.length + '</strong></span>' +
+      '</div>' +
+      sourceDesc +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-sm btn-primary" data-action="import-trigger">백업 가져오기 (JSON · 암호화)</button>' +
+        '<button type="button" class="btn btn-sm" data-action="export-json">암호화 백업 내보내기</button>' +
+        '<button type="button" class="btn btn-sm" data-action="load-sample">샘플 데이터 불러오기</button>' +
+        '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="clear-data">모두 지우기</button>' +
+      '</div>' +
+      '<p class="hint">마지막 저장: ' + esc(fmtDateTime(d.updatedAt)) + (s.lastBackupAt ? ' · 직전 자동 백업: ' + esc(fmtDateTime(s.lastBackupAt)) : '') + '</p>' +
+      '<p class="hint"><strong>암호화 백업</strong>: 내보낼 때 비밀번호를 정하면 <code>withme_data_날짜_encrypted.json</code>으로 저장해요. (PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트 · Web Crypto API · 외부 라이브러리 없음) 비밀번호는 앱·파일에 저장하지 않으며, <strong>비밀번호를 잊으면 복구할 수 없어요.</strong></p>' +
+      '<p class="hint">암호화하지 않고 일반 <code>withme_data_날짜.json</code>으로 내보낼 수도 있어요(내보내기 창에서 [비밀번호로 암호화하기] 해제). 일반 JSON과 예전 <code>withme_data.json</code> · <code>.mdw</code> 변환 JSON · 암호화 백업 모두 그대로 가져올 수 있어요.</p>' +
+      '<p class="hint">내보낸 파일에는 개인 일기·사진 내용이 들어 있어요. 남에게 보내지 말고 본인만 볼 수 있는 곳에 보관하세요.</p>' +
+    '</section>';
+  }
+  function settingsDriveCardHtml() {
+    var s = state.settings;
+    var installHtml = state.ui.installPrompt
+      ? '<button type="button" class="btn btn-sm btn-primary" data-action="install-app">앱으로 설치</button>'
+      : '';
+    return '<section class="card setting-card" id="set-drive">' +
+      '<div class="card-head"><h2>Google Drive 동기화</h2><span class="pane-sub">withme_data.json' + (s.gdriveEncrypt ? ' · 암호화' : '') + '</span></div>' +
+      '<p class="hint">본인의 Google Cloud OAuth 클라이언트 ID를 입력해 연결하면, 내 드라이브에 <code>withme_data.json</code>을 올리고 <strong>안드로이드·윈도우에서 같은 일기</strong>를 쓸 수 있어요. (권한 범위: <code>drive.file</code> — 이 앱이 만든/연 파일만 접근)</p>' +
+      '<div class="field"><label for="drive-client-id">Google OAuth 클라이언트 ID</label>' +
+        '<input class="input" id="drive-client-id" type="text" data-input="drive-client-id" value="' + esc(s.gdriveClientId || '') + '" placeholder="1234567890-abcxyz.apps.googleusercontent.com" spellcheck="false" autocomplete="off"></div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-sm btn-primary" data-action="drive-connect">' + (state.ui.drive.token ? '연결 상태 확인(다시 인증)' : 'Google Drive 연결') + '</button>' +
+        (state.ui.drive.token || s.gdriveFileId ? '<button type="button" class="btn btn-sm" data-action="drive-disconnect">연결 해제</button>' : '') +
+        installHtml +
+      '</div>' +
+      '<div class="drive-status' + (state.ui.drive.busy ? ' is-busy' : '') + '" id="drive-status">' + esc(state.ui.drive.message || driveStatusText()) + '</div>' +
+      '<p class="hint drive-sync-summary" id="drive-sync-summary">' + esc(driveSyncSummaryText()) + '</p>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-sm" data-action="drive-sync" aria-label="지금 동기화">지금 동기화</button>' +
+        '<button type="button" class="btn btn-sm" data-action="drive-upload">드라이브에 올리기</button>' +
+        '<button type="button" class="btn btn-sm" data-action="drive-download">드라이브에서 가져오기</button>' +
+      '</div>' +
+      '<label class="check-line"><input type="checkbox" data-change="drive-auto"' + (s.gdriveAutoUpload ? ' checked' : '') + '><span>저장할 때마다 자동으로 드라이브에 올리기</span></label>' +
+      '<label class="check-line"><input type="checkbox" data-change="drive-encrypt"' + (s.gdriveEncrypt ? ' checked' : '') + '><span>드라이브 파일도 비밀번호로 암호화 (AES-256-GCM)</span></label>' +
+      '<p class="hint">암호화를 켜면 올리거나 가져올 때 비밀번호를 물어요. 비밀번호는 저장하지 않고 이 화면에서만 기억하며, 잠그거나 새로 열면 지워져요. 자동 업로드는 비밀번호를 한 번 입력한 동안만 동작해요. 다른 기기에서도 같은 비밀번호로 [드라이브에서 가져오기]를 누르면 풀려요.</p>' +
+      '<details class="help"><summary>Google Cloud OAuth 클라이언트 ID 5분 발급 가이드</summary>' +
+        '<ol class="steps">' +
+          '<li><code>https://console.cloud.google.com/</code> 접속 → 위쪽 프로젝트 선택 → <strong>새 프로젝트</strong> 만들기 (이름 예: withme)</li>' +
+          '<li><strong>API 및 서비스 › 라이브러리</strong> → <code>Google Drive API</code> 검색 → <strong>사용 설정</strong></li>' +
+          '<li><strong>API 및 서비스 › OAuth 동의 화면</strong> → User Type <strong>외부(External)</strong> → 앱 이름 “위드미일기장”, 사용자 지원 이메일, 개발자 이메일(본인) 입력 → 저장. <strong>테스트 사용자</strong>에 본인 Google 계정 추가(또는 게시 상태를 “프로덕션”으로 게시)</li>' +
+          '<li><strong>API 및 서비스 › 사용자 인증 정보 › 사용자 인증 정보 만들기 › OAuth 클라이언트 ID</strong> → 애플리케이션 유형 <strong>웹 애플리케이션</strong></li>' +
+          '<li><strong>승인된 JavaScript 원본</strong>에 이 앱을 여는 주소를 추가: 예 <code>https://내아이디.github.io</code> (경로 없이 origin만) 와 테스트용 <code>http://localhost:8000</code></li>' +
+          '<li>만들어지면 <strong>클라이언트 ID</strong>(<code>….apps.googleusercontent.com</code>)를 복사해 위 입력칸에 붙여넣고 <strong>[Google Drive 연결]</strong> → Google 계정으로 허용</li>' +
+          '<li>다른 기기(안드로이드 등)에서도 같은 클라이언트 ID를 넣고 <strong>[드라이브에서 가져오기]</strong>를 누르면 같은 일기를 봅니다.</li>' +
+        '</ol>' +
+        '<p class="hint">주의: <code>drive.file</code> 권한은 이 앱이 만든/연 파일만 볼 수 있어요. 다른 방법으로 드라이브에 올린 <code>withme_data.json</code>은 목록에 보이지 않을 수 있으니, 한 기기에서 [드라이브에 올리기]를 한 뒤 다른 기기에서 가져오세요.</p>' +
+      '</details>' +
+    '</section>';
+  }
+  function settingsPdfCardHtml() {
+    var pScope = state.ui.print.scope || 'all';
+    var pRange = printRangeBounds();
+    var scopeOpts = PRINT_SCOPES.map(function (p2) {
+      return '<option value="' + p2[0] + '"' + (pScope === p2[0] ? ' selected' : '') + '>' + p2[1] + '</option>';
+    }).join('');
+    return '<section class="card setting-card" id="set-pdf">' +
+      '<div class="card-head"><h2>PDF 내보내기</h2><span class="pane-sub">브라우저 인쇄 · PDF로 저장</span></div>' +
+      '<p class="hint">브라우저의 인쇄 창을 열어요. 인쇄 대상을 <strong>‘PDF로 저장’</strong>으로 고르면 한글 깨짐 없이 PDF 파일로 저장돼요. (인쇄 전용 화면으로 일기만 깔끔하게 나와요)</p>' +
+      '<div class="form-row two">' +
+        '<label class="field"><span>내보낼 범위</span><select class="select" id="print-scope-select" data-change="print-scope">' + scopeOpts + '</select></label>' +
+        '<div class="field"><span>최근에 본 일기</span><div class="perm-line"><span class="perm-text">' + (state.ui.diary.lastReadId && findDiary(state.ui.diary.lastReadId) ? esc(fmtKoDate(findDiary(state.ui.diary.lastReadId).date) + ' · ' + diaryDisplayTitle(findDiary(state.ui.diary.lastReadId))) : '아직 읽은 일기가 없어요 (최근 일기를 내보내요)') + '</span></div></div>' +
+      '</div>' +
+      '<div class="form-row two print-range-row"' + (pScope === 'range' ? '' : ' hidden') + '>' +
+        '<label class="field"><span>시작일</span>' + dateInputHtml('print-from', 'from', pRange.from, { id: 'print-range-from', aria: 'PDF 내보내기 시작일 (년-월-일)' }) + '</label>' +
+        '<label class="field"><span>종료일</span>' + dateInputHtml('print-to', 'to', pRange.to, { id: 'print-range-to', aria: 'PDF 내보내기 종료일 (년-월-일)' }) + '</label>' +
+      '</div>' +
+      '<p class="hint print-count-preview" id="print-scope-preview">' + printPreviewHtml() + '</p>' +
+      '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary" data-action="print-pdf">🖨 PDF로 저장 (인쇄 창 열기)</button></div>' +
+      '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>올해 일기</strong> · <strong>이번 달 일기</strong> · <strong>기간 직접 지정</strong>(시작일 ~ 종료일, YYYY-MM-DD 직접 입력 또는 작은 달력) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
+    '</section>';
+  }
   function renderSettings() {
     var s = state.settings;
     var d = state.data;
+    /* v1.3.13: 데이터 메뉴(목록)에서 들어간 하위 화면 — 데이터 / Drive / PDF */
+    var section = settingsSectionValue();
+    if (section) {
+      var cardHtml = section === 'data' ? settingsDataCardHtml() : (section === 'drive' ? settingsDriveCardHtml() : settingsPdfCardHtml());
+      return '<section class="view view-settings view-scroll view-settings-sub"><div class="settings-wrap">' +
+        '<div class="settings-sub-head"><button type="button" class="btn btn-sm settings-back-btn" data-action="settings-section-back" aria-label="설정으로 돌아가기">← 설정</button>' +
+          '<h1 class="page-title">' + esc(SETTINGS_SECTIONS[section]) + '</h1></div>' +
+        cardHtml +
+      '</div></section>';
+    }
     var fontOpts = Object.keys(FONT_STACKS).map(function (k) {
       return '<button type="button" class="font-option' + (s.fontFamily === k ? ' is-active' : '') + '" data-action="font-preset" data-font="' + k + '" style="font-family:' + FONT_STACKS[k].replace(/"/g, '&quot;') + '">' +
         '<span class="font-option-name">' + FONT_LABELS[k] + '</span>' +
@@ -6160,19 +6584,6 @@
       return '<button type="button" class="btn btn-sm' + (size === p[1] ? ' btn-primary' : '') + '" data-action="font-size-preset" data-size="' + p[1] + '">' + p[0] + ' <small>' + p[1] + 'px</small></button>';
     }).join('');
     var autolock = s.autoLock || '1';
-    var sourceDesc = '';
-    if (d.source && d.source.fileName) {
-      sourceDesc = '<p class="hint">원본: ' + esc(d.source.fileName) + ' · ' + esc(d.source.engine || '') + ' · 코드페이지 ' + esc(d.source.codepage != null ? d.source.codepage : '') + '</p>';
-    }
-    var installHtml = state.ui.installPrompt
-      ? '<button type="button" class="btn btn-sm btn-primary" data-action="install-app">앱으로 설치</button>'
-      : '';
-    var pScope = state.ui.print.scope || 'all';
-    var pRange = printRangeBounds();
-    var scopeOpts = PRINT_SCOPES.map(function (p2) {
-      return '<option value="' + p2[0] + '"' + (pScope === p2[0] ? ' selected' : '') + '>' + p2[1] + '</option>';
-    }).join('');
-    var goalsN = (d.goals || []).length, plansN = (d.monthlyPlans || []).length, ddaysN = (d.ddays || []).length;
     return '<section class="view view-settings view-scroll"><div class="settings-wrap">' +
       '<h1 class="page-title">설정 · 동기화</h1>' +
       '<section class="card setting-card about-intro" id="set-intro">' +
@@ -6184,18 +6595,7 @@
       '</section>' +
       (d.sample ? '<div class="banner banner-sample">지금은 <strong>샘플 데이터</strong>를 보고 있어요. ⚠️ 아래 “내보내기”를 하면 샘플이 저장됩니다. 실제 데이터를 먼저 가져오세요.</div>' : '') +
 
-      /* 화면 테마 (v1.3.1) */
-      '<section class="card setting-card" id="set-theme">' +
-        '<div class="card-head"><h2>화면 테마</h2><span class="pane-sub">' + (currentTheme() === 'dark' ? '다크(검정)' : '라이트(종이색)') + '</span></div>' +
-        '<p class="hint">라이트는 기존의 따뜻한 종이색, 다크는 검정 배경에 흰 글씨로 눈이 편해요. 달력의 일정·기념일·공휴일 막대 바도 다크에서 또렷하게 보여요.</p>' +
-        '<div class="theme-options" role="group" aria-label="화면 테마">' +
-          '<button type="button" class="theme-option' + (currentTheme() === 'light' ? ' is-active' : '') + '" data-action="theme-set" data-theme="light">☀️ 라이트 (종이색)</button>' +
-          '<button type="button" class="theme-option' + (currentTheme() === 'dark' ? ' is-active' : '') + '" data-action="theme-set" data-theme="dark">🌙 다크 (검정)</button>' +
-        '</div>' +
-        '<p class="hint">빠른 토글: 오른쪽 위 🌙/☀️ 버튼(또는 데스크톱 왼쪽 메뉴 아래 테마 버튼)을 눌러도 바로 바뀌어요.</p>' +
-      '</section>' +
-
-      /* 시작 화면(첫 화면) — v1.3.12 */
+      /* ① 시작 화면(첫 화면) — v1.3.12 */
       '<section class="card setting-card" id="set-start">' +
         '<div class="card-head"><h2>시작 화면 (첫 화면)</h2><span class="pane-sub">지금: ' + esc(startTabLabel(startTabValue())) + '</span></div>' +
         '<p class="hint">앱을 처음 열거나 새로고침할 때 이 화면부터 열려요. (기본값: 홈)</p>' +
@@ -6207,10 +6607,21 @@
         '</div>' +
       '</section>' +
 
-      /* 글씨체 · 글씨 크기 */
+      /* ② 화면 테마 (v1.3.1) */
+      '<section class="card setting-card" id="set-theme">' +
+        '<div class="card-head"><h2>화면 테마</h2><span class="pane-sub">' + (currentTheme() === 'dark' ? '다크(검정)' : '라이트(종이색)') + '</span></div>' +
+        '<p class="hint">라이트는 기존의 따뜻한 종이색, 다크는 검정 배경에 흰 글씨로 눈이 편해요. 달력의 일정·기념일·공휴일 막대 바도 다크에서 또렷하게 보여요.</p>' +
+        '<div class="theme-options" role="group" aria-label="화면 테마">' +
+          '<button type="button" class="theme-option' + (currentTheme() === 'light' ? ' is-active' : '') + '" data-action="theme-set" data-theme="light">☀️ 라이트 (종이색)</button>' +
+          '<button type="button" class="theme-option' + (currentTheme() === 'dark' ? ' is-active' : '') + '" data-action="theme-set" data-theme="dark">🌙 다크 (검정)</button>' +
+        '</div>' +
+        '<p class="hint">빠른 토글: 오른쪽 위 🌙/☀️ 버튼(또는 데스크톱 왼쪽 메뉴 아래 테마 버튼)을 눌러도 바로 바뀌어요.</p>' +
+      '</section>' +
+
+      /* ③ 글씨체 · 글씨 크기 */
       '<section class="card setting-card" id="set-font">' +
         '<div class="card-head"><h2>글씨체 · 글씨 크기</h2><span class="pane-sub">무료 한글 웹폰트 4종</span></div>' +
-        '<p class="hint">웹폰트(온라인에서 1회 캐시)로 네 가지 글씨체가 뚜렷하게 달라 보여요. 오프라인일 때는 기기 글꼴로 표시돼요. 버튼 글씨로 미리 확인해 보세요.</p>' +
+        '<p class="hint">고른 글씨체는 <strong>일기·수필·메모·편지의 제목과 본문에만</strong> 적용돼요. 앱 화면(버튼·탭·설정)은 기본 고딕으로 유지돼요. 웹폰트(온라인에서 1회 캐시) · 오프라인일 때는 기기 글꼴.</p>' +
         '<div class="font-options">' + fontOpts + '</div>' +
         '<div class="range-row">' +
           '<label for="font-size-range">글씨 크기</label>' +
@@ -6220,6 +6631,9 @@
         '<div class="size-presets">' + sizePresets + '</div>' +
         '<div class="font-preview" aria-label="미리보기">오늘 하루를 기록해 볼까요? 가나다라마바사 아자차카타파하</div>' +
       '</section>' +
+
+      /* ④ 데이터 · 동기화 · PDF — 목록형 메뉴 */
+      settingsDataMenuHtml() +
 
       /* 일기 메모 3칸 이름 */
       '<section class="card setting-card" id="set-areas">' +
@@ -6286,93 +6700,23 @@
         '</div>' +
       '</section>' +
 
-      /* 데이터 */
-      '<section class="card setting-card" id="set-data">' +
-        '<div class="card-head"><h2>데이터 가져오기 · 내보내기</h2></div>' +
-        '<div class="data-summary">' +
-          '<span class="stat-pill">일기 <strong>' + d.diaries.length + '</strong></span>' +
-          '<span class="stat-pill">수필·메모·편지 <strong>' + d.essays.length + '+' + d.letters.length + '</strong></span>' +
-          '<span class="stat-pill">일정 <strong>' + d.schedules.length + '</strong></span>' +
-          '<span class="stat-pill">기념일 <strong>' + d.memorials.length + '</strong></span>' +
-          '<span class="stat-pill">목표·월계획·디데이 <strong>' + goalsN + '/' + plansN + '/' + ddaysN + '</strong></span>' +
-          '<span class="stat-pill">기분/날씨 목록 <strong>' + d.moods.length + '/' + d.weathers.length + '</strong></span>' +
-        '</div>' +
-        sourceDesc +
-        '<div class="btn-row">' +
-          '<button type="button" class="btn btn-sm btn-primary" data-action="import-trigger">백업 가져오기 (JSON · 암호화)</button>' +
-          '<button type="button" class="btn btn-sm" data-action="export-json">암호화 백업 내보내기</button>' +
-          '<button type="button" class="btn btn-sm" data-action="load-sample">샘플 데이터 불러오기</button>' +
-          '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="clear-data">모두 지우기</button>' +
-        '</div>' +
-        '<p class="hint">마지막 저장: ' + esc(fmtDateTime(d.updatedAt)) + (s.lastBackupAt ? ' · 직전 자동 백업: ' + esc(fmtDateTime(s.lastBackupAt)) : '') + '</p>' +
-        '<p class="hint"><strong>암호화 백업</strong>: 내보낼 때 비밀번호를 정하면 <code>withme_data_날짜_encrypted.json</code>으로 저장해요. (PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트 · Web Crypto API · 외부 라이브러리 없음) 비밀번호는 앱·파일에 저장하지 않으며, <strong>비밀번호를 잊으면 복구할 수 없어요.</strong></p>' +
-        '<p class="hint">암호화하지 않고 일반 <code>withme_data_날짜.json</code>으로 내보낼 수도 있어요(내보내기 창에서 [비밀번호로 암호화하기] 해제). 일반 JSON과 예전 <code>withme_data.json</code> · <code>.mdw</code> 변환 JSON · 암호화 백업 모두 그대로 가져올 수 있어요.</p>' +
-        '<p class="hint">내보낸 파일에는 개인 일기·사진 내용이 들어 있어요. 남에게 보내지 말고 본인만 볼 수 있는 곳에 보관하세요.</p>' +
-      '</section>' +
-
-      /* Google Drive */
-      '<section class="card setting-card" id="set-drive">' +
-        '<div class="card-head"><h2>Google Drive 동기화</h2><span class="pane-sub">withme_data.json' + (s.gdriveEncrypt ? ' · 암호화' : '') + '</span></div>' +
-        '<p class="hint">본인의 Google Cloud OAuth 클라이언트 ID를 입력해 연결하면, 내 드라이브에 <code>withme_data.json</code>을 올리고 <strong>안드로이드·윈도우에서 같은 일기</strong>를 쓸 수 있어요. (권한 범위: <code>drive.file</code> — 이 앱이 만든/연 파일만 접근)</p>' +
-        '<div class="field"><label for="drive-client-id">Google OAuth 클라이언트 ID</label>' +
-          '<input class="input" id="drive-client-id" type="text" data-input="drive-client-id" value="' + esc(s.gdriveClientId || '') + '" placeholder="1234567890-abcxyz.apps.googleusercontent.com" spellcheck="false" autocomplete="off"></div>' +
-        '<div class="btn-row">' +
-          '<button type="button" class="btn btn-sm btn-primary" data-action="drive-connect">' + (state.ui.drive.token ? '연결 상태 확인(다시 인증)' : 'Google Drive 연결') + '</button>' +
-          (state.ui.drive.token || s.gdriveFileId ? '<button type="button" class="btn btn-sm" data-action="drive-disconnect">연결 해제</button>' : '') +
-          installHtml +
-        '</div>' +
-        '<div class="drive-status' + (state.ui.drive.busy ? ' is-busy' : '') + '" id="drive-status">' + esc(state.ui.drive.message || driveStatusText()) + '</div>' +
-        '<p class="hint drive-sync-summary" id="drive-sync-summary">' + esc(driveSyncSummaryText()) + '</p>' +
-        '<div class="btn-row">' +
-          '<button type="button" class="btn btn-sm" data-action="drive-sync" aria-label="지금 동기화">지금 동기화</button>' +
-          '<button type="button" class="btn btn-sm" data-action="drive-upload">드라이브에 올리기</button>' +
-          '<button type="button" class="btn btn-sm" data-action="drive-download">드라이브에서 가져오기</button>' +
-        '</div>' +
-        '<label class="check-line"><input type="checkbox" data-change="drive-auto"' + (s.gdriveAutoUpload ? ' checked' : '') + '><span>저장할 때마다 자동으로 드라이브에 올리기</span></label>' +
-        '<label class="check-line"><input type="checkbox" data-change="drive-encrypt"' + (s.gdriveEncrypt ? ' checked' : '') + '><span>드라이브 파일도 비밀번호로 암호화 (AES-256-GCM)</span></label>' +
-        '<p class="hint">암호화를 켜면 올리거나 가져올 때 비밀번호를 물어요. 비밀번호는 저장하지 않고 이 화면에서만 기억하며, 잠그거나 새로 열면 지워져요. 자동 업로드는 비밀번호를 한 번 입력한 동안만 동작해요. 다른 기기에서도 같은 비밀번호로 [드라이브에서 가져오기]를 누르면 풀려요.</p>' +
-        '<details class="help"><summary>Google Cloud OAuth 클라이언트 ID 5분 발급 가이드</summary>' +
-          '<ol class="steps">' +
-            '<li><code>https://console.cloud.google.com/</code> 접속 → 위쪽 프로젝트 선택 → <strong>새 프로젝트</strong> 만들기 (이름 예: withme)</li>' +
-            '<li><strong>API 및 서비스 › 라이브러리</strong> → <code>Google Drive API</code> 검색 → <strong>사용 설정</strong></li>' +
-            '<li><strong>API 및 서비스 › OAuth 동의 화면</strong> → User Type <strong>외부(External)</strong> → 앱 이름 “위드미일기장”, 사용자 지원 이메일, 개발자 이메일(본인) 입력 → 저장. <strong>테스트 사용자</strong>에 본인 Google 계정 추가(또는 게시 상태를 “프로덕션”으로 게시)</li>' +
-            '<li><strong>API 및 서비스 › 사용자 인증 정보 › 사용자 인증 정보 만들기 › OAuth 클라이언트 ID</strong> → 애플리케이션 유형 <strong>웹 애플리케이션</strong></li>' +
-            '<li><strong>승인된 JavaScript 원본</strong>에 이 앱을 여는 주소를 추가: 예 <code>https://내아이디.github.io</code> (경로 없이 origin만) 와 테스트용 <code>http://localhost:8000</code></li>' +
-            '<li>만들어지면 <strong>클라이언트 ID</strong>(<code>….apps.googleusercontent.com</code>)를 복사해 위 입력칸에 붙여넣고 <strong>[Google Drive 연결]</strong> → Google 계정으로 허용</li>' +
-            '<li>다른 기기(안드로이드 등)에서도 같은 클라이언트 ID를 넣고 <strong>[드라이브에서 가져오기]</strong>를 누르면 같은 일기를 봅니다.</li>' +
-          '</ol>' +
-          '<p class="hint">주의: <code>drive.file</code> 권한은 이 앱이 만든/연 파일만 볼 수 있어요. 다른 방법으로 드라이브에 올린 <code>withme_data.json</code>은 목록에 보이지 않을 수 있으니, 한 기기에서 [드라이브에 올리기]를 한 뒤 다른 기기에서 가져오세요.</p>' +
-        '</details>' +
-      '</section>' +
-
-      /* PDF 내보내기 (window.print + @media print) */
-      '<section class="card setting-card" id="set-pdf">' +
-        '<div class="card-head"><h2>PDF 내보내기</h2><span class="pane-sub">브라우저 인쇄 · PDF로 저장</span></div>' +
-        '<p class="hint">브라우저의 인쇄 창을 열어요. 인쇄 대상을 <strong>‘PDF로 저장’</strong>으로 고르면 한글 깨짐 없이 PDF 파일로 저장돼요. (인쇄 전용 화면으로 일기만 깔끔하게 나와요)</p>' +
-        '<div class="form-row two">' +
-          '<label class="field"><span>내보낼 범위</span><select class="select" id="print-scope-select" data-change="print-scope">' + scopeOpts + '</select></label>' +
-          '<div class="field"><span>최근에 본 일기</span><div class="perm-line"><span class="perm-text">' + (state.ui.diary.lastReadId && findDiary(state.ui.diary.lastReadId) ? esc(fmtKoDate(findDiary(state.ui.diary.lastReadId).date) + ' · ' + diaryDisplayTitle(findDiary(state.ui.diary.lastReadId))) : '아직 읽은 일기가 없어요 (최근 일기를 내보내요)') + '</span></div></div>' +
-        '</div>' +
-        '<div class="form-row two print-range-row"' + (pScope === 'range' ? '' : ' hidden') + '>' +
-          '<label class="field"><span>시작일</span>' + dateInputHtml('print-from', 'from', pRange.from, { id: 'print-range-from', aria: 'PDF 내보내기 시작일 (년-월-일)' }) + '</label>' +
-          '<label class="field"><span>종료일</span>' + dateInputHtml('print-to', 'to', pRange.to, { id: 'print-range-to', aria: 'PDF 내보내기 종료일 (년-월-일)' }) + '</label>' +
-        '</div>' +
-        '<p class="hint print-count-preview" id="print-scope-preview">' + printPreviewHtml() + '</p>' +
-        '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary" data-action="print-pdf">🖨 PDF로 저장 (인쇄 창 열기)</button></div>' +
-        '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>올해 일기</strong> · <strong>이번 달 일기</strong> · <strong>기간 직접 지정</strong>(시작일 ~ 종료일, YYYY-MM-DD 직접 입력 또는 작은 달력) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
-      '</section>' +
-
-      /* 업데이트 내역 (v1.3.12) */
+      /* 업데이트 내역 (v1.3.13) */
       '<section class="card setting-card" id="set-changelog">' +
         '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.12 → v1.0.0)으로 볼 수 있어요.</p>' +
+        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v' + esc(APP_VERSION) + ' → v1.0.0)으로 짧게 볼 수 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
       '</section>' +
 
-      /* 앱 정보 · 설치 안내 */
+      /* 앱 정보 · 설치 안내 (v1.3.13 간략화) */
       '<section class="card setting-card" id="set-about">' +
         '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">v1.3.12 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 시작 화면(첫 화면) 선택, PIN 저장 길이에 닿으면 바로 열리는 잠금 화면, 상위 화면으로 바로 올라가는 뒤로가기, 무료 한글 웹폰트 4종(깔끔고딕·명조·손글씨·둥근고딕), 일기쓰기 알림 상태바 아이콘, 기간 지정 PDF 내보내기, 넓어진 모바일 일기 보기·쓰기 폭, 툴바 위 공백 0px, 툴바 재배치(위: 실행취소·다시실행·서식 / 아래: 카메라·사진·녹음·위치·태그)와 버튼 이름 토스트, 좌우로 넘기는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
+        '<ul class="about-version" aria-label="이 버전에 들어 있는 기능">' +
+          '<li>5탭(홈·일기·달력·일정·메모) + ⚙️ 설정</li>' +
+          '<li>글씨체 4종(노토 산스·고운돋움·나눔명조·개구체) · 일기·글 본문에만 적용</li>' +
+          '<li>월간·주간·기분 달력 · 일정(목표·월계획·디데이·기념일) · 손가는 대로 메모</li>' +
+          '<li>리치 에디터 · 글 안 사진(블로그형) · 사진 탭 · PDF 내보내기</li>' +
+          '<li>암호화 백업 · Google Drive 동기화 · 앱 잠금(PIN 4~6자리) · 일기쓰기 알림</li>' +
+        '</ul>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
         '<div class="help-cols">' +
           '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
@@ -7016,10 +7360,16 @@
    *   따라서 아무리 많은 화면을 오갔어도 뒤로가기 최대 2~3번(상위 화면 → 시작 화면 → 토스트 → 종료) 안에 닫힌다.
    *   · popstate 처리 중에는 가드 항목을 replaceState로 덮지 않도록 nav.suppress를 켜고, 마지막에 navRearm()으로
    *     현재 항목을 가드 위에 새로 push한다. · 첫 사용자 제스처 때 가드 위에 현재 항목이 없으면 navArmOnce()가 보강.
+   *   [v1.3.13] Chrome Back Button Intervention 보강 — v1.3.12처럼 replaceState만 쓰면 사용자 제스처로 만든 히스토리 항목이
+   *     없어 안드로이드 Chrome이 뒤로가기 한 번에 앱을 바로 닫아 버렸다. 이제 실제 사용자 탭/클릭(포인터·키보드 제스처)이
+   *     일어나면 pushState로 '사용자 제스처 항목'을 확실히 한 칸 올리고(가드 포함 최대 3칸으로 제한), popstate가 바닥에서
+   *     들어오면 즉시 토스트 + 재무장한다. (앱을 열자마자 아무 터치도 없이 뒤로가기를 누르는 경우는 Chrome 정책상
+   *     어떤 웹앱도 막을 수 없다 — 첫 터치 전까지는 브라우저가 가드를 건너뛸 수 있음)
    * ------------------------------------------------------------------- */
   var NAV_EXIT_WINDOW_MS = 2000;
   var NAV_EXIT_TOAST = '뒤로가기를 한 번 더 누르면 종료됩니다.';
-  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0, suppress: false };
+  var NAV_MAX_APP_ENTRIES = 2; /* 가드 위에 둘 수 있는 앱 항목 최대 수(가드 포함 최대 3칸) */
+  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0, suppress: false, entries: 1 };
   function captureUiSnapshot() {
     var ui = state.ui;
     return JSON.parse(JSON.stringify({
@@ -7045,44 +7395,66 @@
   function navInitHistory() {
     if (nav.started) return;
     nav.started = true;
-    nav.seq = 0; nav.currentId = 0; nav.depth = 0; nav.snaps = {};
+    nav.seq = 0; nav.currentId = 0; nav.depth = 0; nav.snaps = {}; nav.entries = 1;
     nav.exiting = false; nav.lastBackAt = 0; nav.suppress = false;
     try { nav.snaps[0] = captureUiSnapshot(); } catch (e) { nav.snaps[0] = null; }
     try {
       history.replaceState({ wmId: -1, wmGuard: true }, '');
-      history.pushState({ wmId: 0, depth: 0 }, '');
+      /* 앱을 여는 순간의 첫 항목은 사용자 제스처 없이 만들어지므로 armed:false — 첫 터치 때 navArmOnce가 사용자 제스처 항목으로 올린다 */
+      history.pushState({ wmId: 0, depth: 0, armed: false }, '');
     } catch (e) { /* noop */ }
   }
   function navMarkCurrent() {
     if (!nav.started) return;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { /* noop */ }
   }
-  /* v1.3.12: 내부 화면 이동은 히스토리 항목을 새로 쌓지 않는다 — 현재 항목(state)만 replaceState로 갱신 */
+  /* v1.3.13: 사용자 탭/클릭(사용자 제스처)으로 들어온 화면 이동은 실제 pushState 항목으로 남긴다.
+     · Chrome Back Button Intervention은 '사용자 제스처 없이 push된 항목'을 뒤로가기에서 건너뛰고 앱을 바로 닫아 버린다.
+     · 그래서 가드 위 앱 항목은 최대 2칸(가드 포함 3칸)까지만 쌓고, 그 이상은 replaceState로 현재 항목만 갱신한다.
+     · 항목을 쌓지 않으므로 '뒤로가기 1번 = 논리적 상위로 1단계'(v1.3.12) 구조는 그대로 유지된다. */
   function navPush(kind) {
     if (!nav.started) return;
     nav.seq += 1; nav.currentId = nav.seq; nav.depth += 1;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { nav.snaps[nav.currentId] = null; }
     if (nav.suppress) return;
-    try { history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '' }, ''); } catch (e) { /* noop */ }
+    try {
+      if (nav.entries < NAV_MAX_APP_ENTRIES) {
+        history.pushState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '', armed: true }, '');
+        nav.entries += 1;
+      } else {
+        history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '', armed: true }, '');
+      }
+    } catch (e) { /* noop */ }
   }
   function navReplace(kind) {
     if (!nav.started) return;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { /* noop */ }
     if (nav.suppress) return;
-    try { history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '' }, ''); } catch (e) { /* noop */ }
+    try {
+      var prev = history.state || {};
+      history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '', armed: !!prev.armed }, '');
+    } catch (e) { /* noop */ }
   }
   function navRearm() {
-    try { history.pushState({ wmId: nav.currentId, depth: nav.depth }, ''); } catch (e) { /* noop */ }
+    try {
+      history.pushState({ wmId: nav.currentId, depth: nav.depth, armed: true }, '');
+      nav.entries = Math.min(NAV_MAX_APP_ENTRIES, (nav.entries || 0) + 1);
+    } catch (e) { /* noop */ }
   }
-  /* v1.3.9: Chrome Back Button Intervention(사용자 제스처 없는 pushState 항목을 뒤로가기에서 건너뜀) 대응 —
-     첫 사용자 제스처(pointerdown/keydown) 때 가드 위에 현재 항목이 없으면(히스토리 현재 항목이 가드면)
-     안전하게 한 번 navRearm으로 보강해, 앱을 만진 뒤에는 뒤로가기 1번에 종료 안내 토스트가 확실히 뜨게 한다. */
+  /* v1.3.9→v1.3.13: Chrome Back Button Intervention 대응 — 첫 사용자 제스처(pointerdown/keydown/click) 때
+     현재 항목이 가드이거나 '사용자 제스처 없이 만들어진 항목(armed !== true)'이면,
+     사용자 제스처 항목을 pushState로 한 번 올려, 앱을 만진 뒤에는 뒤로가기 1번에 종료 안내 토스트가 확실히 뜨게 한다. */
   function navArmOnce() {
     if (!nav.started || nav.exiting) return false;
     var st = null;
     try { st = history.state || null; } catch (e) { st = null; }
     var atGuard = !st || st.wmId === -1 || st.wmId == null;
-    if (!atGuard) return false;
+    if (!atGuard && st.armed === true) return false;
+    /* 이미 가드 위 앱 항목이 2칸까지 차 있으면 더 쌓지 않고 현재 항목만 사용자 제스처 항목으로 표시 */
+    if (!atGuard && nav.entries >= NAV_MAX_APP_ENTRIES) {
+      try { history.replaceState({ wmId: st.wmId, depth: st.depth, kind: st.kind || '', armed: true }, ''); } catch (e2) { /* noop */ }
+      return true;
+    }
     navRearm();
     return true;
   }
@@ -7144,6 +7516,11 @@
       } else if (kind === 'schedule') {
         doScheduleCloseDirect();
         moved = true;
+      } else if (v === 'settings' && settingsSectionValue()) {
+        /* v1.3.13: 설정 › 데이터 메뉴 하위 화면(데이터/Drive/PDF)에서 뒤로가기 → 설정 첫 화면 */
+        state.ui.settingsSection = '';
+        render();
+        moved = true;
       } else if (v !== startTabValue()) {
         /* 시작 탭이 아닌 탭·설정·원래 위드미 기록 → 시작 화면으로 한 번에 */
         navigate(startTabValue());
@@ -7164,21 +7541,18 @@
   }
   function handlePopState(ev) {
     var st = (ev && ev.state) || {};
+    if (nav.exiting) return; /* 두 번째 뒤로가기로 종료 진행 중 — 추가 처리 없음 */
+    if (nav.entries > 1) nav.entries -= 1;
     /* 1) 모달·작은 달력·라이트박스·검색이 열려 있으면 그것부터 닫고, 브라우저 위치는 현재 화면 항목으로 되돌림 */
     if (state.ui.modal) { resolveModal(null, true); navRearm(); return; }
     if (state.ui.datePicker) { closeDatePicker(); navRearm(); return; }
     if (state.ui.lightbox) { state.ui.lightbox = null; render(); navRearm(); return; }
     if (state.ui.search.open) { closeSearch(); navRearm(); return; }
-    /* 2) v1.3.12: 논리적 상위 1단계 (되감기 없음) — 하위 화면 → 소속 탭 목록 → 시작 화면 */
+    /* 2) v1.3.12: 논리적 상위 1단계 (되감기 없음) — 하위 화면 → 소속 탭 목록 → 설정 하위 → 시작 화면 */
     nav.exiting = false;
     if (navLogicalBack(true)) return;
-    /* 3) 시작 화면 바닥 → 뒤로가기 토스트 종료(1번째 토스트+재무장, 2초 안 2번째 종료) */
-    if (st.wmId === -1 || st.wmId == null) { navBottomBack(); return; }
-    /* (호환) v1.3.11 이전에 쌓인 히스토리 항목 — 되감지 않고 현재 항목으로 재무장 */
-    nav.currentId = st.wmId;
-    nav.depth = 0;
-    navRearm();
-    render();
+    /* 3) v1.3.13: 바닥(시작 화면)에서 들어온 popstate는 즉시 안내 토스트 + 재무장(2초 안 두 번째는 종료) */
+    navBottomBack();
   }
 
   /* ---------------------------------------------------------------------
@@ -7253,6 +7627,7 @@
     if ((cur === 'diary' || cur === 'calendar') && view !== cur) { state.ui.diary.mode = 'none'; state.ui.diary.draft = null; state.ui.diary.editorOpen = false; state.ui.diary.returnFrom = null; }
     if ((cur === 'essay' || cur === 'letters') && view !== 'essay') { state.ui.essay.mode = 'none'; state.ui.essay.draft = null; state.ui.essay.selectedType = null; }
     if (cur === 'schedule' && view !== 'schedule') { state.ui.schedule.mode = 'none'; state.ui.schedule.draft = null; }
+    if (view !== 'settings') state.ui.settingsSection = '';
     state.ui.view = view;
     if (view === 'essay') {
       /* 메뉴로 손가는 대로에 들어오면 전체 폴더로 */
@@ -7289,6 +7664,19 @@
     switch (action) {
       /* --- v1.3.8 작은 달력 팝업 · 업데이트 내역 --- */
       case 'dp-open': openDatePicker(ds.input || '', ds.field || ''); break;
+      case 'settings-section': {
+        var sec = String(ds.section || '');
+        state.ui.settingsSection = SETTINGS_SECTIONS[sec] ? sec : '';
+        render();
+        var vr = document.getElementById('view-root');
+        if (vr && typeof vr.scrollTo === 'function') { try { vr.scrollTo(0, 0); } catch (eSec) { /* noop */ } }
+        break;
+      }
+      case 'settings-section-back': {
+        state.ui.settingsSection = '';
+        render();
+        break;
+      }
       case 'dp-close': closeDatePicker(); break;
       case 'dp-prev': datePickerShift(-1); break;
       case 'dp-next': datePickerShift(1); break;
@@ -7648,7 +8036,7 @@
       /* --- 글씨체·크기 --- */
       case 'font-dec': changeFontSize(-1); break;
       case 'font-inc': changeFontSize(1); break;
-      case 'font-preset': state.settings.fontFamily = (FONT_STACKS[ds.font] ? ds.font : 'gothic'); saveSettings(); applyTypography(); render(); break;
+      case 'font-preset': state.settings.fontFamily = normalizeFontFamily(ds.font); saveSettings(); applyTypography(); render(); break;
       case 'font-size-preset': state.settings.fontSize = Math.min(24, Math.max(13, parseInt(ds.size, 10) || 16)); saveSettings(); applyTypography(); render(); break;
 
       /* --- 손가는 대로 (수필·메모·편지 통합 + 접이식 폴더 레일) --- */
@@ -8330,6 +8718,7 @@
      * v1.3.11: 주간 보기는 안쪽 세로 스크롤 격자 때문에 네이티브 가로 스크롤이 막히므로
      * calTouchStart/calTouchEnd가 직접 받아 이전 주/다음 주 슬라이드로 넘긴다(touch-action: pan-y). */
     document.addEventListener('touchstart', calTouchStart, { passive: true });
+    document.addEventListener('touchmove', calTouchMove, { passive: true });
     document.addEventListener('touchend', calTouchEnd, { passive: true });
     document.addEventListener('touchcancel', calTouchEnd, { passive: true });
     window.addEventListener('afterprint', afterPrintCleanup);
@@ -8528,7 +8917,15 @@
       /* v1.3.11 진단용 */
       calSwipeNeedsJs: calSwipeNeedsJs, calSwipeTargetScrollLeft: calSwipeTargetScrollLeft, calSwipeCommit: calSwipeCommit, calSwipeFinish: calSwipeFinish,
       calTouchStart: calTouchStart, calTouchEnd: calTouchEnd, CAL_SWIPE_ANIM_MS: CAL_SWIPE_ANIM_MS, handleCalCarouselScroll: handleCalCarouselScroll,
-      calTouchState: function () { return calTouch; }, calSwipeAnimPending: function () { return calSwipeAnimTimer !== null; }
+      calTouchState: function () { return calTouch; }, calSwipeAnimPending: function () { return calSwipeAnimTimer !== null; },
+      /* v1.3.13 진단용 */
+      FONT_UI_STACK: FONT_UI_STACK, FONT_MIGRATE: FONT_MIGRATE, normalizeFontFamily: normalizeFontFamily,
+      SETTINGS_SECTIONS: SETTINGS_SECTIONS, settingsSectionValue: settingsSectionValue, settingsDataMenuHtml: settingsDataMenuHtml, settingsDataCardHtml: settingsDataCardHtml, settingsDriveCardHtml: settingsDriveCardHtml, settingsPdfCardHtml: settingsPdfCardHtml,
+      toast: toast, toastUsesTop: toastUsesTop, toastTopPx: toastTopPx,
+      NAV_MAX_APP_ENTRIES: NAV_MAX_APP_ENTRIES,
+      calTouchMove: calTouchMove, calWeekIsWeek: calWeekIsWeek, calWeekSlides: calWeekSlides, calWeekSlideTransform: calWeekSlideTransform, calWeekSlideCommit: calWeekSlideCommit, calWeekSlideFinish: calWeekSlideFinish,
+      CAL_WEEK_SLIDE_MS: CAL_WEEK_SLIDE_MS, CAL_WEEK_SLIDE_EASE: CAL_WEEK_SLIDE_EASE, CAL_WEEK_COMMIT_RATIO: CAL_WEEK_COMMIT_RATIO, CAL_WEEK_COMMIT_MIN: CAL_WEEK_COMMIT_MIN, CAL_WEEK_FLICK_V: CAL_WEEK_FLICK_V, CAL_WEEK_AXIS_MIN: CAL_WEEK_AXIS_MIN,
+      RICH_BLOCK_TAGS: RICH_BLOCK_TAGS, rtCaretRangeInEditor: rtCaretRangeInEditor, rtClosestBlock: rtClosestBlock, rtInsertAtRange: rtInsertAtRange, rtSetCaretInside: rtSetCaretInside, rtSetCaretAfterNode: rtSetCaretAfterNode, restoreRichSelection: restoreRichSelection
     };
   }
 
