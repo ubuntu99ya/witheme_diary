@@ -1,5 +1,5 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.11)
+   위드미일기장(WithMe) PWA — app.js (v1.3.12)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
    · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
@@ -230,6 +230,8 @@
     if (inputKind === 'essay-field' || inputKind === 'letter-field') return (ui.essay.draft && validDateStr(ui.essay.draft.date)) ? ui.essay.draft.date : todayISO();
     if (inputKind === 'dday-field') return (ui.schedule.draft && validDateStr(ui.schedule.draft.date)) ? ui.schedule.draft.date : todayISO();
     if (inputKind === 'schedule-date-full') return ui.schedule.draft ? scheduleEditDateValue(ui.schedule.draft) : todayISO();
+    if (inputKind === 'print-from') return printRangeBounds().from;
+    if (inputKind === 'print-to') return printRangeBounds().to;
     if (inputKind === 'date-nav') {
       if (field === 'calendar') {
         var ms = ui.diary.month || todayISO().slice(0, 7);
@@ -270,6 +272,18 @@
       if (!ui.schedule.draft) return false;
       ui.schedule.draft.date = iso.slice(5);
       ui.schedule.draft.year = parseInt(iso.slice(0, 4), 10);
+      return true;
+    }
+    if (inputKind === 'print-from' || inputKind === 'print-to') {
+      /* v1.3.12: PDF 기간 직접 지정 시작일·종료일 */
+      if (inputKind === 'print-from') {
+        ui.print.from = iso;
+        if (validDateStr(ui.print.to) && ui.print.to < iso) ui.print.to = iso;
+      } else {
+        ui.print.to = iso;
+        if (validDateStr(ui.print.from) && ui.print.from > iso) ui.print.from = iso;
+      }
+      try { var ppv = document.getElementById('print-scope-preview'); if (ppv) ppv.innerHTML = printPreviewHtml(); } catch (ePv) { /* noop */ }
       return true;
     }
     if (inputKind === 'date-nav') {
@@ -689,18 +703,23 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.11';
+  var APP_VERSION = '1.3.12';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
-  var PRINT_SCOPES = [['all', '전체 일기'], ['month', '이번 달 일기'], ['current', '최근에 본 일기']];
+  var PRINT_SCOPES = [['all', '전체 일기'], ['year', '올해 일기'], ['month', '이번 달 일기'], ['range', '기간 직접 지정'], ['current', '최근에 본 일기']];
+  /* v1.3.12: 시작 화면(첫 화면) 선택 — 홈/일기/달력/일정/메모 */
+  var START_TABS = [['home', '홈'], ['diary', '일기'], ['calendar', '달력'], ['schedule', '일정'], ['essay', '메모']];
   var RICH_HISTORY_MAX = 100;
 
+  /* v1.3.12: index.html에서 불러오는 무료 한글 웹폰트(Google Fonts)를 최우선으로 —
+     깔끔한 고딕(Noto Sans KR) · 차분한 명조(Gowun Batang) · 손글씨(Nanum Pen Script) · 둥근 고딕(Jua)이
+     안드로이드 폰에서도 확실히 다르게 보입니다. 오프라인·로드 실패 시 기기 글꼴로 자연스럽게 폴백. */
   var FONT_STACKS = {
-    gothic: '"Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif',
-    serif: '"Gowun Batang", "고운바탕", "Batang", "바탕", "Noto Serif KR", "Noto Serif CJK KR", Georgia, "Times New Roman", serif',
+    gothic: '"Noto Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif',
+    serif: '"Gowun Batang", "고운 바탕", "고운바탕", "Batang", "바탕", "Noto Serif KR", "Noto Serif CJK KR", Georgia, "Times New Roman", serif',
     hand: '"Nanum Pen Script", "나눔손글씨 펜", "Gaegu", "개구", "Segoe Print", "Comic Sans MS", "Malgun Gothic", "맑은 고딕", cursive',
-    round: '"Nanum Square Round", "나눔스퀘어라운드", "Nanum Gothic", "나눔고딕", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
+    round: '"Jua", "Gowun Dodum", "고운돋움", "Nanum Square Round", "나눔스퀘어라운드", "Nanum Gothic", "나눔고딕", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
   };
   var FONT_LABELS = { gothic: '깔끔한 고딕', serif: '차분한 명조', hand: '손글씨 느낌', round: '둥근 고딕' };
 
@@ -892,6 +911,8 @@
   var DEFAULT_SETTINGS = {
     fontFamily: 'gothic', fontSize: 16,
     theme: 'light',
+    startTab: 'home',
+    lockPinLength: 0,
     areaLabels: DEFAULT_AREA_LABELS.slice(),
     showHolidays: true,
     remindEnabled: false, remindTime: '22:00', lastRemindDate: '',
@@ -899,6 +920,19 @@
     gdriveClientId: '', gdriveAutoUpload: false, gdriveEncrypt: false, gdriveFileId: '', gdriveLastSyncAt: '', gdriveRemoteModified: '',
     lastBackupAt: ''
   };
+  /* v1.3.12: 시작 화면(첫 화면) — 설정 값이 없거나 잘못되면 홈 */
+  function startTabValid(t) {
+    for (var i = 0; i < START_TABS.length; i++) if (START_TABS[i][0] === t) return true;
+    return false;
+  }
+  function startTabValue() {
+    var t = state.settings && state.settings.startTab;
+    return startTabValid(t) ? t : 'home';
+  }
+  function startTabLabel(t) {
+    for (var i = 0; i < START_TABS.length; i++) if (START_TABS[i][0] === t) return START_TABS[i][1];
+    return '홈';
+  }
   function cleanAreaLabels(arr) {
     var out = DEFAULT_AREA_LABELS.slice();
     if (Array.isArray(arr)) {
@@ -921,7 +955,7 @@
       locked: false,
       hiddenAt: 0,
       pendingWriteToday: false,
-      lock: { visible: false, flow: null, kind: 'pin', step: 1, first: '', buffer: '', message: '', failed: false },
+      lock: { visible: false, flow: null, kind: 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false },
       home: { month: null, memoryId: null, memoryMode: 'today' },
       diary: { month: null, query: '', mobileTab: 'list', listMode: 'month', selectedId: null, mode: 'none', draft: null,
         calMode: 'title', calView: 'month', calDate: null, weekAnchor: null, editorOpen: false, labelEdit: false,
@@ -932,7 +966,7 @@
       schedule: { tab: 'goals', eventFilter: 'all', query: '', selectedType: null, selectedId: null, mode: 'none', draft: null, planMonth: null },
       rich: { history: [], hi: -1, lastRange: null, kind: '' },
       rec: { state: 'idle', elapsed: 0, startedAt: 0 },
-      print: { scope: 'all' },
+      print: { scope: 'all', from: '', to: '' },
       search: { open: false, query: '' },
       drive: { token: null, expiresAt: 0, busy: false, message: '', cryptPassword: '' },
       lightbox: null,
@@ -958,6 +992,9 @@
       merged.areaLabels = cleanAreaLabels(merged.areaLabels);
       if (merged.showHolidays === undefined || merged.showHolidays === null) merged.showHolidays = true;
       if (merged.theme !== 'dark' && merged.theme !== 'light') merged.theme = 'light';
+      if (!startTabValid(merged.startTab)) merged.startTab = 'home';
+      var pl = parseInt(merged.lockPinLength, 10);
+      merged.lockPinLength = (pl >= 4 && pl <= 6) ? pl : 0;
       return merged;
     } catch (e) {
       return Object.assign({}, DEFAULT_SETTINGS, { areaLabels: DEFAULT_AREA_LABELS.slice(), theme: 'light' });
@@ -1645,15 +1682,26 @@
   /* ---------------------------------------------------------------------
    * 6. 토스트 · 모달
    * ------------------------------------------------------------------- */
-  function toast(msg, kind) {
+  var toolToastEl = null;
+  function dismissToolToast() {
+    if (toolToastEl && toolToastEl.parentNode) toolToastEl.parentNode.removeChild(toolToastEl);
+    toolToastEl = null;
+  }
+  function toast(msg, kind, opts) {
     var root = document.getElementById('toast-root');
     if (!root) return;
+    opts = opts || {};
+    var isTool = kind === 'tool';
+    /* v1.3.12: 툴바 버튼 이름 토스트는 짧게(약 1.1초) — 기능이 자기 토스트를 띄우면 이름 토스트는 바로 치운다 */
+    if (!isTool) dismissToolToast();
     var el = document.createElement('div');
-    el.className = 'toast' + (kind === 'error' ? ' toast-error' : '');
+    el.className = 'toast' + (kind === 'error' ? ' toast-error' : '') + (isTool ? ' toast-tool' : '');
     el.textContent = msg;
     root.appendChild(el);
-    setTimeout(function () { el.classList.add('is-out'); }, 2600);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+    if (isTool) { dismissToolToast(); toolToastEl = el; }
+    var dur = (typeof opts.duration === 'number' && opts.duration > 0) ? opts.duration : 2600;
+    setTimeout(function () { el.classList.add('is-out'); }, dur);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (toolToastEl === el) toolToastEl = null; }, dur + 400);
   }
   function openModal(opts) {
     return new Promise(function (resolve) {
@@ -1988,12 +2036,12 @@
     state.ui.lightbox = null;
     state.ui.drive.cryptPassword = '';
     state.ui.locked = true;
-    state.ui.lock = { visible: true, flow: 'unlock', kind: state.settings.lockType || 'pin', step: 1, first: '', buffer: '', message: '', failed: false };
+    state.ui.lock = { visible: true, flow: 'unlock', kind: state.settings.lockType || 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false };
     render();
     updateLockScreen();
   }
   function finishLockScreen() {
-    state.ui.lock = { visible: false, flow: null, kind: 'pin', step: 1, first: '', buffer: '', message: '', failed: false };
+    state.ui.lock = { visible: false, flow: null, kind: 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false };
     updateLockScreen();
   }
   function unlockApp() {
@@ -2008,11 +2056,23 @@
     }
   }
   function startLockSetup(kind) {
-    state.ui.lock = { visible: true, flow: 'setup', kind: kind || 'pin', step: 1, first: '', buffer: '', message: '', failed: false };
+    state.ui.lock = { visible: true, flow: 'setup', kind: kind || 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false };
     updateLockScreen();
   }
   function verifySecret(entry) {
     return sha256Hex(state.settings.lockSalt + ':' + entry).then(function (h) { return h === state.settings.lockHash; });
+  }
+  /* v1.3.12: PIN 자동 열림 — 저장된 PIN 실제 길이(lockPinLength: 4~6)에 도달하면 확인 버튼 없이 즉시 검증.
+     v1.3.12 이전에 정한 PIN(길이 미저장)은 4자리에서 한 번 시도해 맞으면 열리고, 틀리면 6자리까지 더 입력하게 둔다. */
+  function lockPinTargetLength() {
+    var n = parseInt(state.settings && state.settings.lockPinLength, 10);
+    return (n >= 4 && n <= 6) ? n : 0;
+  }
+  function lockAutoSubmitReady(l) {
+    if (!l || l.kind !== 'pin' || l.flow !== 'unlock' || l.verifying) return false;
+    var target = lockPinTargetLength();
+    if (target) return l.buffer.length === target;
+    return l.buffer.length === 4 || l.buffer.length === 6;
   }
   function submitLock() {
     var l = state.ui.lock;
@@ -2022,8 +2082,15 @@
     else { var inp = $('#lock-password-input'); entry = inp ? inp.value : ''; }
     if (l.flow === 'unlock') {
       if (!entry) { l.message = l.kind === 'pin' ? 'PIN을 입력해 주세요.' : '비밀번호를 입력해 주세요.'; updateLockScreen(); return; }
+      if (l.verifying) return;
+      l.verifying = true;
+      var legacyProbe = (l.kind === 'pin' && lockPinTargetLength() === 0 && entry.length === 4);
       verifySecret(entry).then(function (ok) {
+        l.verifying = false;
         if (ok) { unlockApp(); }
+        else if (legacyProbe && state.ui.lock === l && l.visible && l.flow === 'unlock' && l.buffer.length === 4) {
+          /* 구버전 6자리 PIN일 수 있으니 지우지 않고 6자리째에 다시 검증 */
+        }
         else {
           state.ui.lock.message = '비밀번호가 맞지 않아요. 다시 입력해 주세요.';
           state.ui.lock.failed = true;
@@ -2058,6 +2125,7 @@
       state.settings.lockType = l.kind;
       state.settings.lockSalt = salt;
       state.settings.lockHash = hash;
+      state.settings.lockPinLength = (l.kind === 'pin') ? entry.length : 0;
       saveSettings();
       finishLockScreen();
       toast('잠금이 설정되었습니다. 다음에 열 때 비밀번호를 물어봐요.');
@@ -2093,7 +2161,7 @@
     var title = '오늘 하루를 기록해 볼까요?';
     var opts = {
       body: '위드미일기장에서 오늘의 이야기를 남겨 보세요.', tag: 'withme-daily-write', renotify: true,
-      icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './?write=today' }
+      icon: './icons/icon-192.png', badge: './icons/badge-96.png', data: { url: './?write=today' }
     };
     var p;
     if ('serviceWorker' in navigator) {
@@ -2254,6 +2322,35 @@
       return '';
     });
   }
+  /* v1.3.12: Google Drive 동기화 요약 메타 — localStorage(WithMe 전용 키)에 마지막 동기화 시각과 드라이브 일기 수를 기록 */
+  var DRIVE_SYNC_KEY = 'withme.driveSync.v1';
+  function loadDriveSyncMeta() {
+    try {
+      var o = JSON.parse(localStorage.getItem(DRIVE_SYNC_KEY) || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function saveDriveSyncMeta(meta) {
+    try { localStorage.setItem(DRIVE_SYNC_KEY, JSON.stringify(meta || {})); } catch (e) { /* 저장소 오류 */ }
+  }
+  function recordDriveSync(kind, driveDiaryCount) {
+    var now = new Date().toISOString();
+    var meta = loadDriveSyncMeta();
+    meta.lastSyncAt = now;
+    meta.lastSyncKind = kind || '';
+    meta.localDiaryCount = (state.data && state.data.diaries) ? state.data.diaries.length : 0;
+    if (typeof driveDiaryCount === 'number' && isFinite(driveDiaryCount)) meta.driveDiaryCount = driveDiaryCount;
+    saveDriveSyncMeta(meta);
+    return meta;
+  }
+  function driveSyncSummaryText() {
+    var meta = loadDriveSyncMeta();
+    var localN = (state.data && state.data.diaries) ? state.data.diaries.length : 0;
+    var last = meta.lastSyncAt || (state.settings && state.settings.gdriveLastSyncAt) || '';
+    if (!last) return '로컬 일기 ' + localN + '편 · 동기화 기록 없음';
+    var driveN = (typeof meta.driveDiaryCount === 'number' && isFinite(meta.driveDiaryCount)) ? meta.driveDiaryCount : null;
+    return '마지막 동기화 ' + fmtDateTime(last) + ' · 로컬 일기 ' + localN + '편 / 드라이브 일기 ' + (driveN != null ? driveN + '편' : '—');
+  }
   function doDriveUpload(remote) {
     var targetId = remote ? remote.id : (state.settings.gdriveFileId || null);
     var encrypt = !!state.settings.gdriveEncrypt;
@@ -2271,6 +2368,7 @@
         state.settings.gdriveLastSyncAt = now;
         state.settings.gdriveRemoteModified = (up && up.modifiedTime) || now;
         saveSettings();
+        recordDriveSync('upload', state.data && state.data.diaries ? state.data.diaries.length : 0);
         state.ui.drive.message = (encrypt ? '드라이브에 암호화해서 올렸어요' : '드라이브에 올렸어요') + ' · ' + fmtDateTime((up && up.modifiedTime) || now);
         toast(encrypt ? '드라이브에 암호화해서 올렸어요.' : '드라이브에 올렸어요.');
       });
@@ -2305,6 +2403,7 @@
         state.settings.gdriveLastSyncAt = now;
         state.settings.gdriveRemoteModified = remote.modifiedTime || now;
         saveSettings();
+        recordDriveSync('download', state.data && state.data.diaries ? state.data.diaries.length : 0);
         state.ui.drive.message = '드라이브에서 가져왔어요 · ' + fmtDateTime(remote.modifiedTime || now);
         toast('드라이브에서 가져왔어요.');
         applyTypography();
@@ -2351,6 +2450,7 @@
       if (remoteChanged && !localChanged) return doDriveDownload(remote);
       if (!remoteChanged && localChanged) return doDriveUpload(remote);
       state.ui.drive.message = '이미 최신 상태예요. (' + fmtDateTime(remote.modifiedTime) + ')';
+      recordDriveSync('sync', state.data && state.data.diaries ? state.data.diaries.length : 0);
       return undefined;
     }).catch(function (err) {
       state.ui.drive.message = '동기화 실패: ' + (err && err.message ? err.message : String(err));
@@ -2703,6 +2803,9 @@
       var mday = mdt ? mdt.getDate() : '';
       var mwd = mdt ? '일월화수목금토'[mdt.getDay()] : '';
       var mtags = (mem.tags && mem.tags.length) ? '<span class="entry-tag">#' + esc(mem.tags[0]) + (mem.tags.length > 1 ? ' +' + (mem.tags.length - 1) : '') + '</span> ' : '';
+      /* v1.3.12: 사진이 첨부된 일기면 오른쪽에 작은 정사각 썸네일(44px · object-fit: cover) — 없으면 기존 그대로 */
+      var memPhotos = diaryAllPhotos(mem);
+      var mThumb = memPhotos.length ? '<span class="entry-thumb"><img src="' + photoSrc(memPhotos[0]) + '" alt="추억 일기 사진 미리보기" loading="lazy"></span>' : '';
       /* v1.3.4: '그날의 추억' — 일기 목록의 한 줄과 똑같이(날짜 블록 + 굵은 제목 + 1~2줄 본문). 누르면 그 일기가 바로 열려요 */
       memHtml = '<article class="card memory-card">' +
         '<div class="memory-meta"><span class="memory-ago">' + esc(agoText) + '</span>' +
@@ -2711,6 +2814,7 @@
           '<span class="entry-date"><strong>' + esc(mday) + '</strong><small>' + esc(mwd) + '</small></span>' +
           '<span class="entry-main"><span class="entry-title">' + esc(diaryDisplayTitle(mem)) + '</span>' +
           '<span class="entry-snippet">' + esc(mem.date.slice(0, 4)) + ' · ' + mtags + esc(snippet(plainOf(mem), 110)) + '</span></span>' +
+          mThumb +
         '</button>' +
       '</article>';
     }
@@ -2903,6 +3007,17 @@
       '<button type="button" class="icon-btn" data-action="diary-list-next" aria-label="다음 달">›</button>' +
     '</div>';
   }
+  /* v1.3.12: 일기 목록 오른쪽 하단 태그 배지 — 최대 1개만 고정하고 나머지는 +N (예: #7Days +2) */
+  function diaryListTagsHtml(tags) {
+    var list = (tags || []).filter(function (t) { return String(t == null ? '' : t).trim() !== ''; });
+    if (!list.length) return '';
+    var show = list.slice(0, 1);
+    var extra = list.length - show.length;
+    return '<span class="entry-tags" aria-label="태그">' +
+      show.map(function (t) { return '<span class="entry-tag">#' + esc(t) + '</span>'; }).join('') +
+      (extra > 0 ? '<span class="entry-tag entry-tag-more">+' + extra + '</span>' : '') +
+      '</span>';
+  }
   function diaryListInner() {
     var ui = state.ui.diary;
     var data = diaryListData();
@@ -2912,11 +3027,13 @@
       var day = dt ? dt.getDate() : '';
       var wd = dt ? '일월화수목금토'[dt.getDay()] : '';
       var active = (ui.selectedId === d.id && ui.mode !== 'new');
-      var tagsHtml = (d.tags && d.tags.length) ? '<span class="entry-tag">#' + esc(d.tags[0]) + (d.tags.length > 1 ? ' +' + (d.tags.length - 1) : '') + '</span> ' : '';
+      /* v1.3.12: 태그는 오른쪽 하단 고정 · 최대 1개만 고정하고 남는 개수는 +N */
+      var tagsHtml = diaryListTagsHtml(d.tags);
       return '<button type="button" class="entry-row diary-entry' + (active ? ' is-active' : '') + '" data-action="diary-open-entry" data-id="' + esc(d.id) + '">' +
         '<span class="entry-date"><strong>' + day + '</strong><small>' + wd + '</small></span>' +
         '<span class="entry-main"><span class="entry-title">' + esc(diaryDisplayTitle(d)) + '</span>' +
-        '<span class="entry-snippet">' + esc(d.date.slice(0, 4)) + ' · ' + tagsHtml + esc(snippet(plainOf(d), 110)) + '</span></span>' +
+        '<span class="entry-snippet">' + esc(d.date.slice(0, 4)) + ' · ' + esc(snippet(plainOf(d), 110)) + '</span></span>' +
+        tagsHtml +
         '</button>';
     }).join('');
     if (!rows) rows = '<p class="empty-note">' + (data.q ? '이 조건에서 “‘' + esc(data.q) + '’ 검색 결과가 없어요.' : '이 기간에는 일기가 없어요. 날짜를 눌러 새로 써 보세요.') + '</p>';
@@ -3334,38 +3451,58 @@
     if (dr.contentHtml) return richEditHtml(dr.contentHtml);
     return plainToRichHtml(dr.content || '');
   }
-  /* v1.3.2 리치 툴바 — 기본 한 줄에 가장 많이 쓰는 도구(카메라·사진·녹음·B·I·U·글자색·배경색),
-   * 오른쪽 ＋ 버튼을 누르면 아래 '더 보기' 줄(취소선·정렬·목록·코드·인용·들여쓰기·링크·위치·태그·실행취소)이 펼쳐짐 */
+  /* v1.3.12 리치 툴바 재배치 —
+   *   · 위쪽 기본 줄: 실행취소(↩) · 다시실행(↪) · 진하게(B) · 기울이기(I) · 취소선(S) · 밑줄(U) · 글자색 · 배경색 · ＋(더 보기)
+   *   · ＋ 더 보기 줄: 나머지 서식 도구 전부(정렬 · 번호/점 목록 · 인용 · 코드 · 들여쓰기/내어쓰기 · 링크 · 서식 지우기)
+   *   · 하단 툴바(richBottomBarHtml): 카메라 · 사진 · 녹음 · 위치 · 태그
+   *   · 버튼을 누르면 짧은 이름 토스트(약 1.1초) — 기능 토스트가 뜨면 이름 토스트는 바로 치운다. */
+  var RT_TOOL_NAMES = {
+    'rt-undo': '실행취소', 'rt-redo': '다시실행', 'rt-format-toggle': '더 보기',
+    'rt-code': '코드 블록', 'rt-quote': '인용구', 'rt-link': '링크',
+    'rt-record': '녹음', 'rt-location': '위치', 'rt-tag-add': '태그'
+  };
+  var RT_CMD_NAMES = {
+    bold: '진하게', italic: '기울이기', underline: '밑줄', strikeThrough: '취소선',
+    justifyLeft: '왼쪽 정렬', justifyCenter: '가운데 정렬', justifyRight: '오른쪽 정렬',
+    insertOrderedList: '번호 목록', insertUnorderedList: '점 목록',
+    indent: '들여쓰기', outdent: '내어쓰기', removeFormat: '서식 지우기'
+  };
+  function rtToolName(action, ds) {
+    if (!action) return '';
+    if (action === 'rt-cmd') return RT_CMD_NAMES[(ds && ds.cmd) || ''] || '';
+    return RT_TOOL_NAMES[action] || '';
+  }
+  var RT_TOOL_TOAST_MS = 1100;
+  function toolNameToast(name) {
+    if (!name) return false;
+    toast(name, 'tool', { duration: RT_TOOL_TOAST_MS });
+    return true;
+  }
   function richToolbarHtml() {
     var recState = state.ui.rec && state.ui.rec.state || 'idle';
     var fmtOpen = !!(state.ui.rich && state.ui.rich.fmtOpen);
     return '<div class="rt-toolbar' + (fmtOpen ? ' is-open' : '') + '" id="rt-toolbar" role="toolbar" aria-label="본문 서식 도구">' +
       '<div class="rt-row rt-primary-wrap">' +
         '<div class="rt-row rt-row-main" role="presentation">' +
-          '<label class="rt-btn file-btn rt-labeled" title="카메라로 찍어 넣기" aria-label="카메라로 찍어 넣기">📷<span>카메라</span><input type="file" accept="image/*" capture="environment" data-change="rt-camera-input" hidden></label>' +
-          '<label class="rt-btn file-btn rt-labeled" title="사진 넣기" aria-label="사진 넣기">🖼<span>사진</span><input type="file" accept="image/*" multiple data-change="rt-photo-input" hidden></label>' +
-          '<button type="button" class="rt-btn rt-labeled' + (recState !== 'idle' ? ' is-rec' : '') + '" data-action="rt-record" title="녹음 시작 (일시정지·재개·정지)" aria-label="녹음">🎙<span>녹음</span></button>' +
+          '<button type="button" class="rt-btn" data-action="rt-undo" title="실행취소" aria-label="실행취소">↩</button>' +
+          '<button type="button" class="rt-btn" data-action="rt-redo" title="다시실행" aria-label="다시실행">↪</button>' +
           '<span class="rt-vsep" aria-hidden="true"></span>' +
           '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="bold" title="진하게" aria-label="진하게"><b>B</b></button>' +
           '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="italic" title="기울기" aria-label="기울기"><i>I</i></button>' +
+          '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button>' +
           '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="underline" title="밑줄" aria-label="밑줄"><u>U</u></button>' +
-          '<label class="rt-btn rt-color" title="글자색">글자색<input type="color" data-change="rt-color" data-kind="fore" value="#3b2f26" aria-label="글자색"></label>' +
-          '<label class="rt-btn rt-color" title="배경색">배경색<input type="color" data-change="rt-color" data-kind="back" value="#fff3b0" aria-label="배경색"></label>' +
+          '<label class="rt-btn rt-color" title="글자색" data-toast="글자색">글자색<input type="color" data-change="rt-color" data-kind="fore" value="#3b2f26" aria-label="글자색"></label>' +
+          '<label class="rt-btn rt-color" title="배경색" data-toast="배경색">배경색<input type="color" data-change="rt-color" data-kind="back" value="#fff3b0" aria-label="배경색"></label>' +
         '</div>' +
         '<button type="button" class="rt-btn rt-more-btn' + (fmtOpen ? ' is-active' : '') + '" id="rt-format-toggle" data-action="rt-format-toggle" aria-expanded="' + (fmtOpen ? 'true' : 'false') + '" aria-controls="rt-format-row" title="더 많은 도구 펼치기/접기" aria-label="더 많은 도구 펼치기/접기"><span class="rt-more-glyph" aria-hidden="true">＋</span></button>' +
       '</div>' +
       '<div class="rt-row rt-row-more" id="rt-format-row"' + (fmtOpen ? '' : ' hidden') + '>' +
-        '<button type="button" class="rt-btn" data-action="rt-undo" title="실행취소" aria-label="실행취소">↩</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-redo" title="다시실행" aria-label="다시실행">↪</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-location" title="현재 위치 저장" aria-label="위치">📍</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-tag-add" title="태그 추가" aria-label="태그 추가">#</button>' +
-        '<span class="rt-vsep" aria-hidden="true"></span>' +
-        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyLeft" title="왼쪽 정렬" aria-label="왼쪽 정렬">좌</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyCenter" title="가운데 정렬" aria-label="가운데 정렬">중</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyRight" title="오른쪽 정렬" aria-label="오른쪽 정렬">우</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="insertOrderedList" title="번호 매기기 목록" aria-label="번호 매기기 목록">1.2.3</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="insertUnorderedList" title="글머리 기호 목록" aria-label="글머리 기호 목록">•</button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
         '<button type="button" class="rt-btn" data-action="rt-code" title="코드 블록" aria-label="코드 블록">&lt;/&gt;</button>' +
         '<button type="button" class="rt-btn" data-action="rt-quote" title="인용구" aria-label="인용구">&quot;</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="indent" title="들여쓰기" aria-label="들여쓰기">⇥</button>' +
@@ -3379,6 +3516,17 @@
         '<button type="button" class="btn btn-xs" data-action="rt-rec-resume"' + (recState === 'paused' ? '' : ' hidden') + '>재개</button>' +
         '<button type="button" class="btn btn-xs btn-danger" data-action="rt-rec-stop">정지 후 첨부</button>' +
       '</div>' +
+    '</div>';
+  }
+  /* v1.3.12: 쓰기 화면 하단 툴바 — 카메라 · 사진 · 녹음 · 위치 · 태그 (첨부 도구 5개, 360px 폭에서도 한 줄) */
+  function richBottomBarHtml() {
+    var recState = state.ui.rec && state.ui.rec.state || 'idle';
+    return '<div class="rt-bottom-bar" id="rt-bottom-bar" role="toolbar" aria-label="첨부 도구">' +
+      '<label class="rt-btn file-btn rt-labeled rt-bottom-btn" title="카메라로 찍어 넣기" aria-label="카메라로 찍어 넣기" data-toast="카메라">📷<span>카메라</span><input type="file" accept="image/*" capture="environment" data-change="rt-camera-input" hidden></label>' +
+      '<label class="rt-btn file-btn rt-labeled rt-bottom-btn" title="사진 넣기" aria-label="사진 넣기" data-toast="사진">🖼<span>사진</span><input type="file" accept="image/*" multiple data-change="rt-photo-input" hidden></label>' +
+      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn' + (recState !== 'idle' ? ' is-rec' : '') + '" data-action="rt-record" title="녹음 시작 (일시정지·재개·정지)" aria-label="녹음">🎙<span>녹음</span></button>' +
+      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn" data-action="rt-location" title="현재 위치 저장" aria-label="위치">📍<span>위치</span></button>' +
+      '<button type="button" class="rt-btn rt-labeled rt-bottom-btn" data-action="rt-tag-add" title="태그 추가" aria-label="태그 추가">#<span>태그</span></button>' +
     '</div>';
   }
   function richMetaChipsHtml(dr) {
@@ -4185,10 +4333,7 @@
       '</form>' +
       cscrollHtml('diary-form') +
       '</div>' +
-      '<div class="quickbar edit-quickbar">' +
-        '<div class="quickbar-info"></div>' +
-        fontQuickHtml() +
-      '</div>';
+      '<div class="quickbar edit-quickbar">' + richBottomBarHtml() + '</div>';
   }
   /* ---- 일기 상단 한 줄 바: 날짜 선택(왼쪽) + 목록/달력/사진 + 오늘(오른쪽) ---- */
   function diaryTopbarHtml() {
@@ -4490,7 +4635,13 @@
     } else {
       prevLabel = '돌아가기';
     }
-    ui.returnFrom = { label: prevLabel, fromId: ui.selectedId || null };
+    /* v1.3.12: 뒤로가기가 히스토리를 되감지 않고 '한 번에 원래 화면'으로 돌아오도록, 직전 화면 스냅숏을
+       1단계만 보관한다(이미 다른 해 일기를 펼친 상태였다면 원래 화면 스냅숏을 그대로 이어 받아 중첩을 막는다). */
+    var backSnap = null;
+    try { backSnap = captureUiSnapshot(); } catch (eSnap) { backSnap = null; }
+    if (backSnap && backSnap.diary) backSnap.diary.returnFrom = null;
+    if (ui.returnFrom && ui.returnFrom.snap) backSnap = ui.returnFrom.snap;
+    ui.returnFrom = { label: prevLabel, fromId: ui.selectedId || null, snap: backSnap };
     ui.selectedId = pd.id;
     ui.draft = null;
     ui.mode = 'read';
@@ -4894,7 +5045,7 @@
       '</form>' +
       cscrollHtml('essay-form') +
       '</div>' +
-      '<div class="quickbar"><div class="quickbar-info"></div>' + fontQuickHtml() + '</div>';
+      '<div class="quickbar edit-quickbar">' + richBottomBarHtml() + '</div>';
   }
   function blankLetter(folderId) {
     return { _new: true, _type: 'letter', id: null, legacyId: null, title: '', date: todayISO(), to: '', folderId: folderId || '', content: '', contentHtml: '', audios: [], location: null, tags: [], back: null, backColor: 16777215, hasRtf: false };
@@ -4951,7 +5102,7 @@
       '</form>' +
       cscrollHtml('letter-form') +
       '</div>' +
-      '<div class="quickbar"><div class="quickbar-info">' + (dr.to ? '<span class="q-chip">To. ' + esc(dr.to) + '</span>' : '') + '</div>' + fontQuickHtml() + '</div>';
+      '<div class="quickbar edit-quickbar">' + richBottomBarHtml() + '</div>';
   }
   /* v1.3.3 통합 글쓰기: 폴더 이름으로 새 글 종류 기본값 결정 (편지/수필 폴더면 그 종류, 아니면 메모)
      v1.3.6: 에디터의 '종류' 선택 줄(수필·메모·편지)은 삭제 — 종류는 폴더로 통합합니다. */
@@ -5873,6 +6024,24 @@
    * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
+    { version: '1.3.12', date: '2026-12-31', title: 'UX 패치 — 시작 화면·자동 PIN·상위 뒤로가기·웹폰트·기간 PDF·툴바 재배치·목록 태그', items: [
+      '설정 › 시작 화면(첫 화면)에서 홈·일기·달력·일정·메모 중 앱을 열 때 가장 먼저 보일 화면을 고를 수 있습니다. 앱을 처음 열거나 새로고침하면 그 화면부터 열립니다.',
+      '잠금 화면: 저장된 PIN의 실제 길이(4~6자리)까지 입력하면 확인 버튼을 누르지 않아도 바로 검증해 열립니다. 틀리면 오류 안내와 함께 입력값을 비웁니다. 일반 비밀번호는 기존처럼 확인/엔터로 엽니다.',
+      '뒤로가기: 지나온 탭·날짜를 하나씩 되감지 않고 상위 화면으로 바로 올라갑니다. 모달·작은 달력·사진 크게 보기·검색은 먼저 닫고, 일기·메모·수필·편지·일정 상세/작성/수정 화면은 소속 탭 목록으로, 다른 탭이나 설정은 시작 화면으로 한 번에 이동합니다. 시작 화면에서는 뒤로가기 두 번(토스트)으로 종료합니다.',
+      '글씨체 4종(깔끔한 고딕·차분한 명조·손글씨 느낌·둥근 고딕)에 무료 한글 웹폰트(Noto Sans KR·Gowun Batang·Nanum Pen Script·Jua)를 연결해 안드로이드 폰에서도 확실히 다르게 보입니다. 설정의 각 버튼 글씨로 미리 볼 수 있고, 오프라인일 때는 기기 글꼴로 표시됩니다.',
+      '일기쓰기 알림의 안드로이드 상단 상태바 아이콘용 흰색 하트 실루엣(badge-96.png, 투명 배경)을 추가했습니다.',
+      'PDF 내보내기에 올해 일기·기간 직접 지정을 추가했습니다. 시작일·종료일을 YYYY-MM-DD 한 줄 입력이나 작은 달력으로 고르고, 선택한 범위의 일기 편수를 미리 확인할 수 있습니다.',
+      '앱 설치 안내 맨 위의 헌정 문구 한 줄을 삭제했습니다.',
+      '모바일 일기 보기·쓰기 화면의 좌우 여백을 줄여 본문 가로 폭을 넓혔습니다. (왼쪽 11px · 오른쪽 7px, 오른쪽 스크롤바와 겹치지 않음)',
+      '일기 쓰기 화면을 스크롤할 때 서식/작업 툴바와 맨 위 일기쓰기 바 사이에 생기던 빈 공백을 없애 두 바가 0px 틈 없이 붙어 있게 했습니다.',
+      '일기 쓰기 서식 툴바를 새로 배치했습니다. 위쪽 기본 줄은 실행취소·다시실행·진하게·기울이기·취소선·밑줄·글자색·배경색·＋(더 보기)이고, ＋ 더 보기 줄에는 정렬·번호/점 목록·인용·코드·들여쓰기/내어쓰기·링크·서식 지우기가 모두 들어 있습니다.',
+      '쓰기 화면 하단 툴바에는 카메라·사진·녹음·위치·태그 5개를 한 줄로 옮겼습니다.',
+      '툴바 버튼을 누르면 버튼 이름(실행취소·다시실행·진하게·사진·녹음 등)이 약 1.1초 동안 짧게 토스트로 표시됩니다.',
+      '일기 목록의 태그는 오른쪽 하단에 고정해 한 개만 보여 주고, 태그가 더 있으면 +N(예: #7Days +2)으로 표시합니다.',
+      '홈 화면 그날의 추억 카드에 사진이 첨부된 일기면 오른쪽에 작은 정사각 썸네일(44px)이 보입니다.',
+      '설정 › Google Drive 동기화 카드에 마지막 동기화 시각과 로컬 일기 수 / 드라이브 일기 수를 한 줄로 보여 줍니다.',
+      '설정 › 업데이트 내역에 v1.3.12를 추가했습니다(v1.3.12~v1.0.0).'
+    ] },
     { version: '1.3.11', date: '2026-12-31', title: '주간 달력 좌우 스와이프', items: [
       '주간 달력도 월간 달력처럼 좌우로 밀어(스와이프) 이전 주·다음 주로 넘길 수 있습니다. 살짝 밀면 옆 주가 미끄러지듯 넘어가고, 위쪽 연·월 선택과 주 범위(예: 12.28 ~ 01.03)도 함께 바뀝니다.',
       '주간 달력이 화면 아래까지 꽉 차게 늘어나는 것과 작은 화면에서 위아래로 스크롤되는 것은 그대로입니다.',
@@ -5998,8 +6167,10 @@
     var installHtml = state.ui.installPrompt
       ? '<button type="button" class="btn btn-sm btn-primary" data-action="install-app">앱으로 설치</button>'
       : '';
+    var pScope = state.ui.print.scope || 'all';
+    var pRange = printRangeBounds();
     var scopeOpts = PRINT_SCOPES.map(function (p2) {
-      return '<option value="' + p2[0] + '"' + ((state.ui.print.scope || 'all') === p2[0] ? ' selected' : '') + '>' + p2[1] + '</option>';
+      return '<option value="' + p2[0] + '"' + (pScope === p2[0] ? ' selected' : '') + '>' + p2[1] + '</option>';
     }).join('');
     var goalsN = (d.goals || []).length, plansN = (d.monthlyPlans || []).length, ddaysN = (d.ddays || []).length;
     return '<section class="view view-settings view-scroll"><div class="settings-wrap">' +
@@ -6008,7 +6179,6 @@
         '<div class="about-intro-mark" aria-hidden="true">📔</div>' +
         '<div class="about-intro-text">' +
           '<h2>' + esc(APP_TITLE) + ' <span class="pane-sub">v' + esc(APP_VERSION) + '</span></h2>' +
-          '<p class="about-dedication"><strong>엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</strong></p>' +
           '<p class="hint">옛 윈도우 위드미 일기장의 기록·달력·그날의 추억을 그대로 이어 쓰도록 만든 개인 일기 앱이에요. 일기·사진·녹음은 이 기기(IndexedDB)에만 저장되고, 비밀번호로 암호화한 백업과 Google Drive 동기화를 쓸 수 있어요.</p>' +
         '</div>' +
       '</section>' +
@@ -6025,10 +6195,22 @@
         '<p class="hint">빠른 토글: 오른쪽 위 🌙/☀️ 버튼(또는 데스크톱 왼쪽 메뉴 아래 테마 버튼)을 눌러도 바로 바뀌어요.</p>' +
       '</section>' +
 
+      /* 시작 화면(첫 화면) — v1.3.12 */
+      '<section class="card setting-card" id="set-start">' +
+        '<div class="card-head"><h2>시작 화면 (첫 화면)</h2><span class="pane-sub">지금: ' + esc(startTabLabel(startTabValue())) + '</span></div>' +
+        '<p class="hint">앱을 처음 열거나 새로고침할 때 이 화면부터 열려요. (기본값: 홈)</p>' +
+        '<div class="theme-options start-tab-options" role="group" aria-label="시작 화면 선택">' +
+          START_TABS.map(function (stt) {
+            var on = startTabValue() === stt[0];
+            return '<button type="button" class="theme-option' + (on ? ' is-active' : '') + '" data-action="start-tab-set" data-tab="' + stt[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(stt[1]) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</section>' +
+
       /* 글씨체 · 글씨 크기 */
       '<section class="card setting-card" id="set-font">' +
-        '<div class="card-head"><h2>글씨체 · 글씨 크기</h2><span class="pane-sub">윈도우·안드로이드 공통</span></div>' +
-        '<p class="hint">이 기기에 설치된 글꼴을 사용해요. (예: Pretendard, 고운바탕, 나눔손글씨 펜을 설치하면 더 예뻐요)</p>' +
+        '<div class="card-head"><h2>글씨체 · 글씨 크기</h2><span class="pane-sub">무료 한글 웹폰트 4종</span></div>' +
+        '<p class="hint">웹폰트(온라인에서 1회 캐시)로 네 가지 글씨체가 뚜렷하게 달라 보여요. 오프라인일 때는 기기 글꼴로 표시돼요. 버튼 글씨로 미리 확인해 보세요.</p>' +
         '<div class="font-options">' + fontOpts + '</div>' +
         '<div class="range-row">' +
           '<label for="font-size-range">글씨 크기</label>' +
@@ -6140,6 +6322,7 @@
           installHtml +
         '</div>' +
         '<div class="drive-status' + (state.ui.drive.busy ? ' is-busy' : '') + '" id="drive-status">' + esc(state.ui.drive.message || driveStatusText()) + '</div>' +
+        '<p class="hint drive-sync-summary" id="drive-sync-summary">' + esc(driveSyncSummaryText()) + '</p>' +
         '<div class="btn-row">' +
           '<button type="button" class="btn btn-sm" data-action="drive-sync" aria-label="지금 동기화">지금 동기화</button>' +
           '<button type="button" class="btn btn-sm" data-action="drive-upload">드라이브에 올리기</button>' +
@@ -6148,7 +6331,6 @@
         '<label class="check-line"><input type="checkbox" data-change="drive-auto"' + (s.gdriveAutoUpload ? ' checked' : '') + '><span>저장할 때마다 자동으로 드라이브에 올리기</span></label>' +
         '<label class="check-line"><input type="checkbox" data-change="drive-encrypt"' + (s.gdriveEncrypt ? ' checked' : '') + '><span>드라이브 파일도 비밀번호로 암호화 (AES-256-GCM)</span></label>' +
         '<p class="hint">암호화를 켜면 올리거나 가져올 때 비밀번호를 물어요. 비밀번호는 저장하지 않고 이 화면에서만 기억하며, 잠그거나 새로 열면 지워져요. 자동 업로드는 비밀번호를 한 번 입력한 동안만 동작해요. 다른 기기에서도 같은 비밀번호로 [드라이브에서 가져오기]를 누르면 풀려요.</p>' +
-        (s.gdriveLastSyncAt ? '<p class="hint">마지막 동기화: ' + esc(fmtDateTime(s.gdriveLastSyncAt)) + '</p>' : '') +
         '<details class="help"><summary>Google Cloud OAuth 클라이언트 ID 5분 발급 가이드</summary>' +
           '<ol class="steps">' +
             '<li><code>https://console.cloud.google.com/</code> 접속 → 위쪽 프로젝트 선택 → <strong>새 프로젝트</strong> 만들기 (이름 예: withme)</li>' +
@@ -6171,22 +6353,26 @@
           '<label class="field"><span>내보낼 범위</span><select class="select" id="print-scope-select" data-change="print-scope">' + scopeOpts + '</select></label>' +
           '<div class="field"><span>최근에 본 일기</span><div class="perm-line"><span class="perm-text">' + (state.ui.diary.lastReadId && findDiary(state.ui.diary.lastReadId) ? esc(fmtKoDate(findDiary(state.ui.diary.lastReadId).date) + ' · ' + diaryDisplayTitle(findDiary(state.ui.diary.lastReadId))) : '아직 읽은 일기가 없어요 (최근 일기를 내보내요)') + '</span></div></div>' +
         '</div>' +
+        '<div class="form-row two print-range-row"' + (pScope === 'range' ? '' : ' hidden') + '>' +
+          '<label class="field"><span>시작일</span>' + dateInputHtml('print-from', 'from', pRange.from, { id: 'print-range-from', aria: 'PDF 내보내기 시작일 (년-월-일)' }) + '</label>' +
+          '<label class="field"><span>종료일</span>' + dateInputHtml('print-to', 'to', pRange.to, { id: 'print-range-to', aria: 'PDF 내보내기 종료일 (년-월-일)' }) + '</label>' +
+        '</div>' +
+        '<p class="hint print-count-preview" id="print-scope-preview">' + printPreviewHtml() + '</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary" data-action="print-pdf">🖨 PDF로 저장 (인쇄 창 열기)</button></div>' +
-        '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>이번 달 일기</strong>(현재 달) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
+        '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>올해 일기</strong> · <strong>이번 달 일기</strong> · <strong>기간 직접 지정</strong>(시작일 ~ 종료일, YYYY-MM-DD 직접 입력 또는 작은 달력) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
       '</section>' +
 
-      /* 업데이트 내역 (v1.3.11) */
+      /* 업데이트 내역 (v1.3.12) */
       '<section class="card setting-card" id="set-changelog">' +
         '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.11 → v1.0.0)으로 볼 수 있어요.</p>' +
+        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.12 → v1.0.0)으로 볼 수 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
       '</section>' +
 
       /* 앱 정보 · 설치 안내 */
       '<section class="card setting-card" id="set-about">' +
         '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="about-dedication small">엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</p>' +
-        '<p class="hint">v1.3.11 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 좌우로 넘기는 주간 달력, 화면에 꽉 차는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
+        '<p class="hint">v1.3.12 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 시작 화면(첫 화면) 선택, PIN 저장 길이에 닿으면 바로 열리는 잠금 화면, 상위 화면으로 바로 올라가는 뒤로가기, 무료 한글 웹폰트 4종(깔끔고딕·명조·손글씨·둥근고딕), 일기쓰기 알림 상태바 아이콘, 기간 지정 PDF 내보내기, 넓어진 모바일 일기 보기·쓰기 폭, 툴바 위 공백 0px, 툴바 재배치(위: 실행취소·다시실행·서식 / 아래: 카메라·사진·녹음·위치·태그)와 버튼 이름 토스트, 좌우로 넘기는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
         '<div class="help-cols">' +
           '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
@@ -6205,6 +6391,49 @@
   function printScopeLabel(scope) {
     for (var i = 0; i < PRINT_SCOPES.length; i++) if (PRINT_SCOPES[i][0] === scope) return PRINT_SCOPES[i][1];
     return '전체 일기';
+  }
+  /* v1.3.12: PDF 날짜·기간 지정 — 시작일·종료일(YYYY-MM-DD)을 정리(없으면 이번 달 1일 ~ 오늘, 뒤집히면 맞바꿈) */
+  function printRangeBounds(optsFrom, optsTo) {
+    var today = todayISO();
+    var pf = (state.ui.print && validDateStr(state.ui.print.from)) ? state.ui.print.from : '';
+    var pt = (state.ui.print && validDateStr(state.ui.print.to)) ? state.ui.print.to : '';
+    var f = validDateStr(optsFrom) ? optsFrom : (pf || (today.slice(0, 7) + '-01'));
+    var t = validDateStr(optsTo) ? optsTo : (pt || today);
+    if (f > t) { var tmp = f; f = t; t = tmp; }
+    return { from: f, to: t };
+  }
+  /* 범위별 일기 목록 (PDF 내보내기·건수 미리보기 공용) */
+  function diariesInPrintScope(scope, opts) {
+    opts = opts || {};
+    var today = todayISO();
+    var list = (state.data && state.data.diaries) || [];
+    function asc(a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : (a.id < b.id ? -1 : 1)); }
+    if (scope === 'year') {
+      var yr = String(opts.year || today.slice(0, 4));
+      return list.filter(function (d) { return String(d.date || '').slice(0, 4) === yr; }).sort(asc);
+    }
+    if (scope === 'month') {
+      var mo = opts.month || today.slice(0, 7);
+      return list.filter(function (d) { return String(d.date || '').slice(0, 7) === mo; }).sort(asc);
+    }
+    if (scope === 'range') {
+      var b = printRangeBounds(opts.from, opts.to);
+      return list.filter(function (d) { return d.date && d.date >= b.from && d.date <= b.to; }).sort(asc);
+    }
+    if (scope === 'current') {
+      var id = opts.diaryId || (state.ui.diary && state.ui.diary.lastReadId);
+      var cur = id ? findDiary(id) : null;
+      if (!cur) cur = list.slice().sort(function (a, b2) { return a.date < b2.date ? 1 : -1; })[0] || null;
+      return cur ? [cur] : [];
+    }
+    return list.slice();
+  }
+  function printPreviewHtml() {
+    var scope = state.ui.print.scope || 'all';
+    var n = diariesInPrintScope(scope).length;
+    var label = printScopeLabel(scope);
+    if (scope === 'range') { var b = printRangeBounds(); label = b.from + ' ~ ' + b.to; }
+    return '선택한 범위: <strong>' + esc(label) + '</strong> · 일기 <strong>' + n + '</strong>편';
   }
   function printDiaryHtml(d) {
     var pl = plainOf(d);
@@ -6252,6 +6481,16 @@
       }
       if (cur) { blocks.push(printDiaryHtml(cur)); subtitle = '최근에 본 일기 1편'; }
       else subtitle = '내보낼 일기가 없어요';
+    } else if (scope === 'year') {
+      var yStr = String(opts.year || today.slice(0, 4));
+      var yd = diariesInPrintScope('year', { year: yStr });
+      yd.forEach(function (d) { blocks.push(printDiaryHtml(d)); });
+      subtitle = yStr + '년 일기 ' + yd.length + '편';
+    } else if (scope === 'range') {
+      var rb = printRangeBounds(opts.from, opts.to);
+      var rd = diariesInPrintScope('range', { from: rb.from, to: rb.to });
+      rd.forEach(function (d) { blocks.push(printDiaryHtml(d)); });
+      subtitle = rb.from + ' ~ ' + rb.to + ' 기간 일기 ' + rd.length + '편';
     } else if (scope === 'month') {
       var md = state.data.diaries.filter(function (d) { return d.date.slice(0, 7) === monthStr; })
         .sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : (a.id < b.id ? -1 : 1)); });
@@ -6269,7 +6508,7 @@
     return '<div class="print-doc">' +
       '<header class="print-header"><h1>' + esc(APP_TITLE) + '</h1><p>' + esc(subtitle) + ' · 인쇄일 ' + esc(today) + '</p></header>' +
       (blocks.length ? blocks.join('') : '<p class="print-empty">내보낼 내용이 없어요.</p>') +
-      '<footer class="print-footer">' + esc(APP_TITLE) + ' v' + esc(APP_VERSION) + ' — 엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</footer>' +
+      '<footer class="print-footer">' + esc(APP_TITLE) + ' v' + esc(APP_VERSION) + '</footer>' +
     '</div>';
   }
   /* 인쇄 전용 화면(#print-root)에 범위별 내용을 채우고 window.print() 호출 → 브라우저 ‘PDF로 저장’ */
@@ -6765,15 +7004,22 @@
   }
 
   /* ---------------------------------------------------------------------
-   * 22-c. 뒤로가기 히스토리 스택 (history.pushState / popstate) + 메인 화면 토스트 종료
-   *   · 설정 화면·편집 화면을 열 때마다 현재 화면 스냅숏을 현재 히스토리 항목에 저장하고 새 항목을 쌓음
-   *   · 뒤로가기 → 직전 화면 복원 (모달·작은 달력·라이트박스·검색은 먼저 닫음)
-   *   · 히스토리 바닥(메인 화면) → 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장
-   *     2초(2000ms) 안에 한 번 더 뒤로가기 → nav.exiting = true, 재무장하지 않고 브라우저/PWA 종료로 넘김
+   * 22-c. 뒤로가기 — 논리적 '상위 화면' 이동 + 시작 화면 토스트 종료 (v1.3.12 개편)
+   *   v1.3.11까지는 화면을 옮길 때마다 히스토리 항목을 쌓아 두어, 탭·날짜·일기를 여러 번 오간 뒤에는
+   *   뒤로가기가 지나온 화면을 하나씩 되감느라 닫기까지 여러 번 눌러야 했다.
+   *   v1.3.12부터는 쌓지 않는다(항상 가드 1칸 + 현재 앱 항목 1칸). 뒤로가기 1번 = 논리적 상위로 1단계:
+   *     ① 모달 → 작은 달력 → 라이트박스 → 검색 (열려 있으면 그것부터 닫기)
+   *     ② 하위 화면(일기·메모·수필·편지·일정·기념일 상세/작성/수정) → 소속 탭 목록으로 한 번에
+   *        (단, '오늘은'의 다른 해 일기는 초안을 지키도록 안전한 1단계 복귀만, 중첩 없음)
+   *     ③ 시작 탭이 아닌 탭·설정·원래 위드미 기록 → 시작 화면(설정 › 시작 화면)으로 한 번에
+   *     ④ 시작 화면 바닥 → 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트, 2초 안 한 번 더 → 종료
+   *   따라서 아무리 많은 화면을 오갔어도 뒤로가기 최대 2~3번(상위 화면 → 시작 화면 → 토스트 → 종료) 안에 닫힌다.
+   *   · popstate 처리 중에는 가드 항목을 replaceState로 덮지 않도록 nav.suppress를 켜고, 마지막에 navRearm()으로
+   *     현재 항목을 가드 위에 새로 push한다. · 첫 사용자 제스처 때 가드 위에 현재 항목이 없으면 navArmOnce()가 보강.
    * ------------------------------------------------------------------- */
   var NAV_EXIT_WINDOW_MS = 2000;
   var NAV_EXIT_TOAST = '뒤로가기를 한 번 더 누르면 종료됩니다.';
-  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0 };
+  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0, suppress: false };
   function captureUiSnapshot() {
     var ui = state.ui;
     return JSON.parse(JSON.stringify({
@@ -6800,7 +7046,7 @@
     if (nav.started) return;
     nav.started = true;
     nav.seq = 0; nav.currentId = 0; nav.depth = 0; nav.snaps = {};
-    nav.exiting = false; nav.lastBackAt = 0;
+    nav.exiting = false; nav.lastBackAt = 0; nav.suppress = false;
     try { nav.snaps[0] = captureUiSnapshot(); } catch (e) { nav.snaps[0] = null; }
     try {
       history.replaceState({ wmId: -1, wmGuard: true }, '');
@@ -6811,15 +7057,18 @@
     if (!nav.started) return;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { /* noop */ }
   }
+  /* v1.3.12: 내부 화면 이동은 히스토리 항목을 새로 쌓지 않는다 — 현재 항목(state)만 replaceState로 갱신 */
   function navPush(kind) {
     if (!nav.started) return;
     nav.seq += 1; nav.currentId = nav.seq; nav.depth += 1;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { nav.snaps[nav.currentId] = null; }
-    try { history.pushState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '' }, ''); } catch (e) { /* noop */ }
+    if (nav.suppress) return;
+    try { history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '' }, ''); } catch (e) { /* noop */ }
   }
   function navReplace(kind) {
     if (!nav.started) return;
     try { nav.snaps[nav.currentId] = captureUiSnapshot(); } catch (e) { /* noop */ }
+    if (nav.suppress) return;
     try { history.replaceState({ wmId: nav.currentId, depth: nav.depth, kind: kind || '' }, ''); } catch (e) { /* noop */ }
   }
   function navRearm() {
@@ -6840,7 +7089,7 @@
   function navOnUserGesture() {
     try { navArmOnce(); } catch (e) { /* noop */ }
   }
-  /* v1.3.9: 히스토리 바닥(메인 화면)에서 뒤로가기 — 토스트 종료(기존 종료 확인 모달 대체)
+  /* v1.3.9: 시작 화면 바닥에서 뒤로가기 — 토스트 종료(기존 종료 확인 모달 대체)
      · 첫 뒤로가기: nav.lastBackAt 기록 + 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + navRearm()
      · 2초 안에 다시 뒤로가기: nav.exiting = true, 재무장하지 않고 한 칸 더 물러나 브라우저/PWA 종료로 넘김
      · 2초가 지나면 다시 첫 뒤로가기로 취급 */
@@ -6857,8 +7106,59 @@
     toast(NAV_EXIT_TOAST);
     navRearm();
   }
+  /* 지금 열려 있는 '하위 화면' 종류 — 일기/달력의 일기 상세·작성·수정, 메모·수필·편지, 일정·기념일 상세/작성/수정 */
+  function navLayerKind() {
+    var v = state.ui.view;
+    if (v === 'diary' || v === 'calendar') {
+      if (state.ui.diary.mode !== 'none' || state.ui.diary.editorOpen) return 'diary';
+    } else if (v === 'essay' || v === 'letters') {
+      if (state.ui.essay.mode !== 'none') return 'essay';
+    } else if (v === 'schedule') {
+      if (state.ui.schedule.mode !== 'none') return 'schedule';
+    }
+    return '';
+  }
+  function navSetLogicalDepth() {
+    nav.depth = navLayerKind() ? 1 : 0;
+  }
+  /* 논리적 상위로 1단계 이동. 실제로 이동했으면 true, 시작 화면 바닥이면 false.
+     needRearm=true(브라우저 뒤로가기 popstate에서 호출)이면 이동 후 가드 위에 현재 항목을 다시 push한다. */
+  function navLogicalBack(needRearm) {
+    var v = state.ui.view;
+    nav.suppress = true;
+    var moved = false;
+    try {
+      var kind = navLayerKind();
+      if (kind === 'diary') {
+        var rf = state.ui.diary.returnFrom;
+        if (rf && rf.snap) {
+          /* '오늘은'의 다른 해 일기에서 돌아오기 — 쓰던 초안·보던 일기로 안전한 1단계 복귀(중첩 없음) */
+          try { restoreUiSnapshot(rf.snap); } catch (e) { /* noop */ }
+        } else {
+          doDiaryCloseDirect();
+        }
+        moved = true;
+      } else if (kind === 'essay') {
+        doEssayCloseDirect();
+        moved = true;
+      } else if (kind === 'schedule') {
+        doScheduleCloseDirect();
+        moved = true;
+      } else if (v !== startTabValue()) {
+        /* 시작 탭이 아닌 탭·설정·원래 위드미 기록 → 시작 화면으로 한 번에 */
+        navigate(startTabValue());
+        moved = true;
+      }
+      if (moved) navSetLogicalDepth();
+    } finally {
+      nav.suppress = false;
+    }
+    if (moved && needRearm) navRearm();
+    return moved;
+  }
+  /* 앱 안의 ← 닫기 버튼: 상위로 1단계(히스토리 재무장은 필요 없음) */
   function navBack(fallback) {
-    if (nav.started && nav.depth > 0) { try { history.back(); return; } catch (e) { /* noop */ } }
+    if (navLogicalBack(false)) return;
     if (typeof fallback === 'function') fallback();
     else render();
   }
@@ -6869,15 +7169,16 @@
     if (state.ui.datePicker) { closeDatePicker(); navRearm(); return; }
     if (state.ui.lightbox) { state.ui.lightbox = null; render(); navRearm(); return; }
     if (state.ui.search.open) { closeSearch(); navRearm(); return; }
-    /* 2) 히스토리 바닥(가드 항목) → 뒤로가기 토스트 종료(1번째 토스트+재무장, 2초 안 2번째 종료) */
-    if (st.wmId === -1 || st.wmId == null) { navBottomBack(); return; }
-    /* 3) 하위 화면 복원 */
+    /* 2) v1.3.12: 논리적 상위 1단계 (되감기 없음) — 하위 화면 → 소속 탭 목록 → 시작 화면 */
     nav.exiting = false;
+    if (navLogicalBack(true)) return;
+    /* 3) 시작 화면 바닥 → 뒤로가기 토스트 종료(1번째 토스트+재무장, 2초 안 2번째 종료) */
+    if (st.wmId === -1 || st.wmId == null) { navBottomBack(); return; }
+    /* (호환) v1.3.11 이전에 쌓인 히스토리 항목 — 되감지 않고 현재 항목으로 재무장 */
     nav.currentId = st.wmId;
-    nav.depth = (typeof st.depth === 'number') ? st.depth : 0;
-    var snap = nav.snaps[st.wmId];
-    if (snap) restoreUiSnapshot(snap);
-    else render();
+    nav.depth = 0;
+    navRearm();
+    render();
   }
 
   /* ---------------------------------------------------------------------
@@ -6978,6 +7279,9 @@
    * ------------------------------------------------------------------- */
   function handleAction(action, el, ev) {
     var ds = el.dataset || {};
+    /* v1.3.12: 툴바 버튼을 누르면 버튼 이름을 짧게 토스트로 (기능 토스트가 뜨면 바로 치워짐) */
+    var toolNm = rtToolName(action, ds);
+    if (toolNm) toolNameToast(toolNm);
     /* 리치 에디터가 떠 있으면 버튼을 누르기 전에 입력 내용을 초안으로 옮겨 둠 (탭 이동·태그·위치 등에서 내용 손실 방지) */
     if (action.indexOf('rt-') !== 0 && action !== 'diary-save' && action !== 'essay-save' && action !== 'letter-save') {
       try { syncRichDraftFromDom(); } catch (eSync) { /* noop */ }
@@ -7035,6 +7339,8 @@
         if (l.kind !== 'pin') break;
         if (l.buffer.length < 6) l.buffer += (ds.key || '');
         updateLockScreen();
+        /* v1.3.12: PIN이 저장된 길이에 도달하면 확인 버튼 없이 즉시 검증·해제 */
+        if (lockAutoSubmitReady(l)) submitLock();
         break;
       }
       case 'lock-cancel-entry': {
@@ -7075,6 +7381,15 @@
         var nt = setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
         toast(nt === 'dark' ? '다크(검정) 테마로 바꿨어요.' : '라이트(종이색) 테마로 바꿨어요.');
         if (state.ui.view === 'settings') render();
+        break;
+      }
+      case 'start-tab-set': {
+        var stv = ds.tab;
+        if (!startTabValid(stv)) stv = 'home';
+        state.settings.startTab = stv;
+        saveSettings();
+        toast('앱을 열면 ' + startTabLabel(stv) + ' 화면부터 열려요.');
+        render();
         break;
       }
       case 'theme-set': {
@@ -7576,6 +7891,7 @@
         state.ui.drive.token = null; state.ui.drive.expiresAt = 0; state.ui.drive.cryptPassword = '';
         state.settings.gdriveFileId = ''; state.settings.gdriveLastSyncAt = ''; state.settings.gdriveRemoteModified = '';
         saveSettings();
+        saveDriveSyncMeta({});
         state.ui.drive.message = '연결을 해제했어요. (드라이브의 파일은 그대로 남습니다)';
         toast('연결을 해제했어요.');
         if (state.ui.view === 'settings') render();
@@ -7787,6 +8103,13 @@
         var psOk = false;
         for (var psi = 0; psi < PRINT_SCOPES.length; psi++) if (PRINT_SCOPES[psi][0] === ps) psOk = true;
         state.ui.print.scope = psOk ? ps : 'all';
+        /* v1.3.12: '기간 직접 지정'이면 시작일·종료일 입력 줄을 보여 주려고 설정 화면을 다시 그림 */
+        if (state.ui.print.scope === 'range') {
+          var rb0 = printRangeBounds();
+          if (!validDateStr(state.ui.print.from)) state.ui.print.from = rb0.from;
+          if (!validDateStr(state.ui.print.to)) state.ui.print.to = rb0.to;
+        }
+        if (state.ui.view === 'settings') render();
         break;
       }
       default: break;
@@ -7904,6 +8227,9 @@
 
   function bindEvents() {
     document.addEventListener('click', function (ev) {
+      /* v1.3.12: 파일 선택·색상처럼 label로 감싼 툴바 버튼도 누르는 순간 이름 토스트 */
+      var lb = ev.target && ev.target.closest ? ev.target.closest('.rt-toolbar label.rt-btn[data-toast], #rt-bottom-bar label.rt-btn[data-toast]') : null;
+      if (lb) toolNameToast(lb.dataset.toast || '');
       var el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
       if (!el) return;
       var action = el.dataset.action;
@@ -8072,12 +8398,15 @@
     state.ui.diary.mobileTab = 'list';
     state.ui.diary.calDate = todayISO();
     state.ui.diary.weekAnchor = todayISO();
+    /* v1.3.12: 설정 › 시작 화면(첫 화면)에서 고른 탭으로 앱을 연다 */
+    var startV = startTabValue();
+    if (NAV_VIEWS.indexOf(startV) >= 0) state.ui.view = startV;
 
     navInitHistory();
 
     if (state.settings.lockEnabled && state.settings.lockHash) {
       state.ui.locked = true;
-      state.ui.lock = { visible: true, flow: 'unlock', kind: state.settings.lockType || 'pin', step: 1, first: '', buffer: '', message: '', failed: false };
+      state.ui.lock = { visible: true, flow: 'unlock', kind: state.settings.lockType || 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false };
     }
     render();
     updateLockScreen();
@@ -8155,12 +8484,13 @@
       diaryPhotoEditHtml: diaryPhotoEditHtml, diaryReadPhotosHtml: diaryReadPhotosHtml,
       nav: nav, navInitHistory: navInitHistory, navMarkCurrent: navMarkCurrent, navPush: navPush, navReplace: navReplace,
       navBack: navBack, navRearm: navRearm, captureUiSnapshot: captureUiSnapshot, restoreUiSnapshot: restoreUiSnapshot,
-      handlePopState: handlePopState, navBottomBack: navBottomBack, navArmOnce: navArmOnce, navOnUserGesture: navOnUserGesture, NAV_EXIT_TOAST: NAV_EXIT_TOAST, NAV_EXIT_WINDOW_MS: NAV_EXIT_WINDOW_MS, openDiaryPast: openDiaryPast, doDriveUpload: doDriveUpload, doDriveDownload: doDriveDownload,
+      handlePopState: handlePopState, navBottomBack: navBottomBack, navArmOnce: navArmOnce, navOnUserGesture: navOnUserGesture, NAV_EXIT_TOAST: NAV_EXIT_TOAST, NAV_EXIT_WINDOW_MS: NAV_EXIT_WINDOW_MS, navLogicalBack: navLogicalBack, navLayerKind: navLayerKind, navSetLogicalDepth: navSetLogicalDepth, openDiaryPast: openDiaryPast, doDriveUpload: doDriveUpload, doDriveDownload: doDriveDownload,
       uploadDriveFile: uploadDriveFile, keyboardScrollTarget: keyboardScrollTarget, handleKeyboardScroll: handleKeyboardScroll, isTypingTarget: isTypingTarget,
       bindEvents: bindEvents, initNavForTest: navInitHistory, navigate: navigate,
       openDiaryEntry: openDiaryEntry, openDiaryEntryEdit: openDiaryEntryEdit, openDiaryNewOnDate: openDiaryNewOnDate, selectDiaryDate: selectDiaryDate, openDiaryDate: openDiaryDate,
       /* v1.3 진단용 */
       APP_VERSION: APP_VERSION, APP_TITLE: APP_TITLE, MISC_FOLDER_ID: MISC_FOLDER_ID, GOAL_CATEGORIES: GOAL_CATEGORIES, PRINT_SCOPES: PRINT_SCOPES, SCHEDULE_TABS: SCHEDULE_TABS, EVENT_FILTERS: EVENT_FILTERS, DIARY_FILTERS: DIARY_FILTERS,
+      START_TABS: START_TABS, startTabValid: startTabValid, startTabValue: startTabValue, startTabLabel: startTabLabel, FONT_STACKS: FONT_STACKS, FONT_LABELS: FONT_LABELS, lockPinTargetLength: lockPinTargetLength, lockAutoSubmitReady: lockAutoSubmitReady, printRangeBounds: printRangeBounds, diariesInPrintScope: diariesInPrintScope, printPreviewHtml: printPreviewHtml, bootAfterData: bootAfterData, sendWriteReminder: sendWriteReminder,
       /* v1.3.1 진단용 */
       applyTheme: applyTheme, currentTheme: currentTheme, setTheme: setTheme, loadSettings: loadSettings, saveSettings: saveSettings,
       richEditHtml: richEditHtml, photoBlockHtml: photoBlockHtml, rtToggleFormat: rtToggleFormat, rtPhotoRemove: rtPhotoRemove,
@@ -8179,7 +8509,7 @@
       goalsListInner: goalsListInner, plansListInner: plansListInner, ddaysListInner: ddaysListInner, eventsListInner: eventsListInner, scheduleListInner: scheduleListInner, eventItemsForFilter: eventItemsForFilter, scheduleReadHtml: scheduleReadHtml, scheduleEditHtml: scheduleEditHtml, renderSchedule: renderSchedule,
       calCellHtml: calCellHtml, calMonthGridHtml: calMonthGridHtml, calWeekGridHtml: calWeekGridHtml, calCarouselHtml: calCarouselHtml, calSwipePage: calSwipePage, calSwipeDirection: calSwipeDirection, calStep: calStep, finishCalCarouselSwipe: finishCalCarouselSwipe, centerCalCarousel: centerCalCarousel, calTopbarHtml: calTopbarHtml, calDayListHtml: calDayListHtml,
       renderCalendar: renderCalendar, diaryEditorPaneHtml: diaryEditorPaneHtml, refreshDiaryEditExtras: refreshDiaryEditExtras, feedStep: feedStep, feedUpdateUi: feedUpdateUi, handleFeedScroll: handleFeedScroll, readMetaChipsHtml: readMetaChipsHtml, fontQuickHtml: fontQuickHtml,
-      buildPrintHtml: buildPrintHtml, doPrintPdf: doPrintPdf, afterPrintCleanup: afterPrintCleanup, printDiaryHtml: printDiaryHtml,
+      buildPrintHtml: buildPrintHtml, doPrintPdf: doPrintPdf, afterPrintCleanup: afterPrintCleanup, printDiaryHtml: printDiaryHtml, diaryListTagsHtml: diaryListTagsHtml, loadDriveSyncMeta: loadDriveSyncMeta, saveDriveSyncMeta: saveDriveSyncMeta, recordDriveSync: recordDriveSync, driveSyncSummaryText: driveSyncSummaryText, DRIVE_SYNC_KEY: DRIVE_SYNC_KEY, rtToolName: rtToolName, toolNameToast: toolNameToast, RT_TOOL_NAMES: RT_TOOL_NAMES, RT_CMD_NAMES: RT_CMD_NAMES, richBottomBarHtml: richBottomBarHtml, RT_TOOL_TOAST_MS: RT_TOOL_TOAST_MS,
       itemSearchText: itemSearchText, plainOf: plainOf, memoItemFolderKey: memoItemFolderKey, progressBarHtml: progressBarHtml,
       mhTabs: function () { return Array.prototype.map.call(document.querySelectorAll('.tabbar .tab-item'), function (el) { return el.dataset.view; }); },
       /* v1.3.2 진단용 */

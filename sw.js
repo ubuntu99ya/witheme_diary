@@ -1,7 +1,7 @@
-/* 위드미일기장 PWA 서비스 워커 (v1.3.11) — 오프라인 캐시 + 일기쓰기 알림 */
+/* 위드미일기장 PWA 서비스 워커 (v1.3.12) — 오프라인 캐시 + 일기쓰기 알림 */
 'use strict';
 
-const CACHE_NAME = 'withme-pwa-v1.3.11';
+const CACHE_NAME = 'withme-pwa-v1.3.12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const APP_SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
+  './icons/badge-96.png',
   './sample/withme_data.sample.json'
 ];
 

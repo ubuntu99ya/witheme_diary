@@ -595,9 +595,13 @@ textarea.input { resize: vertical; }
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 18px 18px 28px;
+  /* v1.3.12: 위쪽 padding을 0으로 두고 첫 자식에 margin-top — 스크롤 시 .rt-toolbar(sticky top:0)가
+     일기쓰기 바(.editor-head) 아래에 0px 빈틈 없이 바로 붙는다(Chrome은 sticky top:0을 스크롤 상자의 content-box
+     맨 위에 붙이므로 padding-top이 있으면 그만큼 공백이 생김). */
+  padding: 0 18px 28px;
   overscroll-behavior: contain;
 }
+.editor-body > :first-child { margin-top: 18px; }
 .read-body { background: var(--paper); }
 .read-body > * { max-width: 74ch; margin-left: auto; margin-right: auto; }
 .back-image { border-radius: 14px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--line); }
@@ -902,7 +906,9 @@ textarea.input { resize: vertical; }
   .editor-head { min-height: 54px; padding: 6px 8px; gap: 4px; }
   .editor-head-actions { gap: 3px; }
   .editor-head-actions .btn-sm { padding: 6px 8px; font-size: 12.5px; }
-  .editor-body { padding: 14px 14px 22px; }
+  /* v1.3.12: 일기 보기·쓰기 가로 폭 확대 — 왼쪽 11px · 오른쪽 7px (오른쪽 26px .cscroll와 충돌 없음) · 위 0px */
+  .editor-body { padding: 0 7px 22px 11px; }
+  .editor-body > :first-child { margin-top: 12px; }
   .quickbar { padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); }
   .quick-fields { min-width: 0; flex: 1 1 100%; order: 2; }
   .edit-quickbar .font-quick { order: 1; margin-left: auto; }
@@ -1025,7 +1031,8 @@ textarea.input { resize: vertical; }
   .view-split > .pane-list .list-results { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 16px; }
   .view-split > .pane-editor { overflow: hidden; }
 
-  .editor-body { padding: 24px 30px 34px; }
+  .editor-body { padding: 0 30px 34px; }
+  .editor-body > :first-child { margin-top: 24px; }
   .editor-head { padding: 10px 16px; min-height: 60px; }
   .editor-head-actions .btn-sm { min-height: 36px; padding: 6px 12px; }
   .quickbar { padding: 8px 16px; }
@@ -1600,7 +1607,7 @@ body.lightbox-open { overflow: hidden; }
 
 /* ---- 리치 텍스트 에디터 ---- */
 .rich-field { margin-top: 2px; }
-.rt-toolbar { position: sticky; top: 0; z-index: 8; background: #fffaf1; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 12px 12px 0 0; padding: 5px 5px 4px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px rgba(84, 56, 32, 0.06); }
+.rt-toolbar { position: sticky; top: 0; z-index: 8; background: #fffaf1; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 0; padding: 5px 5px 4px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px rgba(84, 56, 32, 0.06); }
 .rt-row { display: flex; align-items: center; gap: 4px; }
 .rt-row-fixed { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .rt-row-fixed::-webkit-scrollbar { display: none; }
@@ -1813,7 +1820,8 @@ body.lightbox-open { overflow: hidden; }
 /* ---- 초슬림 1줄 + Aa 접이식 서식 툴바 ---- */
 .rt-toolbar {
   position: sticky; top: 0; z-index: 8; background: var(--bg-elev);
-  border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 12px 12px 0 0;
+  /* v1.3.12: 위 모서리를 각지게(0) 하고 불투명 배경 유지 — 스크롤해도 .editor-head 아래 틈으로 글씨가 비치지 않음 */
+  border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 0;
   padding: 3px 4px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 4px rgba(84, 56, 32, 0.08);
 }
 .rt-row { display: flex; align-items: center; gap: 3px; min-width: 0; }
@@ -1877,6 +1885,8 @@ body.lightbox-open { overflow: hidden; }
 
 /* ---- 설정: 화면 테마 선택 ---- */
 .theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+.start-tab-options { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.start-tab-options .theme-option { padding: 8px 4px; font-size: 13px; min-height: 44px; }
 .theme-option {
   min-height: 46px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper);
   color: var(--ink); font-weight: 800; font-size: 13.5px; padding: 8px 10px; cursor: pointer;
@@ -2490,3 +2500,54 @@ html[data-theme="dark"] .cscroll.is-dragging .cscroll-thumb { background: linear
   .view-root--calendar.view-root--cal-week .cal-carousel { touch-action: pan-y; }
   .view-root--calendar.view-root--cal-week .cal-grid--week { touch-action: pan-y; overscroll-behavior-x: auto; overscroll-behavior-y: contain; }
 }
+
+/* =========================================================================
+   v1.3.12 업데이트 (2026-12-31) — UX 9종 패치 + 쓰기 툴바 재배치
+   · 툴바 위 공백 0px: .editor-body 위쪽 padding 0(기본/모바일/데스크톱) + 첫 자식 margin-top
+   · 모바일 일기 보기·쓰기 가로 폭 확대: .editor-body 좌우 패딩 11px / 7px
+   · 쓰기 화면 하단 툴바(.rt-bottom-bar): 카메라 · 사진 · 녹음 · 위치 · 태그 5개 한 줄(360px 대응)
+   · 툴바 버튼 이름 토스트(.toast-tool)는 짧게 표시
+   ========================================================================= */
+.rt-bottom-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; min-width: 0;
+}
+.rt-bottom-bar .rt-bottom-btn {
+  flex: 1 1 0; min-width: 0; height: auto; min-height: 46px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 4px 2px !important; border-radius: 10px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden;
+}
+.rt-bottom-bar .rt-bottom-btn span { font-size: 11.5px; line-height: 1.1; color: inherit; }
+.rt-bottom-bar .rt-bottom-btn.is-rec { background: #fbe3de; border-color: #e5a69c; color: #9f2d20; }
+html[data-theme="dark"] .rt-bottom-bar .rt-bottom-btn { background: #202531; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .rt-bottom-bar .rt-bottom-btn.is-rec { background: #3a1d1a; border-color: #7a3a32; color: #ff9b8e; }
+.toast.toast-tool { padding: 7px 13px; font-size: 12.5px; border-radius: 10px; }
+@media (max-width: 380px) {
+  .rt-bottom-bar { gap: 4px; }
+  .rt-bottom-bar .rt-bottom-btn { font-size: 11px; min-height: 44px; }
+  .rt-bottom-bar .rt-bottom-btn span { font-size: 11px; }
+}
+
+/* ---- v1.3.12 추가: 일기 목록 태그(오른쪽 하단 고정 · 최대 1개 +N) · 그날의 추억 사진 썸네일 · 드라이브 동기화 요약 ---- */
+.entry-row { position: relative; }
+.entry-tags {
+  flex: none; align-self: flex-end; margin-left: auto;
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px;
+  max-width: 42%; min-width: 0;
+}
+.entry-tags .entry-tag {
+  display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11.5px; font-weight: 700; line-height: 1.2; padding: 2px 7px; border-radius: 999px;
+  background: var(--sage-soft); color: var(--sage);
+}
+.entry-tags .entry-tag.entry-tag-more { flex: none; background: var(--bg-deep); color: var(--ink-soft); }
+html[data-theme="dark"] .entry-tags .entry-tag { background: #1e2a22; color: #9fd0a8; }
+html[data-theme="dark"] .entry-tags .entry-tag.entry-tag-more { background: #222834; color: var(--ink-soft); }
+.entry-thumb {
+  flex: none; width: 44px; height: 44px; border-radius: 11px; overflow: hidden;
+  border: 1px solid var(--line); background: #f3e6d3; display: inline-block; align-self: center;
+}
+.entry-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html[data-theme="dark"] .entry-thumb { background: #222834; border-color: var(--line); }
+.drive-sync-summary { margin-top: 6px; font-weight: 700; }

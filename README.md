@@ -1,7 +1,22 @@
-# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.11 + `.mdw` 변환기
+# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.12 + `.mdw` 변환기
 
 옛날 윈도우용 **위드미(WithMe)** 일기장을 그대로 되살려, **윈도우(Chrome·Edge)와 안드로이드(Chrome)** 에서 함께 쓰는 일기 앱입니다.
 **엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.**
+- **v1.3.12** — UX 패치: **시작 화면 설정** · **PIN 자동 열림(4~6자리)** · **상위로 바로 올라가는 뒤로가기** · **글씨체 4종 웹폰트** · **알림 상태바 아이콘(badge)** · **기간 지정 PDF** · **헌정 한 줄 삭제** · **모바일 가로 폭 확대** · **툴바 위 공백 0px** · **툴바 재배치 + 버튼 이름 토스트** · **목록 태그(오른쪽 하단·1개 +N)** · **그날의 추억 썸네일** · **Drive 동기화 요약**
+  - **시작 화면(첫 화면)**: 설정 › `시작 화면 (첫 화면)`에서 `홈 · 일기 · 달력 · 일정 · 메모` 중 하나를 고릅니다(`withme.settings.v1`의 `startTab`, 기본 `home`). 앱을 처음 열거나 새로고침하면 `bootAfterData()`가 `state.ui.view`를 그 탭으로 맞춰 열어 줍니다.
+  - **잠금화면 PIN 자동 열림**: PIN을 정할 때 실제 길이(`lockPinLength`, 4~6)를 함께 저장하고, 잠금 해제 화면에서 그 길이에 도달하는 순간 확인 버튼 없이 바로 검증합니다. 틀리면 오류 문구 + 입력 비움(기존과 동일). 일반 비밀번호(문자)는 기존처럼 확인/엔터로 엽니다. v1.3.12 이전에 정한 PIN(길이 미저장)은 4자리에서 한 번 시도해 맞으면 열리고, 틀리면 6자리까지 더 입력하게 둡니다.
+  - **뒤로가기 — 상위 화면으로 한 번에**: 화면을 옮길 때마다 히스토리를 쌓지 않고(항상 가드 1칸 + 현재 항목 1칸), 뒤로가기는 ① 모달 → 작은 달력 → 라이트박스 → 검색을 먼저 닫고 ② 일기·메모·수필·편지·일정 상세/작성/수정은 소속 탭 목록으로 ③ 시작 탭이 아닌 탭·설정·원래 위드미 기록은 시작 화면으로 ④ 시작 화면 바닥은 2초 안 두 번 뒤로가기(토스트)로 종료합니다. '오늘은'의 다른 해 일기는 초안 보호를 위해 직전 화면 스냅숏으로 안전하게 1단계만 돌아옵니다.
+  - **글씨체 4종 웹폰트**: `index.html`에 Google Fonts(`Noto Sans KR` · `Gowun Batang` · `Nanum Pen Script` · `Jua`)를 연결하고 `FONT_STACKS` 최우선으로 배치했습니다. 설정의 각 글씨체 버튼 자체가 그 글씨체로 보이고, 오프라인일 때는 기기 글꼴로 폴백합니다.
+  - **알림 상태바 아이콘**: `icons/badge-96.png`(96×96, 투명 배경 + 흰색 하트 실루엣 단색 PNG)를 새로 만들고 서비스 워커 캐시 목록과 `showNotification` 옵션(`icon: './icons/icon-192.png'`, `badge: './icons/badge-96.png'`)에 연결했습니다.
+  - **PDF 기간 지정**: 범위에 `올해 일기` · `기간 직접 지정`을 추가하고, 시작일·종료일을 공통 날짜 입력(`YYYY-MM-DD` 직접 타이핑 + 작은 달력 팝업)으로 고릅니다. 선택 범위의 일기 편수 미리보기도 보여 줍니다.
+  - **헌정 한 줄 삭제**: `index.html`·`manifest.webmanifest`·`app.js`(설정 소개·앱 설치 안내·인쇄 푸터)에서 `엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.` 문구를 삭제했습니다.
+  - **모바일 가로 폭 확대**: 모바일(`max-width: 1023px`) 일기 보기·쓰기 `.editor-body` 좌우 패딩을 왼쪽 11px · 오른쪽 7px로 줄였습니다(오른쪽 26px `.cscroll` 스크롤바와 겹치지 않음). 데스크톱은 기존 폭 그대로입니다.
+  - **툴바 위 공백 제거**: 원인은 `.editor-body`의 위쪽 `padding`이었습니다(Chrome은 `position: sticky; top: 0`을 스크롤 상자의 content-box 맨 위에 붙여 그만큼 14px/24px 틈이 생김). `.editor-body`의 위쪽 패딩을 0으로 두고 첫 자식에 `margin-top`을 주어, 스크롤해도 `.editor-head`와 `.rt-toolbar`가 0px 틈 없이 붙습니다. 툴바는 위 모서리를 각지게(`border-radius: 0`) 하고 불투명 배경을 유지합니다.
+  - **10) 툴바 재배치 + 버튼 이름 토스트**: 위쪽 `.rt-toolbar` 기본 줄은 `실행취소(↩) · 다시실행(↪) · 진하게(B) · 기울이기(I) · 취소선(S) · 밑줄(U) · 글자색 · 배경색 · ＋(더 보기)` 순서이고, `＋` 더 보기 줄(`#rt-format-row`)에 정렬(좌·중·우) · 번호/점 목록 · 인용 · 코드 · 들여쓰기/내어쓰기 · 링크 · 서식 지우기가 빠짐없이 들어 있습니다. 쓰기 화면 하단 툴바(`.quickbar.edit-quickbar` → `.rt-bottom-bar`)에는 `카메라 · 사진 · 녹음 · 위치 · 태그` 5개를 한 줄로 배치했습니다(360px 폭 대응 flex 1 1 0 · 최소 높이 46px). 각 버튼을 누르면 `rtToolName()`/`data-toast`로 버튼 이름을 `toast(name, 'tool', { duration: 1100 })`로 짧게 보여 주고, 기능이 자기 토스트를 띄우면 `dismissToolToast()`가 이름 토스트를 바로 치웁니다.
+  - **목록 태그(오른쪽 하단 · 1개 +N)**: 일기 목록 행(`diaryListInner`)의 태그를 본문 미리보기에서 분리해 `diaryListTagsHtml()`의 `.entry-tags`(오른쪽 하단 `align-self: flex-end; margin-left: auto`)로 옮겼습니다. 태그는 최대 1개만 보여 주고 남는 개수는 `+N`(예: `#7Days +2`)으로 표시하며, 태그 배지가 본문·제목과 겹치지 않습니다(flex 형제 + `max-width: 42%` 줄임표).
+  - **그날의 추억 사진 썸네일**: 홈 `'그날의 추억'`의 일기 한 줄(`memory-row`)에 사진(`diaryAllPhotos`)이 있으면 오른쪽에 44px 둥근 정사각 썸네일(`.entry-thumb img { object-fit: cover }`)을 붙입니다. 사진이 없으면 기존과 동일합니다.
+  - **Google Drive 동기화 요약**: 업로드·가져오기·동기화 성공 시 `localStorage['withme.driveSync.v1']`에 `lastSyncAt`·`driveDiaryCount`·`localDiaryCount`를 기록(`recordDriveSync`)하고, 설정 › Google Drive 카드의 `#drive-sync-summary`에 `마지막 동기화 시각 · 로컬 일기 N편 / 드라이브 일기 M편`을 보여 줍니다(동기화 전에는 `로컬 일기 N편 · 동기화 기록 없음`). 연결 해제 시 기록을 지웁니다.
+  - **업데이트 내역**: 설정 › 업데이트 내역에 `v1.3.12`를 맨 앞에 추가했습니다(`v1.3.12`~`v1.0.0`, 16개 버전).
 - **v1.3.11** — 주간 달력 **좌우 스와이프** (월간 달력처럼 이전 주/다음 주로 넘기기)
   - **원인**: v1.3.10에서 주간 격자(`.cal-grid--week`)가 세로 스크롤 상자(`overflow-y: auto`)가 되면서, 안드로이드 Chrome이 그 위에서 시작한 가로 터치 드래그를 바깥 가로 캐러셀(`.cal-carousel`)로 넘기지 않아 주간 달력만 스와이프가 먹통이었습니다(월간은 격자가 스크롤 상자가 아니라 정상).
   - **수정**: 모바일 주간 보기에서만 캐러셀·격자에 `touch-action: pan-y`를 주어 세로 스크롤은 격자가 그대로 담당하고, 가로 드래그는 앱 터치 핸들러(`calTouchStart`/`calTouchEnd` → `calSwipeCommit`)가 받아 **이전 | 현재 | 다음 주** 슬라이드로 부드럽게 미끄러뜨린 뒤(`scrollTo smooth` → `scrollend`/280ms) 주를 바꿉니다. 연·월 선택과 주 범위 라벨도 함께 바뀌고, v1.3.10의 주간 꽉 채우기·직접 끄는 스크롤바는 그대로입니다.
@@ -56,7 +71,7 @@
   - 나머지 v1.3.0 기능 유지: 5탭(**홈 · 일기 · 달력 · 일정 · 메모**) + ⚙️ 설정 · 사진 탭(격자↔피드·크기) · 목표·월계획·디데이 · 기분 통계 · PDF 내보내기 · 메모 미분류 폴더
 - v1.2 기능 유지: 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트) · 2025~2028 최신 공휴일 · 앱 잠금 · 글씨체·크기 · Google Drive 동기화 · 뒤로가기 스택 · 블루투스 키보드 스크롤 · 메모 3칸 이름 변경 · 복원 시 수필/메모/편지 폴더 자동 매핑
 - **`.mdw` 백업 변환기**로 예전 일기·일정·수필·편지·설정을 `withme_data.json`으로 복원
-- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.11`, IndexedDB 자동 저장)
+- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.12`, IndexedDB 자동 저장)
 
 ---
 
@@ -69,7 +84,7 @@ withme-pwa/
 ├─ app.js                     앱 로직 (외부 라이브러리 없음)
 ├─ manifest.webmanifest       PWA 매니페스트
 ├─ sw.js                      서비스 워커(오프라인 캐시 + 알림 클릭 처리)
-├─ icons/                     아이콘 (SVG, 192/512 PNG, maskable, apple-touch)
+├─ icons/                     아이콘 (SVG, 192/512 PNG, maskable, apple-touch, badge-96 알림 상태바용 흰색 단색 PNG)
 ├─ sample/
 │  └─ withme_data.sample.json 가짜 더미 19건 샘플 (실제 일기 아님 · 수필·메모·편지·폴더·공휴일·목표·월계획·디데이·태그·블로그형 사진 블록 예시 포함)
 ├─ converter/
@@ -159,6 +174,21 @@ py -3 -m http.server 8000
 - 데이터 형식: 기존 `withme_data.json`과 그대로 호환됩니다. 추가된 필드(`diaries[].feelEmoji`, `essays[].kind`, `essays[].folderId`, `letters[].folderId`, `memoFolders`)는 모두 선택 사항이라 옛 파일을 불러와도 그대로 동작합니다.
 
 ---
+
+## 4-0-o. v1.3.12 업데이트 요약 (2026-12-31) — UX 9종 패치 (시작 화면 · 자동 PIN · 상위 뒤로가기 · 웹폰트 · badge · 기간 PDF · 헌정 삭제 · 가로 폭 · 툴바 공백)
+
+- **1) 시작 화면(첫 화면) 설정** (`app.js` · `styles.css`): `DEFAULT_SETTINGS.startTab = 'home'`(허용 `home`/`diary`/`calendar`/`schedule`/`essay`, `START_TABS`). `loadSettings()`가 잘못된 값을 `home`으로 정리하고, `bootAfterData()`가 `state.ui.view = startTabValue()`로 시작 탭을 엽니다. 설정 › `#set-start`(시작 화면) 카드의 5개 버튼(`data-action="start-tab-set"`)으로 바꾸며, `.theme-option` 스타일을 재사용(`.start-tab-options` 5열)해 다크 대비 감사를 그대로 통과합니다.
+- **2) 잠금화면 PIN 자동 열림** (`app.js` 8절): PIN 설정이 끝날 때 `settings.lockPinLength`(4~6)를 저장하고, 잠금 해제(`flow: 'unlock'`)에서 `lockAutoSubmitReady()`가 저장 길이에 도달하면 `lock-key` 처리 안에서 `submitLock()`을 바로 호출합니다. 검증 중복은 `lock.verifying`으로 막고, 틀리면 기존과 같은 오류 문구 + 입력 비움 + `failed = true`. 길이 미저장(구버전 PIN)은 4자리에서 조용히 한 번 시도(맞으면 열림) 후 6자리까지 계속 입력할 수 있게 했습니다. 일반 비밀번호 모드는 변경 없음.
+- **3) 상위로 바로 올라가는 뒤로가기** (`app.js` 22-c절 전면 개편): `navPush`/`navReplace`는 히스토리 항목을 쌓지 않고 현재 항목만 `replaceState`로 갱신하며(가드 1칸 + 현재 항목 1칸 유지), `handlePopState`는 `navLogicalBack(true)`로 논리적 상위 1단계만 이동한 뒤 `navRearm()`으로 현재 항목을 다시 push합니다(`nav.suppress`로 popstate 처리 중 가드 항목을 덮지 않음). 순서: 모달 → 작은 달력 → 라이트박스 → 검색 → 하위 화면(일기/달력 일기 상세·작성·수정 → 목록, 메모·수필·편지 → 목록, 일정·기념일 → 목록) → 시작 탭이 아닌 탭·설정·원래 위드미 기록 → 시작 화면 → 토스트(2초) → 종료. `openDiaryPast()`는 `returnFrom.snap`에 직전 화면 스냅숏을 1단계만 보관(중첩 시 최초 스냅숏 유지)해 초안을 지키고 한 번에 돌아옵니다. 앱 안의 ← 닫기 버튼(`navBack(fallback)`)도 같은 논리적 1단계를 씁니다.
+- **4) 글씨체 4종 웹폰트**: `index.html` head에 `preconnect`(fonts.googleapis.com / fonts.gstatic.com) + `https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap`. `FONT_STACKS`: `gothic` → `Noto Sans KR`, `serif` → `Gowun Batang`, `hand` → `Nanum Pen Script`, `round` → `Jua`(+`Gowun Dodum`, `Nanum Square Round` 등 폴백). 설정 안내 문구를 “웹폰트(온라인에서 1회 캐시) · 오프라인일 때는 기기 글꼴”로 수정하고, 각 옵션 버튼(`style="font-family:…"`)과 그 안의 견본 글씨가 해당 글씨체로 보입니다. `sw.js`는 외부 요청을 가로채지 않으므로 폰트 로드 실패·오프라인에서도 앱은 그대로 동작합니다.
+- **5) 알림 badge 아이콘**: `icons/badge-96.png` — Pillow로 만든 96×96 RGBA(투명 배경, RGB 전부 흰색 (255,255,255)인 단색 하트 실루엣, 가장자리만 알파 안티에일리어싱). `sw.js` `APP_SHELL`에 추가, `sendWriteReminder()` 옵션을 `icon: './icons/icon-192.png'`, `badge: './icons/badge-96.png'`로 변경.
+- **6) PDF 날짜·기간 지정**: `PRINT_SCOPES`에 `year`(올해 일기) · `range`(기간 직접 지정) 추가. `state.ui.print = { scope, from, to }`, 공통 날짜 입력 `dateInputHtml('print-from'/'print-to', …)`(직접 타이핑 + 작은 달력 `openDatePicker`→`applyDateValue`). `printRangeBounds()`가 없거나 뒤집힌 날짜를 정리하고, `diariesInPrintScope()`·`printPreviewHtml()`로 편수 미리보기(`#print-scope-preview`)를 표시합니다. `buildPrintHtml('year'|'range')`는 해당 기간 일기만 인쇄합니다.
+- **7) 헌정 한 줄 삭제**: `index.html` 메타 설명, `manifest.webmanifest` 설명, `app.js` 설정 소개 카드·앱 설치 안내(`#set-about`)·인쇄 푸터에서 `엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.` 삭제.
+- **8) 모바일 가로 폭 확대**: `@media (max-width: 1023px)` `.editor-body` 패딩을 `0 7px 22px 11px`(왼쪽 11px · 오른쪽 7px, 오른쪽 26px `.cscroll` 스크롤바와 별도라 겹치지 않음)로. 데스크톱(`min-width: 1024px`)은 `0 30px 34px` 그대로.
+- **9) 툴바 위 공백 제거**: `.editor-body`의 위쪽 padding(모바일 14px · 데스크톱 24px)이 스크롤 시 sticky `.rt-toolbar`(top: 0)와 `.editor-head` 사이 틈의 원인이었습니다(실제 Chrome 1920 뷰포트에서 `rt-toolbar.top - editor-head.bottom = 24px`로 재현 확인). 위쪽 padding을 0으로 옮기고 `.editor-body > :first-child { margin-top }`(모바일 12px · 데스크톱 24px)로 첫 여백을 대신하며, `.rt-toolbar`는 `border-radius: 0` + 불투명 `var(--bg-elev)`(라이트 `#fffaf1`, 다크 `#181c24`)로 틈·비침을 없앴습니다.
+- **10) 툴바 재배치·이름 토스트** (`app.js` 리치 툴바 절 · `styles.css`): 위 기본 줄 9개(실행취소·다시실행·vsep·진하게·기울이기·취소선·밑줄·글자색·배경색 + ＋ 더 보기 버튼), ＋ 더 보기 줄 11개(좌/중/우 정렬·번호 목록·점 목록·인용·코드·들여쓰기·내어쓰기·링크·서식지우기). 하단 `.rt-bottom-bar` 5개(카메라·사진·녹음·위치·태그)는 일기·메모/수필·편지 쓰기 화면(`edit-quickbar`) 공통이며 읽기 화면의 글씨 크기 A-/A+(`fontQuickHtml`)는 그대로입니다. 버튼 이름 토스트: `RT_TOOL_NAMES`/`RT_CMD_NAMES`(rt-undo→실행취소, rt-cmd bold→진하게 …)와 label 버튼의 `data-toast`(카메라·사진·글자색·배경색) → `toolNameToast()` → `toast(name, 'tool', { duration: 1100 })`.
+- **버전·문서**: `APP_VERSION = '1.3.12'`, `sw.js` 캐시 `withme-pwa-v1.3.12`(badge-96.png 포함 15개 파일), `APP_CHANGELOG` 맨 앞 `v1.3.12`(16개 버전, 최신 펼침), zip 15개 파일.
+- **검증**: `work/verify_withme_v1312.py`(v1.3.11 테스트 확장 + AD절) · `work/audit_dark_contrast.py`(미달 0건).
 
 ## 4-0-n. v1.3.11 업데이트 요약 (2026-12-31) — 주간 달력 좌우 스와이프
 
@@ -457,6 +487,7 @@ py -3 -m http.server 8000
 
 ## 8. 검증 메모
 
+- v1.3.12(2026-12-31): 자동 검증 `work/verify_withme_v1312.py` — v1.3.11 회귀(268개) + 시작 화면 설정(5택·저장·재열기) · PIN 저장 길이(4/5/6자리) 자동 검증·오류 비움·구버전 PIN 호환 · 상위 뒤로가기 계층(모달→달력→라이트박스→검색→하위 화면→시작 화면→토스트→종료, 히스토리 1칸 유지·20회 오간 뒤에도 3번 안에 닫힘) · 웹폰트 링크·FONT_STACKS 우선순위·설정 버튼 미리보기 · badge-96.png 규격(96×96 RGBA·투명 바탕·흰색 단색·알림 옵션·SW 캐시) · PDF 올해/기간 지정·미리보기·날짜 팝업 · 헌정 문구 삭제 · 모바일 가로 폭 CSS 캐스케이드 · 툴바 공백 0px CSS(캐스케이드) · 다크 대비 감사(미달 0건) · zip 15개 파일 CRC. 실기기 안드로이드 Chrome의 실제 알림 표시·웹폰트 로드·하드웨어 뒤로가기 동작은 이 환경에서 확인하지 못했습니다.
 - 변환기: 위드미 `.mdw`(Access 97 / Jet 3, 코드페이지 949, 2,427 페이지)로 검증 —
   일기 428 · 일정 352 · 기념일 56 · 수필 32 · 편지 12 · 기분 8 · 날씨 18 · 검색어 14, 디코딩 대체문자 0, 메모 길이 불일치 0, RTF 472/472 평문 일치.
 - `app.js` · `sw.js`: 구문 검사 통과, `python3 -m py_compile` 통과.
