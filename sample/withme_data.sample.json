@@ -1,0 +1,850 @@
+{
+  "format": "withme-data",
+  "version": 2,
+  "sample": true,
+  "exportedAt": "2026-12-25T09:00:00+09:00",
+  "source": {
+    "fileName": "(샘플 데이터 - 실제 일기가 아닌 가짜 19건)",
+    "fileSize": 0,
+    "engine": "sample",
+    "codepage": 949,
+    "encoding": "cp949",
+    "sortOrder": 1042,
+    "tables": [],
+    "stats": {
+      "decodedStrings": 0,
+      "replacementChars": 0,
+      "memoLengthMismatch": 0,
+      "rtfFields": 0,
+      "rtfMatchedPlain": 0,
+      "rtfDiffersFromPlain": 0,
+      "rtfFallback": 0
+    }
+  },
+  "diaries": [
+    {
+      "id": 1,
+      "date": "2026-12-25",
+      "title": "성탄절 아침 (샘플)",
+      "weather": "맑음",
+      "feel": "행복",
+      "feelEmoji": "😄",
+      "wakeup": "07:20",
+      "sleep": "23:40",
+      "content1": "성탄절 아침, 창밖이 환하게 밝았다.\n가족과 함께 따뜻한 차를 마시며 하루를 시작했다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "성탄절 아침, 창밖이 환하게 밝았다.\n가족과 함께 따뜻한 차를 마시며 하루를 시작했다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "가족과 웃으며 보낸 하루",
+      "area_c1": "아침 일찍 일어났다",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215,
+      "photos": [
+        {
+          "id": "sample-photo-1",
+          "mime": "image/svg+xml",
+          "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNkY2ViZjUiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSI5NiIgcj0iNTAiIGZpbGw9IiNmZmUwOGEiLz48cGF0aCBkPSJNMCAzMjAgUTE2MCAyNzAgMzIwIDMxNiBUNjQwIDMwMCBWNDIwIEgwWiIgZmlsbD0iI2Y4ZmJmZiIvPjxyZWN0IHg9IjU2IiB5PSI0MCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSIyMjAiIHJ4PSIxNCIgZmlsbD0iI2ZmZmFmMCIgc3Ryb2tlPSIjOGE1YTNiIiBzdHJva2Utd2lkdGg9IjEwIi8+PHBhdGggZD0iTTE5NiA0MHYyMjBNNTYgMTUwaDI4MCIgc3Ryb2tlPSIjOGE1YTNiIiBzdHJva2Utd2lkdGg9IjgiLz48ZyBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNiOWQyZTQiIHN0cm9rZS13aWR0aD0iMSI+PGNpcmNsZSBjeD0iMTIwIiBjeT0iOTIiIHI9IjciLz48Y2lyY2xlIGN4PSIyNTgiIGN5PSIxMTAiIHI9IjYiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIxODQiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMDYiIGN5PSIyMDAiIHI9IjYiLz48L2c+PHRleHQgeD0iMjAiIHk9IjQwNCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzZhNTk0YSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuyDmO2UjCDsgqzsp4Qgwrcg6rKo7Jq4IOyVhOy5qCDssL08L3RleHQ+PC9zdmc+",
+          "w": 640,
+          "h": 420
+        },
+        {
+          "id": "sample-photo-2",
+          "mime": "image/svg+xml",
+          "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmN2U4ZDIiLz48ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzMyIiByeD0iMjEwIiByeT0iNDIiIGZpbGw9IiNlNGM5YTYiLz48cGF0aCBkPSJNMjIwIDE1OGgxODB2MTEyYTQ0IDQ0IDAgMCAxLTQ0IDQ0aC05MmE0NCA0NCAwIDAgMS00NC00NHoiIGZpbGw9IiNmZmZhZjAiIHN0cm9rZT0iIzhhNWEzYiIgc3Ryb2tlLXdpZHRoPSI4Ii8+PHBhdGggZD0iTTQwMCAxOTBoMzRhMzYgMzYgMCAwIDEgMCA3MmgtMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhNWEzYiIgc3Ryb2tlLXdpZHRoPSI4Ii8+PHBhdGggZD0iTTI3MCAxMjhxMTAtMjQgMC00NE0zMjAgMTI4cTEwLTI0IDAtNDRNMzcwIDEyOHExMC0yNCAwLTQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOWE3N2YiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjAiIHk9IjQwNCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzZhNTk0YSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuyDmO2UjCDsgqzsp4Qgwrcg65Sw65y77ZWcIOywqCDtlZwg7J6UPC90ZXh0Pjwvc3ZnPg==",
+          "w": 640,
+          "h": 420
+        }
+      ],
+      "tags": [
+        "성탄절",
+        "가족"
+      ],
+      "location": {
+        "lat": 35.3525,
+        "lng": 129.1397,
+        "label": "집 (샘플)"
+      },
+      "contentHtml": "<p>성탄절 아침, 창밖이 환하게 밝았다. 가족과 함께 <b>따뜻한 차</b>를 마시며 하루를 시작했다.</p><figure class=\"rt-photo-block\" data-photo-id=\"sample-photo-1\"><img class=\"rt-photo\" data-photo-id=\"sample-photo-1\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNkY2ViZjUiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSI5NiIgcj0iNTAiIGZpbGw9IiNmZmUwOGEiLz48cGF0aCBkPSJNMCAzMjAgUTE2MCAyNzAgMzIwIDMxNiBUNjQwIDMwMCBWNDIwIEgwWiIgZmlsbD0iI2Y4ZmJmZiIvPjxyZWN0IHg9IjU2IiB5PSI0MCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSIyMjAiIHJ4PSIxNCIgZmlsbD0iI2ZmZmFmMCIgc3Ryb2tlPSIjOGE1YTNiIiBzdHJva2Utd2lkdGg9IjEwIi8+PHBhdGggZD0iTTE5NiA0MHYyMjBNNTYgMTUwaDI4MCIgc3Ryb2tlPSIjOGE1YTNiIiBzdHJva2Utd2lkdGg9IjgiLz48ZyBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNiOWQyZTQiIHN0cm9rZS13aWR0aD0iMSI+PGNpcmNsZSBjeD0iMTIwIiBjeT0iOTIiIHI9IjciLz48Y2lyY2xlIGN4PSIyNTgiIGN5PSIxMTAiIHI9IjYiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIxODQiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMDYiIGN5PSIyMDAiIHI9IjYiLz48L2c+PHRleHQgeD0iMjAiIHk9IjQwNCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzZhNTk0YSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuyDmO2UjCDsgqzsp4Qgwrcg6rKo7Jq4IOyVhOy5qCDssL08L3RleHQ+PC9zdmc+\" alt=\"샘플 사진 · 겨울 아침 창\"><figcaption class=\"rt-photo-cap\">성탄절 아침 창가 (샘플 사진)</figcaption></figure><p>창가에 앉아 아기와 함께 겨울 아침 햇살을 바라보았다. 작은 선물도 하나 준비해 두었다.</p><figure class=\"rt-photo-block\" data-photo-id=\"sample-photo-2\"><img class=\"rt-photo\" data-photo-id=\"sample-photo-2\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmN2U4ZDIiLz48ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzMyIiByeD0iMjEwIiByeT0iNDIiIGZpbGw9IiNlNGM5YTYiLz48cGF0aCBkPSJNMjIwIDE1OGgxODB2MTEyYTQ0IDQ0IDAgMCAxLTQ0IDQ0aC05MmE0NCA0NCAwIDAgMS00NC00NHoiIGZpbGw9IiNmZmZhZjAiIHN0cm9rZT0iIzhhNWEzYiIgc3Ryb2tlLXdpZHRoPSI4Ii8+PHBhdGggZD0iTTQwMCAxOTBoMzRhMzYgMzYgMCAwIDEgMCA3MmgtMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhNWEzYiIgc3Ryb2tlLXdpZHRoPSI4Ii8+PHBhdGggZD0iTTI3MCAxMjhxMTAtMjQgMC00NE0zMjAgMTI4cTEwLTI0IDAtNDRNMzcwIDEyOHExMC0yNCAwLTQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiNjOWE3N2YiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjAiIHk9IjQwNCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzZhNTk0YSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPuyDmO2UjCDsgqzsp4Qgwrcg65Sw65y77ZWcIOywqCDtlZwg7J6UPC90ZXh0Pjwvc3ZnPg==\" alt=\"샘플 사진 · 따뜻한 차 한 잔\"><figcaption class=\"rt-photo-cap\">따뜻한 차 한 잔 (샘플 사진)</figcaption></figure><p>따뜻한 차를 한 모금 마시니 몸이 녹는 것 같았다. 내일은 가족과 짧은 산책을 나가 보기로 했다.</p><p>- <i>가짜 샘플 일기입니다. 블로그처럼 글 사이에 사진을 넣은 리치 텍스트 서식 예시예요.</i></p>"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-26",
+      "title": "메모 정리한 날 (샘플)",
+      "weather": "맑음",
+      "feel": "뿌듯",
+      "feelEmoji": "😊",
+      "wakeup": "07:15",
+      "sleep": "23:35",
+      "content1": "한 해 동안 남긴 메모를 폴더별로 정리했다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "한 해 동안 남긴 메모를 폴더별로 정리했다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215,
+      "tags": [
+        "정리"
+      ]
+    },
+    {
+      "id": 2,
+      "date": "2026-12-24",
+      "title": "크리스마스 이브 (샘플)",
+      "weather": "흐림",
+      "feel": "설렘",
+      "feelEmoji": "🥰",
+      "wakeup": "07:40",
+      "sleep": "00:10",
+      "content1": "거리에 불빛이 하나둘 켜지기 시작했다.\n작은 선물을 포장하면서 내일을 기다렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "거리에 불빛이 하나둘 켜지기 시작했다.\n작은 선물을 포장하면서 내일을 기다렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215,
+      "photos": [
+        {
+          "id": "sample-photo-3",
+          "mime": "image/svg+xml",
+          "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiMxZjJmNGQiLz48cGF0aCBkPSJNMCAzMDAgUTEyMCAyNTAgMjQwIDMwMCBUNjQwIDI5MCBWNDIwIEgwWiIgZmlsbD0iIzJjNDE2NiIvPjxnIHN0cm9rZT0iI2ZmZTlhOCIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjAgNjAgUTE2MCAxMzAgMzIwIDcwIFQ2MjAgOTAiLz48cGF0aCBkPSJNMjAgMTMwIFExODAgMjAwIDM0MCAxNDAgVDYyMCAxNjAiLz48L2c+PGcgZmlsbD0iI2ZmZDE2NiI+PGNpcmNsZSBjeD0iOTAiIGN5PSI5NSIgcj0iOSIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjEwMCIgcj0iOCIvPjxjaXJjbGUgY3g9IjMzMCIgY3k9Ijc2IiByPSI5Ii8+PGNpcmNsZSBjeD0iNDcwIiBjeT0iODQiIHI9IjgiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSI5NiIgcj0iOSIvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE3MCIgcj0iOCIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE1NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjQ0MCIgY3k9IjE1NCIgcj0iOCIvPjwvZz48dGV4dCB4PSIyMCIgeT0iNDA0IiBmb250LXNpemU9IjE3IiBmaWxsPSIjZGZlOWZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+7IOY7ZSMIOyCrOynhCDCtyDsnbTruIzsnZgg67aI67mbPC90ZXh0Pjwvc3ZnPg==",
+          "w": 640,
+          "h": 420
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "date": "2026-12-22",
+      "title": "짧은 하루 (샘플)",
+      "weather": "비",
+      "feel": "피곤",
+      "feelEmoji": "😴",
+      "wakeup": "08:10",
+      "sleep": "23:20",
+      "content1": "종일 비가 내려 몸이 무거웠다. 일찍 누워야겠다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "종일 비가 내려 몸이 무거웠다. 일찍 누워야겠다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 4,
+      "date": "2026-12-21",
+      "title": "새 일기장을 열다 (샘플)",
+      "weather": "맑음",
+      "feel": "신남",
+      "feelEmoji": "🤩",
+      "wakeup": "07:00",
+      "sleep": "23:55",
+      "content1": "새 일기장 앱을 처음 열어 보았다.\n달력과 기분 이모티콘을 눌러 보니 신난다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "새 일기장 앱을 처음 열어 보았다.\n달력과 기분 이모티콘을 눌러 보니 신난다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 5,
+      "date": "2026-12-10",
+      "title": "겨울 산책 (샘플)",
+      "weather": "맑음",
+      "feel": "평온",
+      "feelEmoji": "😌",
+      "wakeup": "07:30",
+      "sleep": "23:30",
+      "content1": "공원 한 바퀴를 천천히 걸었다. 차가운 바람이 오히려 맑게 느껴졌다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "공원 한 바퀴를 천천히 걸었다. 차가운 바람이 오히려 맑게 느껴졌다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215,
+      "photos": [
+        {
+          "id": "sample-photo-4",
+          "mime": "image/svg+xml",
+          "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNlOGYxZjciLz48Y2lyY2xlIGN4PSIxMTAiIGN5PSI5MCIgcj0iNDQiIGZpbGw9IiNmZmU3YTMiLz48cGF0aCBkPSJNMCAzMDAgSDY0MCBWNDIwIEgwWiIgZmlsbD0iI2Y0ZjlmYyIvPjxnIGZpbGw9IiM5ZGI2YzkiPjxwYXRoIGQ9Ik0zMDAgMzAwbDQwLTE1MCA0MCAxNTB6Ii8+PHBhdGggZD0iTTM5MCAzMDBsNTAtMTcwIDUwIDE3MHoiLz48cmVjdCB4PSIzMzQiIHk9IjMwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMwIi8+PHJlY3QgeD0iNDM0IiB5PSIzMDAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIzNCIvPjwvZz48cGF0aCBkPSJNMzAwIDM4NCBRMzgwIDM1NCA0NjAgMzc2IFQ2NDAgMzcwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjNWQ3ZTQiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjx0ZXh0IHg9IjIwIiB5PSI0MDQiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiM2YTU5NGEiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj7sg5jtlIwg7IKs7KeEIMK3IOqyqOyauCDsgrDssYXquLg8L3RleHQ+PC9zdmc+",
+          "w": 640,
+          "h": 420
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "date": "2026-12-01",
+      "title": "12월의 시작 (샘플)",
+      "weather": "흐림",
+      "feel": "기쁨",
+      "feelEmoji": "😊",
+      "wakeup": "07:10",
+      "sleep": "23:50",
+      "content1": "12월 첫날. 달력을 넘기며 한 해를 정리해 볼 생각에 기뻤다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "12월 첫날. 달력을 넘기며 한 해를 정리해 볼 생각에 기뻤다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 7,
+      "date": "2026-11-15",
+      "title": "지난달의 기억 (샘플)",
+      "weather": "흐림",
+      "feel": "차분",
+      "wakeup": "07:50",
+      "sleep": "23:15",
+      "content1": "조용히 책을 읽으며 하루를 보냈다.\n(이모티콘 없이 기분 글만 있는 옛 일기 예시 → 기분 달력에서 자동 매칭)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "조용히 책을 읽으며 하루를 보냈다.\n(이모티콘 없이 기분 글만 있는 옛 일기 예시 → 기분 달력에서 자동 매칭)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 8,
+      "date": "2026-11-02",
+      "title": "비 오는 월요일 (샘플)",
+      "weather": "비",
+      "feel": "우울",
+      "wakeup": "08:00",
+      "sleep": "23:10",
+      "content1": "비 소리에 마음이 가라앉았다. 따뜻한 국물이 그리웠다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "비 소리에 마음이 가라앉았다. 따뜻한 국물이 그리웠다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 9,
+      "date": "2026-09-18",
+      "title": "가을 저녁 (샘플)",
+      "weather": "맑음",
+      "feel": "뿌듯",
+      "wakeup": "07:20",
+      "sleep": "23:40",
+      "content1": "오래 미뤄 둔 일을 하나 끝냈다. 뿌듯한 저녁이었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "오래 미뤄 둔 일을 하나 끝냈다. 뿌듯한 저녁이었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 10,
+      "date": "2026-07-08",
+      "title": "여름 소나기 (샘플)",
+      "weather": "비",
+      "feel": "짜증",
+      "wakeup": "07:00",
+      "sleep": "00:00",
+      "content1": "소나기에 우산을 놓고 나온 게 짜증났다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "소나기에 우산을 놓고 나온 게 짜증났다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 11,
+      "date": "2026-04-05",
+      "title": "봄 소풍 (샘플)",
+      "weather": "맑음",
+      "feel": "즐거움",
+      "wakeup": "07:30",
+      "sleep": "23:20",
+      "content1": "돗자리를 펴고 김밥을 먹었다. 꽃잎이 바람에 흩날렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "돗자리를 펴고 김밥을 먹었다. 꽃잎이 바람에 흩날렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "도시락 싸기 성공",
+      "area_c1": "아침 일찍 출발",
+      "area_c2": "다음엔 돗자리 챙기기",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 12,
+      "date": "2026-03-01",
+      "title": "삼일절 (샘플)",
+      "weather": "맑음",
+      "feel": "감사",
+      "wakeup": "08:00",
+      "sleep": "23:30",
+      "content1": "쉬는 날이라 가족과 오랜만에 식사했다. 감사한 하루.\n(내장 공휴일 삼일절 표시 확인용)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "쉬는 날이라 가족과 오랜만에 식사했다. 감사한 하루.\n(내장 공휴일 삼일절 표시 확인용)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 13,
+      "date": "2025-12-25",
+      "title": "작년 성탄절 (샘플)",
+      "weather": "눈",
+      "feel": "기쁨",
+      "wakeup": "07:40",
+      "sleep": "23:50",
+      "content1": "작년 성탄절에는 눈이 내렸다. (매년 오늘 일기 예시 · 매년 같은 달 사진 모아보기 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "작년 성탄절에는 눈이 내렸다. (매년 오늘 일기 예시 · 매년 같은 달 사진 모아보기 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215,
+      "photos": [
+        {
+          "id": "sample-photo-5",
+          "mime": "image/svg+xml",
+          "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNjQwIDQyMCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNjZmUzZjMiLz48cGF0aCBkPSJNMCAzMzAgUTE1MCAyODAgMzAwIDMyNCBUNjQwIDMxOCBWNDIwIEgwWiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik0yNTAgMzMwbDYwLTExMCA2MCAxMTB6IiBmaWxsPSIjNGM3YTVmIi8+PHBhdGggZD0iTTMzMCAzMzBsNDgtODggNDggODh6IiBmaWxsPSIjM2Y2YTUyIi8+PHJlY3QgeD0iMzAyIiB5PSIzMzAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIzMCIgZmlsbD0iIzZiNGEyZCIvPjxnIGZpbGw9IiNmZmZmZmYiPjxjaXJjbGUgY3g9IjkwIiBjeT0iODAiIHI9IjYiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMzAiIHI9IjUiLz48Y2lyY2xlIGN4PSI0MjAiIGN5PSI3MCIgcj0iNiIvPjxjaXJjbGUgY3g9IjU0MCIgY3k9IjE0MCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjIxMCIgcj0iNCIvPjxjaXJjbGUgY3g9IjUwMCIgY3k9IjIyMCIgcj0iNSIvPjwvZz48dGV4dCB4PSIyMCIgeT0iNDA0IiBmb250LXNpemU9IjE3IiBmaWxsPSIjNmE1OTRhIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+7IOY7ZSMIOyCrOynhCDCtyDsnpHrhYQg7ISx7YOE7KCI7J2YIOuIiDwvdGV4dD48L3N2Zz4=",
+          "w": 640,
+          "h": 420
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "date": "2025-10-06",
+      "title": "추석 (샘플)",
+      "weather": "맑음",
+      "feel": "아픔",
+      "wakeup": "08:20",
+      "sleep": "23:00",
+      "content1": "명절에 감기 기운이 올라 하루 종일 누워 있었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "명절에 감기 기운이 올라 하루 종일 누워 있었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 15,
+      "date": "2025-04-05",
+      "title": "벚꽃 산책 (샘플)",
+      "weather": "맑음",
+      "feel": "좋음",
+      "wakeup": "07:10",
+      "sleep": "23:30",
+      "content1": "동네 벚꽃길을 천천히 걸었다. 바람이 불 때마다 꽃잎이 눈처럼 흩날렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "동네 벚꽃길을 천천히 걸었다. 바람이 불 때마다 꽃잎이 눈처럼 흩날렸다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 16,
+      "date": "2024-12-25",
+      "title": "그해 성탄절 (샘플)",
+      "weather": "흐림",
+      "feel": "",
+      "wakeup": "08:30",
+      "sleep": "23:40",
+      "content1": "기분을 적지 않은 날. (기분 달력에서 ❓로 보이는 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "기분을 적지 않은 날. (기분 달력에서 ❓로 보이는 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 17,
+      "date": "2024-04-05",
+      "title": "옛날 봄날 (샘플)",
+      "weather": "바람",
+      "feel": "그럭저럭",
+      "wakeup": "07:50",
+      "sleep": "23:20",
+      "content1": "어중간한 하루였다. (어떤 키워드에도 안 잡혀 ❓로 보이는 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "어중간한 하루였다. (어떤 키워드에도 안 잡혀 ❓로 보이는 예시)\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    },
+    {
+      "id": 18,
+      "date": "2023-09-01",
+      "title": "가을 시작 (샘플)",
+      "weather": "맑음",
+      "feel": "평범",
+      "wakeup": "07:30",
+      "sleep": "23:30",
+      "content1": "평범한 금요일이었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "content": "평범한 금요일이었다.\n\n- 가짜 샘플 일기입니다. 앱 사용법을 미리 보여 드리기 위한 글이며 실제 일기가 아닙니다.",
+      "hasRtf": false,
+      "area_c0": "",
+      "area_c1": "",
+      "area_c2": "",
+      "back": null,
+      "backColor": 16777215
+    }
+  ],
+  "moods": [
+    "기쁨",
+    "평온",
+    "설렘",
+    "슬픔",
+    "화남",
+    "행복",
+    "신남",
+    "피곤",
+    "감사",
+    "우울",
+    "짜증",
+    "뿌듯",
+    "아픔",
+    "차분",
+    "즐거움",
+    "좋음",
+    "평범"
+  ],
+  "weathers": [
+    "맑음",
+    "흐림",
+    "비",
+    "눈",
+    "바람"
+  ],
+  "schedules": [
+    {
+      "id": 1,
+      "date": "12-25",
+      "title": "크리스마스 가족 모임 (샘플)",
+      "flag": 0,
+      "section": "가족",
+      "content": "점심에 가족과 모여 식사하기 (가짜 샘플)"
+    },
+    {
+      "id": 2,
+      "date": "12-31",
+      "title": "한 해 마무리 정리 (샘플)",
+      "flag": 0,
+      "section": "집안일",
+      "content": "가계부와 사진 정리 (가짜 샘플)"
+    },
+    {
+      "id": 3,
+      "date": "04-05",
+      "title": "샘플 일정 (식목일)",
+      "flag": 0,
+      "section": "기타",
+      "content": "매년 4월 5일에 떠오르는 샘플 일정입니다. (가짜 데이터)"
+    },
+    {
+      "id": 4,
+      "date": "06-15",
+      "title": "저녁 식사 예약 (샘플)",
+      "flag": 0,
+      "section": "가족",
+      "content": "기념일 저녁 식사 (가짜 샘플)"
+    }
+  ],
+  "memorials": [
+    {
+      "id": 1,
+      "title": "크리스마스",
+      "date": "12-25",
+      "flag": 0,
+      "desc": "가족과 함께하는 날 (샘플 · 내장 공휴일과 이름이 겹쳐 중복 제거되는 예시)",
+      "alarm": 0,
+      "holiday": 1,
+      "section": 1,
+      "etc": ""
+    },
+    {
+      "id": 2,
+      "title": "엄마 생신 (샘플)",
+      "date": "12-12",
+      "flag": 0,
+      "desc": "미리 챙길 것 (가짜 샘플)",
+      "alarm": 0,
+      "holiday": 0,
+      "section": 1,
+      "etc": ""
+    },
+    {
+      "id": 3,
+      "title": "아기 첫돌 (샘플)",
+      "date": "05-20",
+      "flag": 0,
+      "desc": "가족끼리 작게 (가짜 샘플)",
+      "alarm": 0,
+      "holiday": 0,
+      "section": 1,
+      "etc": ""
+    },
+    {
+      "id": 4,
+      "title": "결혼기념일 (샘플)",
+      "date": "06-15",
+      "flag": 0,
+      "desc": "매년 기억하는 날 (가짜 샘플)",
+      "alarm": 0,
+      "holiday": 0,
+      "section": 1,
+      "etc": ""
+    },
+    {
+      "id": 5,
+      "title": "삼일절",
+      "date": "03-01",
+      "flag": 0,
+      "desc": "예전 위드미 백업에 있던 기념일 (샘플 · 내장 공휴일과 중복 제거 예시)",
+      "alarm": 0,
+      "holiday": 1,
+      "section": 1,
+      "etc": ""
+    },
+    {
+      "id": 6,
+      "title": "추석",
+      "date": "10-06",
+      "flag": 0,
+      "desc": "예전 위드미에 있던 기념일 (샘플 · 2026년에는 추석이 9월 25일이라 그대로 개인 기념일로 보임)",
+      "alarm": 0,
+      "holiday": 1,
+      "section": 1,
+      "etc": ""
+    }
+  ],
+  "essays": [
+    {
+      "id": 1,
+      "title": "손가는 대로 (샘플)",
+      "date": "2025-01-10",
+      "content1": "수필·메모 칸에 남기는 짧은 글입니다.\n생각이 날 때마다 자유롭게 적어 보세요. (가짜 샘플)",
+      "essay": "수필·메모 칸에 남기는 짧은 글입니다.\n생각이 날 때마다 자유롭게 적어 보세요. (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 2,
+      "title": "가을의 문턱 (샘플)",
+      "date": "2026-09-02",
+      "content1": "아침 공기가 달라졌다. 여름이 끝나고 가을이 시작되는 냄새가 났다.\n(옛 수필 형식 · kind 없음 → 수필 폴더) (가짜 샘플)",
+      "essay": "아침 공기가 달라졌다. 여름이 끝나고 가을이 시작되는 냄새가 났다.\n(옛 수필 형식 · kind 없음 → 수필 폴더) (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 3,
+      "title": "아기와 보낸 하루 (샘플)",
+      "date": "2026-11-20",
+      "kind": "memo",
+      "folderId": "folder-baby",
+      "content1": "아침에 일어나자마자 웃어 줬다. 그 얼굴 하나로 하루가 충분했다.\n(새 메모 형식 · 육아 일기 폴더) (가짜 샘플)",
+      "essay": "아침에 일어나자마자 웃어 줬다. 그 얼굴 하나로 하루가 충분했다.\n(새 메모 형식 · 육아 일기 폴더) (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 4,
+      "title": "생각 정리 (샘플)",
+      "date": "2026-12-23",
+      "kind": "memo",
+      "folderId": "folder-think",
+      "content1": "올해 남은 날에 해 둘 일을 세 가지로 줄여 보자.\n(새 메모 형식 · 생각 정리 폴더) (가짜 샘플)",
+      "essay": "올해 남은 날에 해 둘 일을 세 가지로 줄여 보자.\n(새 메모 형식 · 생각 정리 폴더) (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 5,
+      "title": "장보기 목록 (샘플)",
+      "date": "2026-12-18",
+      "kind": "memo",
+      "content1": "우유, 계란, 김치, 사과, 빵.\n(폴더 없는 메모 → 미분류, 전체에서 보임) (가짜 샘플)",
+      "essay": "우유, 계란, 김치, 사과, 빵.\n(폴더 없는 메모 → 미분류, 전체에서 보임) (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215,
+      "tags": [
+        "장보기"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "오늘의 짧은 메모 (샘플)",
+      "date": "2026-12-25",
+      "kind": "memo",
+      "folderId": "folder-think",
+      "content1": "성탄절. 내일 할 일을 미리 적어 둔다.\n(가짜 샘플)",
+      "essay": "성탄절. 내일 할 일을 미리 적어 둔다.\n(가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    }
+  ],
+  "letters": [
+    {
+      "id": 1,
+      "title": "편지 (샘플)",
+      "date": "2025-05-05",
+      "to": "소중한 사람에게",
+      "content1": "편지함에 보관할 편지 샘플입니다.\n고맙다는 말을 미리 적어 두었습니다. (가짜 샘플)",
+      "content": "편지함에 보관할 편지 샘플입니다.\n고맙다는 말을 미리 적어 두었습니다. (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 2,
+      "title": "아기에게 (샘플)",
+      "date": "2026-12-24",
+      "to": "우리 아기",
+      "folderId": "folder-baby",
+      "content1": "첫 성탄절을 맞은 우리 아기에게.\n건강하고 즐겁게 자라 주면 좋겠어. (가짜 샘플)",
+      "content": "첫 성탄절을 맞은 우리 아기에게.\n건강하고 즐겁게 자라 주면 좋겠어. (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    },
+    {
+      "id": 3,
+      "title": "오래된 친구에게 (샘플)",
+      "date": "2026-08-11",
+      "to": "친구",
+      "folderId": "folder-think",
+      "content1": "오랜만에 생각이 나서 몇 자 적는다.\n잘 지내고 있지? (가짜 샘플)",
+      "content": "오랜만에 생각이 나서 몇 자 적는다.\n잘 지내고 있지? (가짜 샘플)",
+      "hasRtf": false,
+      "back": null,
+      "backcolor": 16777215
+    }
+  ],
+  "memoFolders": [
+    {
+      "id": "folder-baby",
+      "name": "육아 일기"
+    },
+    {
+      "id": "folder-think",
+      "name": "생각 정리"
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal-sample-1",
+      "title": "아기와 건강하게 한 해 보내기 (샘플)",
+      "category": "year",
+      "period": "2026년",
+      "desc": "아기와 함께 규칙적인 생활을 만들어 가요. (가짜 샘플)",
+      "items": [
+        {
+          "id": "gi-1",
+          "text": "매일 산책 30분",
+          "done": true
+        },
+        {
+          "id": "gi-2",
+          "text": "아기 수면 일지 적기",
+          "done": true
+        },
+        {
+          "id": "gi-3",
+          "text": "부모 교육 1회 듣기",
+          "done": false
+        },
+        {
+          "id": "gi-4",
+          "text": "가족 사진 정리",
+          "done": false
+        }
+      ],
+      "createdAt": "2026-01-02T09:00:00+09:00",
+      "updatedAt": "2026-12-20T09:00:00+09:00"
+    },
+    {
+      "id": "goal-sample-2",
+      "title": "일기장 꾸준히 쓰기 (샘플)",
+      "category": "long",
+      "period": "장기",
+      "desc": "하루 한 줄이라도 남기기. (가짜 샘플)",
+      "items": [
+        {
+          "id": "gi-5",
+          "text": "주 3회 이상 일기 쓰기",
+          "done": true
+        },
+        {
+          "id": "gi-6",
+          "text": "사진 한 장 이상 남기기",
+          "done": false
+        }
+      ],
+      "createdAt": "2025-11-01T09:00:00+09:00",
+      "updatedAt": "2026-12-10T09:00:00+09:00"
+    },
+    {
+      "id": "goal-sample-3",
+      "title": "4분기 독서 (샘플)",
+      "category": "quarter",
+      "period": "2026 Q4",
+      "desc": "분기에 책 두 권. (가짜 샘플)",
+      "items": [
+        {
+          "id": "gi-7",
+          "text": "책 1권 읽기",
+          "done": true
+        },
+        {
+          "id": "gi-8",
+          "text": "책 2권 읽기",
+          "done": true
+        }
+      ],
+      "createdAt": "2026-10-01T09:00:00+09:00",
+      "updatedAt": "2026-12-15T09:00:00+09:00"
+    }
+  ],
+  "monthlyPlans": [
+    {
+      "id": "plan-sample-1",
+      "month": "2026-12",
+      "text": "연말 가족 사진 찍기 (샘플)",
+      "done": false,
+      "carriedFrom": "",
+      "createdAt": "2026-12-01T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-2",
+      "month": "2026-12",
+      "text": "집 대청소 (샘플)",
+      "done": true,
+      "carriedFrom": "",
+      "createdAt": "2026-12-01T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-3",
+      "month": "2026-12",
+      "text": "일기장 백업 받기 (샘플)",
+      "done": false,
+      "carriedFrom": "",
+      "createdAt": "2026-12-05T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-4",
+      "month": "2026-12",
+      "text": "크리스마스 카드 보내기 (샘플)",
+      "done": true,
+      "carriedFrom": "",
+      "createdAt": "2026-12-05T09:05:00+09:00"
+    },
+    {
+      "id": "plan-sample-5",
+      "month": "2026-12",
+      "text": "한 해 가계부 정리 (샘플)",
+      "done": false,
+      "carriedFrom": "",
+      "createdAt": "2026-12-06T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-6",
+      "month": "2026-11",
+      "text": "겨울 옷 정리 (샘플)",
+      "done": false,
+      "carriedFrom": "",
+      "createdAt": "2026-11-01T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-7",
+      "month": "2026-11",
+      "text": "감기 예방접종 예약 (샘플)",
+      "done": false,
+      "carriedFrom": "",
+      "createdAt": "2026-11-02T09:00:00+09:00"
+    },
+    {
+      "id": "plan-sample-8",
+      "month": "2026-11",
+      "text": "아기 옷 정리 (샘플)",
+      "done": true,
+      "carriedFrom": "",
+      "createdAt": "2026-11-03T09:00:00+09:00"
+    }
+  ],
+  "ddays": [
+    {
+      "id": "dday-sample-1",
+      "title": "새해 첫날 (샘플)",
+      "date": "2027-01-01",
+      "desc": "가족과 함께 새해 맞이 (가짜 샘플)",
+      "createdAt": "2026-12-01T09:00:00+09:00"
+    },
+    {
+      "id": "dday-sample-2",
+      "title": "한 해 마무리 (샘플)",
+      "date": "2026-12-31",
+      "desc": "가계부와 사진 정리 (가짜 샘플)",
+      "createdAt": "2026-12-01T09:00:00+09:00"
+    },
+    {
+      "id": "dday-sample-3",
+      "title": "아기 예방접종 (샘플)",
+      "date": "2027-01-15",
+      "desc": "병원 예약 (가짜 샘플)",
+      "createdAt": "2026-12-10T09:00:00+09:00"
+    }
+  ],
+  "legacy": {
+    "info": {
+      "DiaryDate": "2026-12-25",
+      "DiaryKey": 1,
+      "EssayDate": "2026-09-02",
+      "EssayKey": 2,
+      "LetterDate": "",
+      "LetterKey": 0
+    },
+    "option": {
+      "선택메뉴보이기": true
+    },
+    "searches": [
+      "샘플",
+      "벚꽃",
+      "성탄절"
+    ],
+    "user": {
+      "username": "샘플 사용자"
+    },
+    "redacted": [
+      "user_tbl.Pwd",
+      "user_tbl.Pwd_q",
+      "user_tbl.Pwd_a"
+    ]
+  },
+  "rawTables": {}
+}
