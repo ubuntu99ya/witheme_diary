@@ -1,7 +1,11 @@
-# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.9 + `.mdw` 변환기
+# 위드미일기장 — 위드미(WithMe) 일기장 PWA v1.3.10 + `.mdw` 변환기
 
 옛날 윈도우용 **위드미(WithMe)** 일기장을 그대로 되살려, **윈도우(Chrome·Edge)와 안드로이드(Chrome)** 에서 함께 쓰는 일기 앱입니다.
 **엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.**
+- **v1.3.10** — 주간 달력 **화면 꽉 채우기** · 일기 보기/쓰기 **직접 잡고 끄는 스크롤바**
+  - **주간 달력 꽉 채우기**: 모바일에서 주간 보기(`.view-root--cal-week`)일 때 달력 화면이 하단 탭 바 바로 위까지 화면 높이를 꽉 채웁니다(`height: calc(100dvh - var(--header-h))` + flex). 날짜 격자는 `grid-template-rows: minmax(116px, 1.12fr) repeat(3, minmax(104px, 1fr))`로 월요일을 조금 더 크게, 화~일을 같은 크기로 늘려 아래 빈 공간을 없앴습니다. 작은 화면에서는 칸이 더 줄지 않고 달력 격자만 위아래로 스크롤됩니다(스크롤바는 숨김). 날짜 칸이 커진 만큼 본문 미리보기도 월 4줄 · 화~일 3줄까지 보입니다. 주간 달력의 `+` 버튼·`data-action`·좌우 스와이프 캐러셀은 그대로입니다.
+  - **직접 잡고 끄는 스크롤바**: 일기 보기(상세)·일기 쓰기/수정 화면 오른쪽에 손가락·마우스로 직접 잡고 위아래로 끌 수 있는 커스텀 스크롤바(`.editor-scroll` + `.cscroll`)를 넣었습니다(메모·편지·일정 에디터에도 같은 방식). 안드로이드 Chrome 기본 스크롤바는 얇아서 손가락으로 잡기 어려워, 폭 **26px 터치 히트영역** 위에 **8px 둥근 썸**(끌 때 12px)을 그립니다. `pointerdown`/`pointermove`/`pointerup`으로 썸을 끌면 `scrollTop`이 비례 이동하고, 트랙을 누르면 그 자리로 썸이 옆니다. `scroll`·입력·리사이즈(`ResizeObserver`)마다 썸 위치·길이를 다시 맞추고, 내용이 한 화면보다 짧으면 썸을 숨깁니다(`hidden`·`.is-idle`). 라이트·다크 테마 대비 보정 포함. 기본 스크롤바는 이 본문에서 숨겨 두 개가 겹치지 않습니다.
+  - **업데이트 내역**: 설정 › 업데이트 내역에 `v1.3.10`을 맨 앞에 추가했습니다(`v1.3.10`~`v1.0.0`, 14개 버전).
 - **v1.3.9** — 뒤로가기 종료를 **토스트 방식**으로 변경 · 종료 확인 팝업 제거 · 뒤로가기 닫기 순서에 작은 달력 추가
   - **토스트 종료**: 메인 화면에서 뒤로가기를 누르면 `뒤로가기를 한 번 더 누르면 종료됩니다.` 토스트가 뜨고 히스토리 가드를 다시 무장합니다. **2초(2000ms) 안에** 한 번 더 누르면 재무장하지 않고 그대로 종료됩니다. 2초가 지나면 다시 첫 번째 뒤로가기로 취급합니다.
   - **종료 확인 팝업 제거**: `종료하시겠습니까?`(취소/종료) 모달과 `window.close()` 호출을 없앴습니다.
@@ -48,7 +52,7 @@
   - 나머지 v1.3.0 기능 유지: 5탭(**홈 · 일기 · 달력 · 일정 · 메모**) + ⚙️ 설정 · 사진 탭(격자↔피드·크기) · 목표·월계획·디데이 · 기분 통계 · PDF 내보내기 · 메모 미분류 폴더
 - v1.2 기능 유지: 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM 256비트) · 2025~2028 최신 공휴일 · 앱 잠금 · 글씨체·크기 · Google Drive 동기화 · 뒤로가기 스택 · 블루투스 키보드 스크롤 · 메모 3칸 이름 변경 · 복원 시 수필/메모/편지 폴더 자동 매핑
 - **`.mdw` 백업 변환기**로 예전 일기·일정·수필·편지·설정을 `withme_data.json`으로 복원
-- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.9`, IndexedDB 자동 저장)
+- 서버 없이 동작하는 **PWA**(오프라인 캐시 `withme-pwa-v1.3.10`, IndexedDB 자동 저장)
 
 ---
 
@@ -151,6 +155,25 @@ py -3 -m http.server 8000
 - 데이터 형식: 기존 `withme_data.json`과 그대로 호환됩니다. 추가된 필드(`diaries[].feelEmoji`, `essays[].kind`, `essays[].folderId`, `letters[].folderId`, `memoFolders`)는 모두 선택 사항이라 옛 파일을 불러와도 그대로 동작합니다.
 
 ---
+
+## 4-0-m. v1.3.10 업데이트 요약 (2026-12-31) — 주간 달력 꽉 채우기 · 직접 잡고 끄는 스크롤바
+
+- **주간 달력 — 아래 빈 공간까지 날짜칸 확대** (`styles.css` · `app.js` `render`):
+  - `render()`가 달력 탭의 주간 보기일 때 `#view-root`에 `view-root--cal-week` 클래스를 붙입니다.
+  - 모바일(`max-width: 1023px`)에서 `.view-root--calendar.view-root--cal-week`는 `height: calc(100dvh - var(--header-h))` + `display: flex; flex-direction: column; overflow: hidden`으로 하단 탭 바 바로 위까지(아래 여백 6px) 고정되고, `.view-calendar` → `.pane-cal-main` → `.cal-carousel` → `.cal-slide` → `.big-cal--week` → `.cal-grid--week`가 `flex: 1 1 0; min-height: 0`으로 이어져 달력 격자가 남는 높이를 모두 차지합니다.
+  - 격자 행: `grid-template-rows: minmax(116px, 1.12fr) repeat(3, minmax(104px, 1fr))` · `gap: 5px` · `padding: 2px`. 화면이 충분히 크면 월요일이 1.12 : 1 비율로 조금 더 크고 화~일은 같은 크기로 빈 공간 없이 늘어납니다. 화면이 작아 최소 높이(월 116px · 화~일 104px, 격자 최소 447px)에 못 미치면 칸을 더 줄이지 않고 `.cal-grid--week`만 `overflow-y: auto`로 스크롤됩니다(스크롤바 숨김 · `overscroll-behavior: contain`).
+  - 주간 캐러셀의 가로 스크롤바를 숨겨(`scrollbar-width: none` · `::-webkit-scrollbar { display: none }`) 격자 아래에 남던 막대를 없앴습니다. 좌우 스와이프·`data-period` 슬라이드 3장·`+` 버튼·`data-action`은 그대로입니다.
+  - 커진 칸에 맞춰 미리보기 줄 수를 `.cal-cell--mon` 4줄 · `.cal-cell--week` 3줄로 늘렸습니다.
+  - 데스크톱(`min-width: 1024px`)은 기존 2단 계산기 레이아웃 그대로이며 새 규칙은 모바일 미디어 쿼리 안에만 있습니다.
+- **일기 보기/쓰기 — 직접 잡고 끄는 스크롤바** (`app.js` 11-b절 · `styles.css`):
+  - 기존 `styles.css`의 `::-webkit-scrollbar`(12px) 스타일은 데스크톱용 시각 스타일일 뿐 **안드로이드 Chrome에서는 그려지지도, 드래그되지도 않아** v1.2의 “스크롤바 드래그”가 실기기에서 잡히지 않았습니다. JS 쪽에는 기존에 스크롤바 드래그 구현이 없었으므로(중복 없음) 이번에 새로 만들었습니다.
+  - 모든 에디터 본문(`.editor-body` — 일기 읽기 `diary-read` / 일기 쓰기·수정 `diary-form`, 메모 `essay-read`·`essay-form`, 편지 `letter-read`·`letter-form`, 일정 `schedule-read`·`schedule-form`)을 `.editor-scroll` 래퍼로 감싸고 오른쪽에 `.cscroll`(폭 26px · `touch-action: none`) + `.cscroll-track` + `.cscroll-thumb`(폭 8px · 둥근 pill · 최소 44px)을 둡니다. 본문의 기본 스크롤바는 이 래퍼 안에서 숨깁니다.
+  - 순수 함수: `cscrollMetrics(scrollTop, scrollHeight, clientHeight, trackLen, minThumb)` → `{ hidden, thumbTop, thumbLen, ratio, maxScroll }`(썸 길이 = `max(최소 44px, 트랙 × 보이는높이/전체높이)`, 위치 = 남는 트랙 × 스크롤 비율), `cscrollThumbTopFromDrag(startTop, dy, …)` → 트랙 안으로 제한한 새 썸 위치, `cscrollScrollTopForThumb(top, …)` → 비례 `scrollTop`.
+  - 이벤트(`bindEvents`): `document` `pointerdown` → `cscrollOnPointerDown`(썸을 잡으면 그 자리에서, 트랙을 누르면 그 높이로 썸 이동 후 드래그 시작 · `setPointerCapture` · `preventDefault`), `window` `pointermove` → `cscrollOnPointerMove`(`scrollTop` 즉시 비례 이동), `pointerup`/`pointercancel` → `cscrollOnPointerUp`, `scroll`(capture) → `cscrollOnScroll`, `input`(capture) → `cscrollOnInput`, `resize` → `cscrollSyncAll`. 렌더 직후 `cscrollBindAll(root)`가 썸을 맞추고 `ResizeObserver`로 본문·자식 크기 변화(키보드 열림·글 늘어남)를 감시합니다.
+  - 내용이 한 화면보다 짧으면 썸을 숨기고(`thumb.hidden = true`) `.cscroll.is-idle`(`pointer-events: none`)로 터치를 막지 않습니다.
+  - 색: 라이트 `#a8603a→#7c3f1f`, 다크 `#8b98ad→#5d6980`(끌 때 진해짐) — 다크 대비 감사 포함.
+- **버전·문서**: `APP_VERSION = '1.3.10'`, `sw.js` 캐시 `withme-pwa-v1.3.10`, `index.html`·`manifest.webmanifest` 설명, `APP_CHANGELOG` 맨 앞에 `v1.3.10` 추가(설정 › 업데이트 내역 14개 버전, 최신 펼침).
+- **검증**: `work/verify_withme_v1310.py`(v1.3.9 테스트 확장 + AB절) · `work/audit_dark_contrast.py`(미달 0건). 캐시 `withme-pwa-v1.3.10`.
 
 ## 4-0-l. v1.3.9 업데이트 요약 (2026-12-31) — 뒤로가기 토스트 종료 · 종료 확인 팝업 제거 · 뒤로가기 닫기 순서에 작은 달력
 
@@ -293,7 +316,7 @@ py -3 -m http.server 8000
 - **Google Drive**: 같은 암호화 래퍼를 그대로 재사용합니다. 설정 › Google Drive의 **[드라이브 파일도 비밀번호로 암호화]**를 켜면 올리거나 가져올 때 비밀번호를 묻고, 비밀번호는 저장하지 않고 화면 메모리에만 두며 앱을 잠그거나 새로 열면 지워집니다. (암호화 중에는 비밀번호를 입력한 동안만 자동 업로드가 동작합니다.) 꺼 두면 예전과 똑같이 평문 `withme_data.json`으로 동기화합니다.
 
 ### 일기·화면 사용성
-- **잡아서 끄는 스크롤바**: 두께 12px · 진한 색(썸 `#8a4723`) · `scrollbar-width: auto`로 모든 목록·본문·모달에서 마우스·터치로 잡아 끌기 쉽게 바꿨습니다.
+- **직접 잡고 끄는 스크롤바(v1.3.10)**: 일기 보기/쓰기(메모·일정 에디터 포함) 오른쪽에 폭 26px 터치 영역 + 8px 썸의 커스텀 스크롤바(`.cscroll`)를 두어 손가락·마우스로 잡고 위아래로 끌어 스크롤합니다. 그 밖의 목록·본문·모달에는 두께 12px · 진한 색(썸 `#8a4723`) · `scrollbar-width: auto` 스크롤바가 적용됩니다.
 - **일기 상단 한 줄 바**: 왼쪽에 **연도·월 선택(‹ ›)**, 오른쪽에 **목록 / 달력 / 사진** 전환과 **오늘** 버튼을 한 줄로 배치했습니다. (360px 폭에서도 줄바꿈·가로넘침 없음)
 - **달력 날짜 칸**: 누르면 **하단 미리보기 카드만** 바뀌고, 카드 안의 **[일기 열기]**를 눌러야 상세/작성 화면으로 들어갑니다. 일기가 1개뿐인 날은 제목이 **최대 2줄**까지 보입니다.
 - **일기 조회 화면에도** ‘이달의 기념일’과 ‘오늘은’을 표시합니다. ‘오늘은’에는 **연도가 다른 같은 날(MM-DD) 일기만** 보이고, 눌러 조회한 뒤 뒤로가기(←)나 배너를 누르면 **쓰던 일기 초안·전에 보던 일기로 그대로 돌아옵니다.**
@@ -423,6 +446,7 @@ py -3 -m http.server 8000
 - `app.js` · `sw.js`: 구문 검사 통과, `python3 -m py_compile` 통과.
 - 배포 폴더에는 실제 일기 데이터가 없고 가짜 샘플 18건만 포함됩니다.
 - v1.1(2026-12-25): 이 환경에 Node.js가 없어 `node --check` 대신 QuickJS 엔진으로 `app.js` 구문 검사 및 핵심 로직 62개 항목을 자동 검증했습니다(기간 필터 8종, 기분 이모티콘 매핑, 폴더 추가·이름 변경·삭제 및 하위 호환, 메모 3칸 이름, 이달의 기념일·오늘은 MM-DD·공휴일 중복 제거, 공휴일 데이터 개수·대체공휴일). 실기기 Chrome/Android 렌더링과 터치 동작은 이 환경에서 확인하지 못했습니다.
+- v1.3.10(2026-12-31): 자동 검증 `work/verify_withme_v1310.py` — v1.3.9 회귀 + 주간 달력 꽉 채우기(`view-root--cal-week` 클래스·`grid-template-rows: minmax(116px, 1.12fr) repeat(3, minmax(104px, 1fr))`·flex 사슬·작은 화면 `overflow-y: auto`·미리보기 3/4줄·캐러셀 가로 스크롤바 숨김, 모바일 390/360px·데스크톱 1280px CSS 캐스케이드 계산) · 직접 잡고 끄는 스크롤바(`cscrollMetrics` 썸 길이/위치, 드래그 비례 `scrollTop`, 트랙 탭 이동, pointerdown/move/up 시뮬레이션, `ResizeObserver`/입력/스크롤 동기화, 짧은 내용 숨김, 일기 보기·쓰기와 메모·일정 에디터 마크업) · 설정 › 업데이트 내역 `v1.3.10`·14개 버전 · 다크 테마 대비 감사(`work/audit_dark_contrast.py`, 미달 0건) · 버전·캐시 v1.3.10 · 미리보기·zip 일치/CRC 검증. 실기기 Chrome/Android의 실제 손가락 드래그 감각과 화면 높이(dvh) 렌더링은 이 환경에서 확인하지 못했습니다.
 - v1.3.9(2026-12-31): 자동 검증 `work/verify_withme_v139.py` — v1.3.8 회귀 + 메인 화면 뒤로가기 1회(모달 안 열림·`뒤로가기를 한 번 더 누르면 종료됩니다.` 토스트·가드 재무장) · 2초 이내 2회(재무장 안 함·`nav.exiting === true`) · 2초 경과 후 다시 토스트+재무장 · 작은 달력·모달·라이트박스·검색이 열려 있을 때 뒤로가기는 그것부터 닫고 종료 토스트 없음 · 첫 사용자 제스처 시 가드 재무장(`navArmOnce`) · 종료 확인 모달·`window.close()`·옛 안내 문구 없음 · 설정 › 업데이트 내역 `v1.3.9`·13개 버전 · 다크 테마 대비 감사(`work/audit_dark_contrast.py`, 미달 0건) · 버전·캐시 v1.3.9 · 미리보기·zip 일치/CRC 검증. 실기기 Chrome/Android의 실제 종료 동작과 Back Button Intervention은 이 환경에서 확인하지 못했습니다.
 - v1.3.8(2026-12-31): 자동 검증 `work/verify_withme_v138.py` — v1.3.7 회귀 + 날짜 입력 한 줄(`YYYY-MM-DD`)과 작은 달력 팝업(이전/다음 달·오늘·닫기·ESC·탭 선택·자동 하이픈·유효 날짜 검증) · 일정·기념일·일기·메모·편지·디데이·달력/일기/월계획 날짜 이동 전수 확인 · `+ 일정`의 `매년` 문구 삭제와 레거시 `MM-DD` 일정 호환·매칭 유지 · 기념일 `매년 반복` ON/OFF 년-월-일 한 줄 저장 · 설정 › 업데이트 내역(현재 v1.3.8·12개 버전·모달) · 다크 테마 대비 감사(`work/audit_dark_contrast.py`, 작은 달력 팝업·업데이트 내역 모달 포함 0건 미달) · 버전·캐시 v1.3.8 · 미리보기·zip 일치/CRC 검증. 실기기 렌더링·터치는 이 환경에서 확인하지 못했습니다.
 - v1.3.7(2026-12-29): 자동 검증 `work/verify_withme_v137.py` — v1.3.6 회귀 + 주간 달력 세로 높이(월 116px·칸 104px·간격 4px·전체 440px, CSS 캐스케이드 계산) · 기념일 `매년 반복` 켜고 끄기(반복 매칭·한 번만 매칭·D-n/D-DAY/D+n 계산·저장·목록·달력·홈·디데이·검색 반영) · 기념일·일정 추가/수정/읽기 화면 군더더기 삭제와 레거시 필드 보존 · 다크 테마 대비 감사(`work/audit_dark_contrast.py`, 0건 미달) · 버전·캐시 v1.3.7 · 미리보기·zip 일치/CRC 검증. 실기기 렌더링·터치는 이 환경에서 확인하지 못했습니다.

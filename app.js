@@ -1,5 +1,5 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.9)
+   위드미일기장(WithMe) PWA — app.js (v1.3.10)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
    · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
@@ -13,6 +13,7 @@
    · v1.3.7: 주간 달력 세로 높이 반 칸 확대(월 116px· 칸 104px = 440px) · 기념일 '매년 반복' 켜끄기(끄면 연도 포함 날짜로 한 번만) · 기념일·일정 추가/수정/읽기 화면 군더더기(기념일/공휴일·표시·알람·기타·D-Day·레거시 설명) 숨김(데이터 보존)
    · v1.3.8: 날짜 입력 공통(YYYY-MM-DD 한 줄 직접 입력 + 작은 달력 팝업: 이전/다음 달·오늘·닫기·ESC) · `+ 일정`의 '매년' 문구 삭제(레거시 MM-DD 일정 호환·매칭 유지) · 기념일 날짜 년-월-일 한 줄(매년 반복 ON/OFF 모두) · 설정 › 업데이트 내역(v1.3.8~v1.0.0) 추가
    · v1.3.9: 메인 화면 뒤로가기 종료를 토스트 방식으로 변경(1번째: 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장 · 2초 안에 2번째: 종료) · 종료 확인 모달 제거 · 뒤로가기 닫기 순서에 작은 달력 팝업 추가 · 첫 사용자 제스처 때 가드 재무장(navArmOnce, Back Button Intervention 대응)
+   · v1.3.10: 주간 달력이 화면 아래 빈 공간까지 꽉 차게(월 1.12fr·화~일 1fr, 최소 116/104px, 작은 화면은 스크롤) · 일기 보기·쓰기(메모·일정 에디터 포함) 오른쪽에 직접 잡고 끄는 커스텀 스크롤바(터치 영역 26px·썸 8px pill·pointer 이벤트·비례 scrollTop)
    · 손가는 대로(미분류 폴더 포함, 폴더/목록 스크롤 분리) · PDF로 저장(@media print)
    · IndexedDB 자동 저장 · Service Worker 오프라인 캐시 · 글씨체/크기 · 앱 잠금 · 일기쓰기 알림 · Google Drive 동기화
    · 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM) · 뒤로가기 히스토리 · 블루투스 키보드 스크롤
@@ -687,7 +688,7 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.9';
+  var APP_VERSION = '1.3.10';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
@@ -2418,6 +2419,167 @@
     return false;
   }
 
+  /* ---------------------------------------------------------------------
+   * 11-b. v1.3.10 직접 잡고 끄는 스크롤바 (일기 보기·쓰기, 메모·일정 에디터 공통)
+   *   · 안드로이드 Chrome 기본 스크롤바는 얇아서 손가락으로 잡기 어려워
+   *     오른쪽에 폭 26px 터치 영역 + 8px 썸(손잡이)을 둔 커스텀 스크롤바를 만든다.
+   *   · pointerdown/move/up으로 썸(또는 트랙)을 끌면 scrollTop이 비례 이동하고,
+   *     scroll·입력·리사이즈 때 썸 위치·길이를 다시 맞춘다.
+   * ------------------------------------------------------------------- */
+  var CSCROLL_MIN_THUMB = 44;
+  function cscrollHtml(key) {
+    return '<div class="cscroll" data-cscroll="' + esc(key) + '" aria-hidden="true">' +
+      '<div class="cscroll-track"><div class="cscroll-thumb" data-cscroll-thumb="' + esc(key) + '"></div></div>' +
+    '</div>';
+  }
+  /* 썸 계산(순수 함수): 스크롤 양·트랙 길이 → 썸 길이/위치/비율 */
+  function cscrollMetrics(scrollTop, scrollHeight, clientHeight, trackLen, minThumb) {
+    var sh = Number(scrollHeight) || 0, ch = Number(clientHeight) || 0, tl = Number(trackLen) || 0;
+    var mt = Number(minThumb) > 0 ? Number(minThumb) : CSCROLL_MIN_THUMB;
+    var maxScroll = Math.max(0, sh - ch);
+    if (tl <= 0 || ch <= 0 || sh <= ch + 2) return { hidden: true, thumbTop: 0, thumbLen: 0, ratio: 0, maxScroll: maxScroll };
+    var len = Math.min(tl, Math.max(Math.min(mt, tl), Math.round(tl * ch / sh)));
+    var st = Math.max(0, Math.min(maxScroll, Number(scrollTop) || 0));
+    var ratio = maxScroll > 0 ? st / maxScroll : 0;
+    return { hidden: false, thumbTop: Math.round((tl - len) * ratio), thumbLen: len, ratio: ratio, maxScroll: maxScroll };
+  }
+  /* 썸 위쪽 위치 → scrollTop (드래그 결과) */
+  function cscrollScrollTopForThumb(thumbTop, trackLen, thumbLen, maxScroll) {
+    var room = Math.max(0, (Number(trackLen) || 0) - (Number(thumbLen) || 0));
+    var maxS = Math.max(0, Number(maxScroll) || 0);
+    if (room <= 0 || maxS <= 0) return 0;
+    var top = Math.max(0, Math.min(room, Number(thumbTop) || 0));
+    return Math.round(maxS * top / room);
+  }
+  /* 드래그 시작 위치 + 이동량(dy) → 새 썸 위쪽 위치(트랙 안으로 제한) */
+  function cscrollThumbTopFromDrag(startTop, dy, trackLen, thumbLen, maxScroll) {
+    var room = Math.max(0, (Number(trackLen) || 0) - (Number(thumbLen) || 0));
+    return Math.max(0, Math.min(room, (Number(startTop) || 0) + (Number(dy) || 0)));
+  }
+  /* 스크롤 몸통(.editor-body) 옆의 커스텀 스크롤바 요소 찾기 */
+  function cscrollParts(scroller) {
+    if (!scroller) return null;
+    var wrap = scroller.parentNode || null;
+    var bar = (wrap && typeof wrap.querySelector === 'function') ? wrap.querySelector('.cscroll') : null;
+    if (!bar) return null;
+    var track = (typeof bar.querySelector === 'function') ? bar.querySelector('.cscroll-track') : null;
+    var thumb = (typeof bar.querySelector === 'function') ? bar.querySelector('.cscroll-thumb') : null;
+    if (!track || !thumb) return null;
+    return { bar: bar, track: track, thumb: thumb };
+  }
+  /* 현재 스크롤 상태를 커스텀 스크롤바에 반영 (짧은 내용이면 썸 숨김) */
+  function cscrollSyncEl(scroller) {
+    var parts = cscrollParts(scroller);
+    if (!parts) return null;
+    var trackLen = parts.track.clientHeight || 0;
+    var m = cscrollMetrics(scroller.scrollTop || 0, scroller.scrollHeight || 0, scroller.clientHeight || 0, trackLen, CSCROLL_MIN_THUMB);
+    var th = parts.thumb;
+    if (m.hidden) {
+      th.hidden = true;
+      if (parts.bar.classList) parts.bar.classList.add('is-idle');
+    } else {
+      th.hidden = false;
+      if (parts.bar.classList) parts.bar.classList.remove('is-idle');
+      if (th.style) {
+        th.style.height = m.thumbLen + 'px';
+        th.style.transform = 'translateY(' + m.thumbTop + 'px)';
+      }
+    }
+    return m;
+  }
+  /* 렌더된 편집 화면의 스크롤 몸통마다 크기 변화 감시 */
+  function cscrollWatch(scroller) {
+    if (!scroller || typeof ResizeObserver !== 'function') return;
+    try {
+      if (scroller._cscrollRO) return;
+      var ro = new ResizeObserver(function () { cscrollSyncEl(scroller); });
+      ro.observe(scroller);
+      if (scroller.firstElementChild) ro.observe(scroller.firstElementChild);
+      scroller._cscrollRO = ro;
+    } catch (e) { /* noop */ }
+  }
+  function cscrollBindAll(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return 0;
+    var list = root.querySelectorAll('.editor-scroll .editor-body');
+    var n = 0;
+    for (var i = 0; i < list.length; i++) { cscrollWatch(list[i]); cscrollSyncEl(list[i]); n++; }
+    return n;
+  }
+  function cscrollSyncAll() {
+    if (typeof document.querySelectorAll !== 'function') return 0;
+    var list = document.querySelectorAll('.editor-scroll .editor-body');
+    for (var i = 0; i < list.length; i++) cscrollSyncEl(list[i]);
+    return list.length;
+  }
+  /* 드래그 상태 */
+  var cscrollDrag = null;
+  function cscrollOnPointerDown(ev) {
+    if (!ev || (state.ui && state.ui.locked)) return false;
+    var t = ev.target;
+    var bar = (t && typeof t.closest === 'function') ? t.closest('.cscroll') : null;
+    if (!bar) return false;
+    var wrap = bar.parentNode;
+    var scroller = (wrap && typeof wrap.querySelector === 'function') ? wrap.querySelector('.editor-body') : null;
+    if (!scroller) return false;
+    var track = (typeof bar.querySelector === 'function') ? bar.querySelector('.cscroll-track') : null;
+    var thumb = (typeof bar.querySelector === 'function') ? bar.querySelector('.cscroll-thumb') : null;
+    if (!track || !thumb) return false;
+    var trackLen = track.clientHeight || 0;
+    var m = cscrollMetrics(scroller.scrollTop || 0, scroller.scrollHeight || 0, scroller.clientHeight || 0, trackLen, CSCROLL_MIN_THUMB);
+    if (m.hidden) return false;
+    var rect = (typeof track.getBoundingClientRect === 'function') ? (track.getBoundingClientRect() || { top: 0 }) : { top: 0 };
+    var trackTop = Number(rect.top) || 0;
+    var onThumb = !!(t.closest && t.closest('.cscroll-thumb'));
+    var startTop = m.thumbTop;
+    var pointerY = Number(ev.clientY) || 0;
+    if (!onThumb) {
+      /* 트랙을 누른 자리로 썸 가운데를 옮긴다 */
+      startTop = cscrollThumbTopFromDrag(pointerY - trackTop - m.thumbLen / 2, 0, trackLen, m.thumbLen, m.maxScroll);
+      scroller.scrollTop = cscrollScrollTopForThumb(startTop, trackLen, m.thumbLen, m.maxScroll);
+      if (thumb.style) thumb.style.transform = 'translateY(' + startTop + 'px)';
+    }
+    cscrollDrag = { scroller: scroller, bar: bar, track: track, thumb: thumb, pointerId: ev.pointerId,
+      startY: pointerY, startTop: startTop, trackLen: trackLen, thumbLen: m.thumbLen, maxScroll: m.maxScroll };
+    if (bar.classList) bar.classList.add('is-dragging');
+    if (typeof bar.setPointerCapture === 'function' && ev.pointerId != null) { try { bar.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ } }
+    if (typeof ev.preventDefault === 'function') ev.preventDefault();
+    return true;
+  }
+  function cscrollOnPointerMove(ev) {
+    if (!cscrollDrag || !ev) return false;
+    var d = cscrollDrag;
+    if (ev.pointerId != null && d.pointerId != null && ev.pointerId !== d.pointerId) return false;
+    var dy = (Number(ev.clientY) || 0) - d.startY;
+    var top = cscrollThumbTopFromDrag(d.startTop, dy, d.trackLen, d.thumbLen, d.maxScroll);
+    var st = cscrollScrollTopForThumb(top, d.trackLen, d.thumbLen, d.maxScroll);
+    d.scroller.scrollTop = st;
+    if (d.thumb.style) d.thumb.style.transform = 'translateY(' + top + 'px)';
+    d.lastTop = top;
+    if (typeof ev.preventDefault === 'function') ev.preventDefault();
+    return true;
+  }
+  function cscrollOnPointerUp(ev) {
+    if (!cscrollDrag) return false;
+    var d = cscrollDrag;
+    if (ev && ev.pointerId != null && d.pointerId != null && ev.pointerId !== d.pointerId) return false;
+    cscrollDrag = null;
+    if (d.bar.classList) d.bar.classList.remove('is-dragging');
+    if (typeof d.bar.releasePointerCapture === 'function' && d.pointerId != null) { try { d.bar.releasePointerCapture(d.pointerId); } catch (e) { /* noop */ } }
+    cscrollSyncEl(d.scroller);
+    return true;
+  }
+  function cscrollOnScroll(ev) {
+    var t = ev && ev.target;
+    if (!t || !t.classList || typeof t.classList.contains !== 'function' || !t.classList.contains('editor-body')) return;
+    cscrollSyncEl(t);
+  }
+  function cscrollOnInput(ev) {
+    var t = ev && ev.target;
+    if (!t || typeof t.closest !== 'function') return;
+    var body = t.closest('.editor-body');
+    if (body) cscrollSyncEl(body);
+  }
+
   function render() {
     if (state.ui.view === 'letters') {
       /* 편지함 단독 화면은 없어졌고 손가는 대로(폴더)로 통합 */
@@ -2440,12 +2602,13 @@
     else if (view === 'settings') html = renderSettings();
     else if (view === 'legacy') html = renderLegacy();
     else html = renderHome();
-    root.className = 'view-root view-root--' + view;
+    root.className = 'view-root view-root--' + view + ((view === 'calendar' && state.ui.diary.calView === 'week') ? ' view-root--cal-week' : '');
     root.innerHTML = html;
     $$('[data-scroll-key]', root).forEach(function (el) {
       var k = el.dataset.scrollKey;
       if (scrolls[k]) el.scrollTop = scrolls[k];
     });
+    cscrollBindAll(root);
     centerCalCarousel(root);
     updateChrome();
     renderLightbox();
@@ -3728,6 +3891,7 @@
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="diary-delete">삭제</button>' +
         '</div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="diary-read"' + bodyStyle + '>' +
         retBanner +
         (d.back ? '<div class="back-image"><img src="data:' + esc(d.back.mime) + ';base64,' + esc(d.back.data) + '" alt="일기 배경 이미지"></div>' : '') +
@@ -3737,6 +3901,8 @@
         diaryReadPhotosHtml(d) +
         areaNotesHtml(d.areas) +
         '<div class="edit-extra read-extra">' + editMonthMemorialsHtml(d.date) + editTodaySectionHtml(d.date, d.id) + '</div>' +
+      '</div>' +
+      cscrollHtml('diary-read') +
       '</div>' +
       '<div class="quickbar">' +
         '<div class="quickbar-info"></div>' +
@@ -3880,6 +4046,7 @@
         '<div class="editor-head-meta"><strong>' + (dr._new ? '일기 쓰기' : '일기 수정') + '</strong><span class="editor-date" id="editor-date-label">' + esc(fmtKoDate(dr.date)) + '</span></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="diary-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" id="diary-form" action="javascript:void(0)" data-scroll-key="diary-form">' +
         '<div class="form-row two">' +
           '<div class="field field-date"><span>날짜</span>' + dateInputHtml('diary-field', 'date', dr.date, { aria: '일기 날짜 (년-월-일)' }) + '</div>' +
@@ -3939,6 +4106,8 @@
         '<datalist id="weather-list">' + wl + '</datalist>' +
         '<datalist id="mood-list">' + ml + '</datalist>' +
       '</form>' +
+      cscrollHtml('diary-form') +
+      '</div>' +
       '<div class="quickbar edit-quickbar">' +
         '<div class="quickbar-info"></div>' +
         fontQuickHtml() +
@@ -4603,11 +4772,14 @@
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="essay-delete">삭제</button>' +
         '</div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="essay-read"' + bodyStyle + '>' +
         (e.back ? '<div class="back-image"><img src="data:' + esc(e.back.mime) + ';base64,' + esc(e.back.data) + '" alt="배경 이미지"></div>' : '') +
         '<h1 class="read-title">' + esc(essayDisplayTitle(e)) + '</h1>' +
         (meta ? '<div class="read-meta">' + meta + '</div>' : '') +
         '<div class="read-content' + (e.contentHtml ? ' rich-content' : '') + '">' + contentHtml + '</div>' +
+      '</div>' +
+      cscrollHtml('essay-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">폴더 · ' + esc(folderName) + '</span></div>' + fontQuickHtml() + '</div>';
   }
@@ -4621,6 +4793,7 @@
         '<div class="editor-head-meta"><strong>' + (dr._new ? (kind === 'memo' ? '새 메모' : '새 수필') : (kind === 'memo' ? '메모 수정' : '수필 수정')) + '</strong></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="essay-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="essay-form">' +
         '<div class="form-row two">' +
           '<div class="field field-date"><span>날짜</span>' + dateInputHtml('essay-field', 'date', dr.date, { aria: '메모 날짜 (년-월-일)' }) + '</div>' +
@@ -4642,6 +4815,8 @@
           '</div>' +
         '</details>' +
       '</form>' +
+      cscrollHtml('essay-form') +
+      '</div>' +
       '<div class="quickbar"><div class="quickbar-info"></div>' + fontQuickHtml() + '</div>';
   }
   function blankLetter(folderId) {
@@ -4667,12 +4842,15 @@
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="letter-delete">삭제</button>' +
         '</div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body letter-body" data-scroll-key="letter-read"' + bodyStyle + '>' +
         (l.back ? '<div class="back-image"><img src="data:' + esc(l.back.mime) + ';base64,' + esc(l.back.data) + '" alt="배경 이미지"></div>' : '') +
         '<div class="letter-to">To. ' + esc(l.to || '누군가에게') + '</div>' +
         '<h1 class="read-title">' + esc(letterDisplayTitle(l)) + '</h1>' +
         (meta ? '<div class="read-meta">' + meta + '</div>' : '') +
         '<div class="read-content' + (l.contentHtml ? ' rich-content' : '') + '">' + contentHtml + '</div>' +
+      '</div>' +
+      cscrollHtml('letter-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">폴더 · ' + esc(folderName) + '</span></div>' + fontQuickHtml() + '</div>';
   }
@@ -4682,6 +4860,7 @@
         '<div class="editor-head-meta"><strong>' + (dr._new ? '새 편지' : '편지 수정') + '</strong></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="letter-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="letter-form">' +
         '<div class="form-row two">' +
           '<div class="field field-date"><span>날짜</span>' + dateInputHtml('letter-field', 'date', dr.date, { aria: '편지 날짜 (년-월-일)' }) + '</div>' +
@@ -4693,6 +4872,8 @@
         '</div>' +
         richEditorFieldHtml(dr, '하고 싶은 이야기를 적어 보세요') +
       '</form>' +
+      cscrollHtml('letter-form') +
+      '</div>' +
       '<div class="quickbar"><div class="quickbar-info">' + (dr.to ? '<span class="q-chip">To. ' + esc(dr.to) + '</span>' : '') + '</div>' + fontQuickHtml() + '</div>';
   }
   /* v1.3.3 통합 글쓰기: 폴더 이름으로 새 글 종류 기본값 결정 (편지/수필 폴더면 그 종류, 아니면 메모)
@@ -5172,12 +5353,15 @@
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm" data-action="schedule-edit">수정</button>' +
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="schedule-delete">삭제</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="schedule-read">' +
         '<h1 class="read-title">🎯 ' + esc(g.title || '(제목 없음)') + '</h1>' +
         '<div class="read-meta"><span class="q-chip">' + esc(goalCategoryLabel(g.category)) + '</span>' + (g.period ? '<span class="q-chip">' + esc(g.period) + '</span>' : '') + '</div>' +
         '<div class="progress-row goal-read-progress"><span class="progress-label">진행률 <strong>' + pr.pct + '%</strong> (' + pr.done + '/' + pr.total + ')</span>' + progressBarHtml(pr.pct) + '</div>' +
         (g.desc ? '<div class="read-content">' + esc(g.desc) + '</div>' : '') +
         '<div class="goal-read-items"><h4>세부 체크 항목</h4>' + (items || '<p class="hint">세부 항목이 없어요. [수정]에서 항목을 추가하면 진행률이 자동으로 계산돼요.</p>') + '</div>' +
+      '</div>' +
+      cscrollHtml('schedule-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">체크하면 진행률이 바로 바뀌어요</span></div></div>';
   }
@@ -5189,11 +5373,14 @@
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm" data-action="schedule-edit">수정</button>' +
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="schedule-delete">삭제</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="schedule-read">' +
         '<div class="dday-hero"><span class="dday-big' + (days === 0 ? ' is-today' : '') + '">' + esc(ddayLabelSigned(days)) + '</span>' +
           '<div><h1 class="read-title">' + esc(x.title || '(제목 없음)') + '</h1>' +
           '<p class="read-sub">' + esc(fmtKoDate(x.date)) + ' · ' + (days === 0 ? '오늘!' : (days > 0 ? days + '일 남음' : Math.abs(days) + '일 지남')) + '</p></div></div>' +
         (x.desc ? '<div class="read-content">' + esc(x.desc) + '</div>' : '') +
+      '</div>' +
+      cscrollHtml('schedule-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">' + esc(fmtKoDate(x.date)) + '</span></div></div>';
   }
@@ -5204,11 +5391,14 @@
         '<button type="button" class="icon-btn editor-back" data-action="schedule-close" aria-label="뒤로">←</button>' +
         '<div class="editor-head-meta"><span class="editor-date">공휴일 · ' + esc(fmtKoDate(iso)) + '</span></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="schedule-read">' +
         '<div class="dday-hero"><span class="dday-big' + (days === 0 ? ' is-today' : '') + '">' + esc(ddayLabelSigned(days)) + '</span>' +
           '<div><h1 class="read-title">' + esc(name) + '</h1><p class="read-sub">' + esc(fmtKoDate(iso)) + '</p></div></div>' +
         '<div class="read-meta"><span class="hol-badge">공휴일</span>' + (name.indexOf('대체공휴일') === 0 ? '<span class="q-chip">대체공휴일</span>' : '') + '</div>' +
         '<div class="read-content">대한민국 법정공휴일입니다. (내장 공휴일 목록 기준 · 수정하려면 설정 › 대한민국 최신 공휴일 안내를 참고하세요)</div>' +
+      '</div>' +
+      cscrollHtml('schedule-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">읽기 전용</span></div></div>';
   }
@@ -5245,11 +5435,14 @@
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="schedule-delete">삭제</button>' +
         '</div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<div class="editor-body read-body" data-scroll-key="schedule-read">' +
         '<div class="dday-hero"><span class="dday-big' + (days === 0 ? ' is-today' : '') + '">' + esc(bigLabel) + '</span>' +
           '<div><h1 class="read-title">' + (isMem ? '★ ' : '· ') + esc(x.title || '(제목 없음)') + '</h1>' +
           '<p class="read-sub">' + sub + '</p></div></div>' +
         '<div class="read-content">' + esc(content || '내용이 없어요.') + '</div>' +
+      '</div>' +
+      cscrollHtml('schedule-read') +
       '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">' + quickChip + '</span></div></div>';
   }
@@ -5268,6 +5461,7 @@
         '<div class="editor-head-meta"><strong>' + (dr._new ? '새 목표' : '목표 수정') + '</strong></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="schedule-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="schedule-form">' +
         '<label class="field"><span>목표</span><input class="input" type="text" data-input="goal-field" data-field="title" value="' + esc(dr.title) + '" maxlength="80" placeholder="예: 2027년 건강한 한 해"></label>' +
         '<div class="form-row two">' +
@@ -5282,6 +5476,8 @@
           '<div class="goal-items-list">' + (items || '<p class="hint">아직 세부 항목이 없어요.</p>') + '</div>' +
         '</div>' +
       '</form>' +
+      cscrollHtml('schedule-form') +
+      '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">항목을 체크하면 진행률이 자동으로 계산돼요</span></div></div>';
   }
   function ddayEditHtml(dr) {
@@ -5291,6 +5487,7 @@
         '<div class="editor-head-meta"><strong>' + (dr._new ? '새 디데이' : '디데이 수정') + '</strong></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="schedule-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="schedule-form">' +
         '<label class="field"><span>디데이 이름</span><input class="input" type="text" data-input="dday-field" data-field="title" value="' + esc(dr.title) + '" maxlength="80" placeholder="예: 아기 첫돌 · 여행 출발"></label>' +
         '<div class="form-row two">' +
@@ -5299,6 +5496,8 @@
         '</div>' +
         '<label class="field"><span>메모</span><textarea class="input small-ta" data-input="dday-field" data-field="desc" rows="3" placeholder="무슨 날인지 적어 두세요">' + esc(dr.desc) + '</textarea></label>' +
       '</form>' +
+      cscrollHtml('schedule-form') +
+      '</div>' +
       '<div class="quickbar"><div class="quickbar-info"><span class="q-chip">디데이는 날짜가 지나면 D+로 바뀌어요</span></div></div>';
   }
   function scheduleEditHtml(dr) {
@@ -5324,11 +5523,14 @@
         '<div class="editor-head-meta"><strong>' + (isMem ? '기념일' : '일정') + (dr._new ? ' 추가' : ' 수정') + '</strong></div>' +
         '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="schedule-save">저장</button></div>' +
       '</div>' +
+      '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="schedule-form">' +
         nameRow +
         dateFields +
         contentField +
-      '</form>';
+      '</form>' +
+      cscrollHtml('schedule-form') +
+      '</div>';
   }
   function renderSchedule() {
     var ui = state.ui.schedule;
@@ -5594,6 +5796,12 @@
    * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
+    { version: '1.3.10', date: '2026-12-31', title: '주간 달력 꽉 채우기 · 직접 끄는 스크롤바', items: [
+      '주간 달력이 화면 아래 남는 빈 공간까지 꽉 채워져 날짜 칸이 커졌습니다. 월요일은 조금 더 크게, 화~일은 같은 크기로 늘어나고, 작은 화면에서는 칸이 줄지 않도록 위아래로 스크롤됩니다.',
+      '일기 보기·쓰기(수정) 화면 오른쪽에 손가락으로 직접 잡고 위아래로 끌 수 있는 스크롤바를 넣었습니다(메모·일정 보기/쓰기 화면도 같음).',
+      '스크롤바 손잡이는 양옆 26px 넓은 영역을 잡을 수 있고, 내용이 짧아 스크롤할 것이 없으면 숨겨집니다.',
+      '설정 › 업데이트 내역에 v1.3.10을 추가했습니다(v1.3.10~v1.0.0).'
+    ] },
     { version: '1.3.9', date: '2026-12-31', title: '뒤로가기 토스트 종료', items: [
       '메인 화면에서 뒤로가기를 누르면 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트가 뜹니다. 2초 안에 한 번 더 누르면 앱이 종료됩니다.',
       '기존의 종료 확인 팝업(취소/종료 버튼)을 없앴습니다.',
@@ -5884,10 +6092,10 @@
         '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>이번 달 일기</strong>(현재 달) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
       '</section>' +
 
-      /* 업데이트 내역 (v1.3.9) */
+      /* 업데이트 내역 (v1.3.10) */
       '<section class="card setting-card" id="set-changelog">' +
         '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.9 → v1.0.0)으로 볼 수 있어요.</p>' +
+        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.10 → v1.0.0)으로 볼 수 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
       '</section>' +
 
@@ -5895,7 +6103,7 @@
       '<section class="card setting-card" id="set-about">' +
         '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
         '<p class="about-dedication small">엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</p>' +
-        '<p class="hint">v1.3.9 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·주간 달력·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
+        '<p class="hint">v1.3.10 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 화면에 꽉 차는 주간 달력, 손으로 직접 끄는 스크롤바, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
         '<div class="help-cols">' +
           '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
@@ -7690,6 +7898,14 @@
       if (st.dataset.calCarousel) handleCalCarouselScroll(st);
       else if (st.dataset.feedCarousel) handleFeedScroll(st);
     }, true);
+    /* v1.3.10: 직접 잡고 끄는 스크롤바 — 드래그(pointer) · 스크롤 · 입력 · 리사이즈 동기화 */
+    document.addEventListener('scroll', cscrollOnScroll, true);
+    document.addEventListener('input', cscrollOnInput, true);
+    document.addEventListener('pointerdown', cscrollOnPointerDown, { passive: false });
+    window.addEventListener('pointermove', cscrollOnPointerMove, { passive: false });
+    window.addEventListener('pointerup', cscrollOnPointerUp, { passive: true });
+    window.addEventListener('pointercancel', cscrollOnPointerUp, { passive: true });
+    window.addEventListener('resize', cscrollSyncAll);
     /* 툴바 버튼을 눌러도 에디터 선택 영역이 풀리지 않게 */
     document.addEventListener('mousedown', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('#rt-toolbar .rt-btn') : null;
@@ -7900,7 +8116,12 @@
       memoWriteNew: memoWriteNew, memoKindForFolder: memoKindForFolder,
       /* v1.3.8 진단용 */
       normalizeDateTyping: normalizeDateTyping, dateInputHtml: dateInputHtml, datePickerHtml: datePickerHtml, openDatePicker: openDatePicker, closeDatePicker: closeDatePicker, datePickerShift: datePickerShift, datePickerPick: datePickerPick, applyDateValue: applyDateValue, datePickerTargetValue: datePickerTargetValue, renderDatePicker: renderDatePicker, handleDateTextInput: handleDateTextInput, handleDateTextCommit: handleDateTextCommit, scheduleEditDateValue: scheduleEditDateValue, scheduleDateText: scheduleDateText, scheduleDisplayYear: scheduleDisplayYear, scheduleNextIso: scheduleNextIso,
-      APP_CHANGELOG: APP_CHANGELOG, changelogHtml: changelogHtml, openChangelog: openChangelog
+      APP_CHANGELOG: APP_CHANGELOG, changelogHtml: changelogHtml, openChangelog: openChangelog,
+      /* v1.3.10 진단용 */
+      cscrollHtml: cscrollHtml, cscrollMetrics: cscrollMetrics, cscrollScrollTopForThumb: cscrollScrollTopForThumb, cscrollThumbTopFromDrag: cscrollThumbTopFromDrag,
+      cscrollParts: cscrollParts, cscrollSyncEl: cscrollSyncEl, cscrollBindAll: cscrollBindAll, cscrollSyncAll: cscrollSyncAll,
+      cscrollOnPointerDown: cscrollOnPointerDown, cscrollOnPointerMove: cscrollOnPointerMove, cscrollOnPointerUp: cscrollOnPointerUp, cscrollOnScroll: cscrollOnScroll, cscrollOnInput: cscrollOnInput,
+      CSCROLL_MIN_THUMB: CSCROLL_MIN_THUMB, cscrollDragState: function () { return cscrollDrag; }
     };
   }
 
