@@ -1,5 +1,5 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.8)
+   위드미일기장(WithMe) PWA — app.js (v1.3.9)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
    · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
@@ -12,6 +12,7 @@
    · v1.3.6: 주간 달력 세로 컴팩트(월 전체 폭+화~일 2×3 한 화면) · 일정·기념일 공휴일 '휴' 접두어·레거시 구분(1/2) 숨김 · 메모 '종류' 선택 줄 삭제(폴더로 통합)·전체 폴더일 때만 폴더 칩 표시
    · v1.3.7: 주간 달력 세로 높이 반 칸 확대(월 116px· 칸 104px = 440px) · 기념일 '매년 반복' 켜끄기(끄면 연도 포함 날짜로 한 번만) · 기념일·일정 추가/수정/읽기 화면 군더더기(기념일/공휴일·표시·알람·기타·D-Day·레거시 설명) 숨김(데이터 보존)
    · v1.3.8: 날짜 입력 공통(YYYY-MM-DD 한 줄 직접 입력 + 작은 달력 팝업: 이전/다음 달·오늘·닫기·ESC) · `+ 일정`의 '매년' 문구 삭제(레거시 MM-DD 일정 호환·매칭 유지) · 기념일 날짜 년-월-일 한 줄(매년 반복 ON/OFF 모두) · 설정 › 업데이트 내역(v1.3.8~v1.0.0) 추가
+   · v1.3.9: 메인 화면 뒤로가기 종료를 토스트 방식으로 변경(1번째: 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장 · 2초 안에 2번째: 종료) · 종료 확인 모달 제거 · 뒤로가기 닫기 순서에 작은 달력 팝업 추가 · 첫 사용자 제스처 때 가드 재무장(navArmOnce, Back Button Intervention 대응)
    · 손가는 대로(미분류 폴더 포함, 폴더/목록 스크롤 분리) · PDF로 저장(@media print)
    · IndexedDB 자동 저장 · Service Worker 오프라인 캐시 · 글씨체/크기 · 앱 잠금 · 일기쓰기 알림 · Google Drive 동기화
    · 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM) · 뒤로가기 히스토리 · 블루투스 키보드 스크롤
@@ -686,7 +687,7 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.8';
+  var APP_VERSION = '1.3.9';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
@@ -5590,9 +5591,16 @@
    * 18. 설정 · 동기화
    * ------------------------------------------------------------------- */
   /* ---------------------------------------------------------------------
-   * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순)
+   * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
+    { version: '1.3.9', date: '2026-12-31', title: '뒤로가기 토스트 종료', items: [
+      '메인 화면에서 뒤로가기를 누르면 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트가 뜹니다. 2초 안에 한 번 더 누르면 앱이 종료됩니다.',
+      '기존의 종료 확인 팝업(취소/종료 버튼)을 없앴습니다.',
+      '모달·작은 달력·사진 보기·검색이 열려 있을 때 뒤로가기를 누르면 그것부터 닫고, 종료 안내는 뜨지 않습니다.',
+      '앱을 처음 만진 뒤에는 뒤로가기 한 번에 바로 종료 안내 토스트가 뜨도록 히스토리 가드를 보강했습니다.',
+      '설정 › 업데이트 내역에 v1.3.9를 추가했습니다(v1.3.9~v1.0.0).'
+    ] },
     { version: '1.3.8', date: '2026-12-31', title: '날짜 입력 · 작은 달력 팝업 · 업데이트 내역', items: [
       '날짜 입력을 어디서나 YYYY-MM-DD 한 줄 입력으로 통일하고, 옆의 달력 버튼으로 작은 달력 팝업을 엽니다. 직접 타이핑해도 되고, 숫자 8자리를 치면 자동으로 하이픈이 들어갑니다.',
       '작은 달력 팝업: 이전/다음 달, 요일, 날짜 탭, 오늘 버튼, 닫기(ESC로도 닫힘).',
@@ -5876,10 +5884,10 @@
         '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>이번 달 일기</strong>(현재 달) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
       '</section>' +
 
-      /* 업데이트 내역 (v1.3.8) */
+      /* 업데이트 내역 (v1.3.9) */
       '<section class="card setting-card" id="set-changelog">' +
         '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.8 → v1.0.0)으로 볼 수 있어요.</p>' +
+        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v1.3.9 → v1.0.0)으로 볼 수 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
       '</section>' +
 
@@ -5887,7 +5895,7 @@
       '<section class="card setting-card" id="set-about">' +
         '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
         '<p class="about-dedication small">엔머니뱅크의 위드미 일기장을 추억하며 만들었습니다.</p>' +
-        '<p class="hint">v1.3.8 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·주간 달력·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
+        '<p class="hint">v1.3.9 — 5탭(홈·일기·달력·일정·메모) + ⚙️ 설정, 모든 날짜 입력에 YYYY-MM-DD 한 줄 입력 + 작은 달력 팝업, 메인 화면 뒤로가기 두 번(토스트) 종료, 리치 텍스트 에디터, 사진 피드 보기, 목표·월계획·디데이, 기분 통계, PDF 내보내기, 홈 디데이 박스·주간 달력·다크 테마, 설정 › 업데이트 내역이 들어 있어요.</p>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
         '<div class="help-cols">' +
           '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
@@ -6466,12 +6474,15 @@
   }
 
   /* ---------------------------------------------------------------------
-   * 22-c. 뒤로가기 히스토리 스택 (history.pushState / popstate) + 메인 화면 종료 확인
+   * 22-c. 뒤로가기 히스토리 스택 (history.pushState / popstate) + 메인 화면 토스트 종료
    *   · 설정 화면·편집 화면을 열 때마다 현재 화면 스냅숏을 현재 히스토리 항목에 저장하고 새 항목을 쌓음
-   *   · 뒤로가기 → 직전 화면 복원 (모달·라이트박스·검색은 먼저 닦음)
-   *   · 히스토리 바닥(메인 화면) → 인앱 「종료하시겠습니까?」 확인 팝업
+   *   · 뒤로가기 → 직전 화면 복원 (모달·작은 달력·라이트박스·검색은 먼저 닫음)
+   *   · 히스토리 바닥(메인 화면) → 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + 가드 재무장
+   *     2초(2000ms) 안에 한 번 더 뒤로가기 → nav.exiting = true, 재무장하지 않고 브라우저/PWA 종료로 넘김
    * ------------------------------------------------------------------- */
-  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false };
+  var NAV_EXIT_WINDOW_MS = 2000;
+  var NAV_EXIT_TOAST = '뒤로가기를 한 번 더 누르면 종료됩니다.';
+  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0 };
   function captureUiSnapshot() {
     var ui = state.ui;
     return JSON.parse(JSON.stringify({
@@ -6498,6 +6509,7 @@
     if (nav.started) return;
     nav.started = true;
     nav.seq = 0; nav.currentId = 0; nav.depth = 0; nav.snaps = {};
+    nav.exiting = false; nav.lastBackAt = 0;
     try { nav.snaps[0] = captureUiSnapshot(); } catch (e) { nav.snaps[0] = null; }
     try {
       history.replaceState({ wmId: -1, wmGuard: true }, '');
@@ -6522,34 +6534,54 @@
   function navRearm() {
     try { history.pushState({ wmId: nav.currentId, depth: nav.depth }, ''); } catch (e) { /* noop */ }
   }
+  /* v1.3.9: Chrome Back Button Intervention(사용자 제스처 없는 pushState 항목을 뒤로가기에서 건너뜀) 대응 —
+     첫 사용자 제스처(pointerdown/keydown) 때 가드 위에 현재 항목이 없으면(히스토리 현재 항목이 가드면)
+     안전하게 한 번 navRearm으로 보강해, 앱을 만진 뒤에는 뒤로가기 1번에 종료 안내 토스트가 확실히 뜨게 한다. */
+  function navArmOnce() {
+    if (!nav.started || nav.exiting) return false;
+    var st = null;
+    try { st = history.state || null; } catch (e) { st = null; }
+    var atGuard = !st || st.wmId === -1 || st.wmId == null;
+    if (!atGuard) return false;
+    navRearm();
+    return true;
+  }
+  function navOnUserGesture() {
+    try { navArmOnce(); } catch (e) { /* noop */ }
+  }
+  /* v1.3.9: 히스토리 바닥(메인 화면)에서 뒤로가기 — 토스트 종료(기존 종료 확인 모달 대체)
+     · 첫 뒤로가기: nav.lastBackAt 기록 + 「뒤로가기를 한 번 더 누르면 종료됩니다.」 토스트 + navRearm()
+     · 2초 안에 다시 뒤로가기: nav.exiting = true, 재무장하지 않고 한 칸 더 물러나 브라우저/PWA 종료로 넘김
+     · 2초가 지나면 다시 첫 뒤로가기로 취급 */
+  function navBottomBack() {
+    if (nav.exiting) return;
+    var now = Date.now();
+    if (nav.lastBackAt && (now - nav.lastBackAt) <= NAV_EXIT_WINDOW_MS) {
+      nav.exiting = true;
+      nav.lastBackAt = 0;
+      try { history.back(); } catch (e) { /* noop */ }
+      return;
+    }
+    nav.lastBackAt = now;
+    toast(NAV_EXIT_TOAST);
+    navRearm();
+  }
   function navBack(fallback) {
     if (nav.started && nav.depth > 0) { try { history.back(); return; } catch (e) { /* noop */ } }
     if (typeof fallback === 'function') fallback();
     else render();
   }
-  function showExitConfirm() {
-    openModal({
-      title: '종료하시겠습니까?',
-      body: '<p>위드미일기장을 닫을까요? 저장한 일기는 그대로 남아 있어요.</p>',
-      buttons: [{ label: '취소', value: 'cancel' }, { label: '종료', value: 'exit', kind: 'danger' }]
-    }).then(function (v) {
-      if (v === 'exit') {
-        nav.exiting = true;
-        try { window.close(); } catch (e) { /* noop */ }
-        toast('앱을 닫으려면 기기의 뒤로가기 버튼을 한 번 더 눌러 주세요.');
-      } else {
-        navRearm();
-      }
-    });
-  }
   function handlePopState(ev) {
     var st = (ev && ev.state) || {};
-    /* 1) 모달·라이트박스·검색이 열려 있으면 그것부터 닫고, 브라우저 위치는 현재 화면 항목으로 되돌림 */
+    /* 1) 모달·작은 달력·라이트박스·검색이 열려 있으면 그것부터 닫고, 브라우저 위치는 현재 화면 항목으로 되돌림 */
     if (state.ui.modal) { resolveModal(null, true); navRearm(); return; }
+    if (state.ui.datePicker) { closeDatePicker(); navRearm(); return; }
     if (state.ui.lightbox) { state.ui.lightbox = null; render(); navRearm(); return; }
     if (state.ui.search.open) { closeSearch(); navRearm(); return; }
-    /* 2) 히스토리 바닥(가드 항목) → 종료 확인 */
-    if (st.wmId === -1 || st.wmId == null) { showExitConfirm(); return; }
+    /* 2) 히스토리 바닥(가드 항목) → 뒤로가기 토스트 종료(1번째 토스트+재무장, 2초 안 2번째 종료) */
+    if (st.wmId === -1 || st.wmId == null) { navBottomBack(); return; }
+    /* 3) 하위 화면 복원 */
+    nav.exiting = false;
     nav.currentId = st.wmId;
     nav.depth = (typeof st.depth === 'number') ? st.depth : 0;
     var snap = nav.snaps[st.wmId];
@@ -7687,6 +7719,9 @@
     }, { passive: true });
     window.addEventListener('afterprint', afterPrintCleanup);
     window.addEventListener('popstate', handlePopState);
+    /* v1.3.9: 첫 사용자 제스처 때 가드 위에 현재 항목이 없으면 한 번 재무장(Chrome Back Button Intervention 대응) */
+    document.addEventListener('pointerdown', navOnUserGesture, { passive: true, capture: true });
+    document.addEventListener('keydown', navOnUserGesture, true);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') { state.ui.hiddenAt = Date.now(); return; }
       var hiddenAt = state.ui.hiddenAt || 0;
@@ -7831,7 +7866,7 @@
       diaryPhotoEditHtml: diaryPhotoEditHtml, diaryReadPhotosHtml: diaryReadPhotosHtml,
       nav: nav, navInitHistory: navInitHistory, navMarkCurrent: navMarkCurrent, navPush: navPush, navReplace: navReplace,
       navBack: navBack, navRearm: navRearm, captureUiSnapshot: captureUiSnapshot, restoreUiSnapshot: restoreUiSnapshot,
-      handlePopState: handlePopState, showExitConfirm: showExitConfirm, openDiaryPast: openDiaryPast, doDriveUpload: doDriveUpload, doDriveDownload: doDriveDownload,
+      handlePopState: handlePopState, navBottomBack: navBottomBack, navArmOnce: navArmOnce, navOnUserGesture: navOnUserGesture, NAV_EXIT_TOAST: NAV_EXIT_TOAST, NAV_EXIT_WINDOW_MS: NAV_EXIT_WINDOW_MS, openDiaryPast: openDiaryPast, doDriveUpload: doDriveUpload, doDriveDownload: doDriveDownload,
       uploadDriveFile: uploadDriveFile, keyboardScrollTarget: keyboardScrollTarget, handleKeyboardScroll: handleKeyboardScroll, isTypingTarget: isTypingTarget,
       bindEvents: bindEvents, initNavForTest: navInitHistory, navigate: navigate,
       openDiaryEntry: openDiaryEntry, openDiaryEntryEdit: openDiaryEntryEdit, openDiaryNewOnDate: openDiaryNewOnDate, selectDiaryDate: selectDiaryDate, openDiaryDate: openDiaryDate,

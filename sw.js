@@ -1,7 +1,7 @@
-/* 위드미일기장 PWA 서비스 워커 (v1.3.8) — 오프라인 캐시 + 일기쓰기 알림 */
+/* 위드미일기장 PWA 서비스 워커 (v1.3.9) — 오프라인 캐시 + 일기쓰기 알림 */
 'use strict';
 
-const CACHE_NAME = 'withme-pwa-v1.3.8';
+const CACHE_NAME = 'withme-pwa-v1.3.9';
 const APP_SHELL = [
   './',
   './index.html',
