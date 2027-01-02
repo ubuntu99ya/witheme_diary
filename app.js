@@ -1,13 +1,13 @@
 /* =========================================================================
-   위드미일기장(WithMe) PWA — app.js (v1.3.13)
+   위드미일기장(WithMe) PWA — app.js (v1.3.14)
    바닐라 JS(ES2017), 외부 라이브러리 없음.
    · 5탭(홈 · 일기 · 달력 · 일정 · 메모) + 우측 상단 ⚙️ 설정
-   · 그날의 추억(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
+   · 다시 꺼낸 하루(일기 목록 한 줄) · 임박 디데이 · 오늘의 일정/기념일/공휴일 · 이번 달 계획 · 진행 중 목표
    · 일기(목록/사진 피드) · 달력(월간·주간·기분 달력 + 기분 통계, 좌우 스와이프) · 일정(목표/월계획/디데이/일정·기념일)
    · v1.3.1: 홈 디데이 박스 · 주간 달력 2×3+1(월~토+일요일 전체 폭) · 다크(검정) 테마 · 초슬림 접이식(Aa) 1줄 툴바 + 코드·인용·들여쓰기·링크 · 블로그형 사진 블록(캡션·삭제·아래 빈 문단)
    · v1.3.2: UI 정리(일기 목록 이모티콘 태그 삭제·제목/본문 확대 · 날씨/기상/취침 한 줄 · 기분 접이식 · 툴바 기본 줄+＋ 더보기 · 아래 섹션 접기 · 달력 이전/다음 삭제·월요일 전체 폭·체크박스 가운데 · 메모 상단 폴더 칩+스크롤 수정)
    · v1.3.3: 메모(손가는 대로) 상단 가로 폴더 칩 확정 · [+ 수필] [+ 메모] [+ 편지] 버튼을 [+ 글쓰기] 하나로 통합(에디터 안에서 종류 메모·수필·편지 선택)
-   · v1.3.4: 홈 최근 일기·지난번에 보던 기록 카드 삭제 · 그날의 추억을 일기 목록 한 줄로 · 달력 공휴일 '휴' 배지 삭제 · 다크 테마 안 보이던 글자·배경 전수 수정
+   · v1.3.4: 홈 최근 일기·지난번에 보던 기록 카드 삭제 · 다시 꺼낸 하루을 일기 목록 한 줄로 · 달력 공휴일 '휴' 배지 삭제 · 다크 테마 안 보이던 글자·배경 전수 수정
    · v1.3.5: 달력-월간 아래 날짜 목록의 '+ 이 날 일기 쓰기' 버튼을 '+ 쓰기'로 짧게(aria-label·title '이 날 일기 쓰기' 유지)
    · v1.3.6: 주간 달력 세로 컴팩트(월 전체 폭+화~일 2×3 한 화면) · 일정·기념일 공휴일 '휴' 접두어·레거시 구분(1/2) 숨김 · 메모 '종류' 선택 줄 삭제(폴더로 통합)·전체 폴더일 때만 폴더 칩 표시
    · v1.3.7: 주간 달력 세로 높이 반 칸 확대(월 116px· 칸 104px = 440px) · 기념일 '매년 반복' 켜끄기(끄면 연도 포함 날짜로 한 번만) · 기념일·일정 추가/수정/읽기 화면 군더더기(기념일/공휴일·표시·알람·기타·D-Day·레거시 설명) 숨김(데이터 보존)
@@ -16,6 +16,7 @@
    · v1.3.10: 주간 달력이 화면 아래 빈 공간까지 꽉 차게(월 1.12fr·화~일 1fr, 최소 116/104px, 작은 화면은 스크롤) · 일기 보기·쓰기(메모·일정 에디터 포함) 오른쪽에 직접 잡고 끄는 커스텀 스크롤바(터치 영역 26px·썸 8px pill·pointer 이벤트·비례 scrollTop)
    · v1.3.11: 주간 달력 좌우 스와이프 복구 — 세로 스크롤 격자(overflow-y:auto) 안에서도 터치 가로 드래그를 직접 받아 이전/다음 주 슬라이드로 부드럽게 전환(touch-action: pan-y · calTouchStart/End · calSwipeCommit · calSwipeFinish · scrollend)
    · v1.3.13: 글씨체 4종 실제 이름(노토 산스·고운돋움·나눔명조·개구체)+일기·글 본문에만 적용 · 설정 순서 재배치+데이터 메뉴 목록(가져오기/내보내기·Drive·PDF) · 업데이트 내역·앱 설치 안내 한 줄 요약 · 주간 달력 60fps 실시간 스와이프+다중 일기 줄 수 자동 조절 · 월간 달력 하단 본문 미리보기+2편 이상 개수 배지+제목 글자수 확대 · 뒤로가기 가드(사용자 제스처 pushState) · 토스트 위쪽 표시+하단 툴바 아이콘만+글씨 크기 A-/A+ 복원 · 글 안 사진 커서 위치 직접 삽입(execCommand 대신 Range)
+   · v1.3.14: 달력 월간 꽉 채우기+날짜 바텀시트(+ 이 날 쓰기) · 주간 달력 높이 확대·동적 높이·좌우 스와이프 수정(touch-action: pan-y) · 헤더 슬림(46px) · 날짜팝업 스와이프/공휴일 빨간날 · 목록 좌우 스와이프·상단 기간 표시·날짜 이동 스크롤 · ＋ 버튼은 항상 새 일기 · 하단 바 아이콘 축소 · 오른쪽 글 폭 확대 · 쓰기 뒤로가기 자동 임시저장+이어서 쓰기 배너 · 보기 더블탭 수정 · 사진 길게 눌러 드래그 이동 · 네이버 블로그풍 인용구 블록 · 전환형 한 줄 툴바(기본/서식/편집) · 편집 보조 툴바(모두선택·잘라내기·복사·붙여넣기·▲▼◀▶·최상단/최하단) · 최근 본 기록 빠른 전환 · 홈 '다시 꺼낸 하루'+오늘의 명언+자유 카드 2개+홈 화면 구성(순서·숨김) · 사진 전체보기/연도별 · 검색 필터 칩(태그·기분·사진/녹음/위치/종류/연도) · 하단 탭 다시 누르면 내부 전환 · 뒤로가기 홈 2초 쿨타임+더블백 · 스크롤 위치 복원 · 맨 위로 ↑ 버튼 · 설정 목록형 하위 화면 개편
    · 손가는 대로(미분류 폴더 포함, 폴더/목록 스크롤 분리) · PDF로 저장(@media print)
    · IndexedDB 자동 저장 · Service Worker 오프라인 캐시 · 글씨체/크기 · 앱 잠금 · 일기쓰기 알림 · Google Drive 동기화
    · 암호화 백업/복원(PBKDF2-SHA256 210,000회 + AES-256-GCM) · 뒤로가기 히스토리 · 블루투스 키보드 스크롤
@@ -295,6 +296,8 @@
       } else if (field === 'diary') {
         ui.diary.month = iso.slice(0, 7);
         ui.diary.calDate = iso;
+        ui.diary.scrollToDate = iso;
+        if (ui.diary.listMode === 'thisYear') ui.diary.listYear = iso.slice(0, 4);
       } else if (field === 'plan') {
         ui.schedule.planMonth = iso.slice(0, 7);
       }
@@ -322,8 +325,9 @@
       else if (n > dim) { cy = nextY; cm = nextM; cd = n - dim; other = true; }
       var iso = cy + '-' + pad2(cm) + '-' + pad2(cd);
       var dow = new Date(cy, cm - 1, cd).getDay();
-      var cls = 'dp-day' + (other ? ' is-other' : '') + (iso === today ? ' is-today' : '') + (iso === dp.selected ? ' is-selected' : '') + (dow === 0 ? ' is-sun' : '') + (dow === 6 ? ' is-sat' : '');
-      cells += '<button type="button" class="' + cls + '" data-action="dp-pick" data-date="' + iso + '"' + (iso === dp.selected ? ' aria-pressed="true"' : '') + '>' + cd + '</button>';
+      var holName = holidaysEnabled() ? KR_HOLIDAYS[iso] : '';
+      var cls = 'dp-day' + (other ? ' is-other' : '') + (iso === today ? ' is-today' : '') + (iso === dp.selected ? ' is-selected' : '') + (dow === 0 || holName ? ' is-sun is-red' : '') + (holName ? ' is-holiday' : '') + (dow === 6 ? ' is-sat' : '');
+      cells += '<button type="button" class="' + cls + '" data-action="dp-pick" data-date="' + iso + '"' + (iso === dp.selected ? ' aria-pressed="true"' : '') + (holName ? ' title="' + esc(holName) + '"' : '') + '>' + cd + '</button>';
     }
     var wd = DP_WEEKDAYS.map(function (w, wi) { return '<span class="' + (wi === 0 ? 'is-sun' : (wi === 6 ? 'is-sat' : '')) + '">' + w + '</span>'; }).join('');
     var pickedText = validDateStr(dp.selected) ? fmtKoDate(dp.selected, false) : '';
@@ -557,13 +561,13 @@
         else out.push('<font>');
       } else {
         var st = richFilterStyle(attrs.style, tag === 'p' || tag === 'div' || tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'blockquote');
-        if (tag === 'span') {
-          out.push('<span' + (st ? ' style="' + attrEsc(st) + '"' : '') + '>');
-        } else if (st) {
-          out.push('<' + tag + ' style="' + attrEsc(st) + '">');
-        } else {
-          out.push('<' + tag + '>');
-        }
+        /* v1.3.14: 네이버 블로그풍 인용구 블록(rt-quote-card · rt-qmark · rt-quote-p)만 클래스 보존 */
+        var safeCls = '';
+        if (tag === 'div' && cls === 'rt-quote-card') safeCls = 'rt-quote-card';
+        else if (tag === 'div' && (cls === 'rt-qmark rt-qmark-top' || cls === 'rt-qmark rt-qmark-bottom')) safeCls = cls;
+        else if (tag === 'p' && cls === 'rt-quote-p') safeCls = 'rt-quote-p';
+        var attrOut = (safeCls ? ' class="' + attrEsc(safeCls) + '"' : '') + (st ? ' style="' + attrEsc(st) + '"' : '');
+        out.push('<' + tag + attrOut + '>');
       }
       if (!RICH_VOID[tag]) stack.push(tag);
     }
@@ -579,7 +583,8 @@
       var idAttr = pid ? ' data-photo-id="' + pid + '"' : '';
       var del = pid ? '<button type="button" class="rt-photo-del" data-action="rt-photo-remove" data-photo-id="' + pid + '" contenteditable="false" aria-label="사진 삭제" title="사진 삭제">×</button>' : '';
       var editInner = inner.replace(/<figcaption class="rt-photo-cap">/g, '<figcaption class="rt-photo-cap" contenteditable="true" data-placeholder="사진 설명을 적어 보세요 (캡션)">');
-      return '<figure class="rt-photo-block" contenteditable="false"' + idAttr + '>' + editInner + del + '</figure>';
+      var drag = '<span class="rt-photo-drag" contenteditable="false" aria-hidden="true" title="길게 눌러 옮기기">⋮⋮</span>';
+      return '<figure class="rt-photo-block" contenteditable="false"' + idAttr + '>' + editInner + del + drag + '</figure>';
     });
   }
   function plainToRichHtml(text) {
@@ -704,7 +709,7 @@
   var SWATCHES = ['#ffffff', '#fff7ea', '#fdf1dc', '#f5f3ea', '#eef4fa', '#f4f0fb', '#fbeeee', '#eef6ef'];
   var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var DRIVE_FILE_NAME = 'withme_data.json';
-  var APP_VERSION = '1.3.13';
+  var APP_VERSION = '1.3.14';
   var APP_TITLE = '위드미일기장';
   var MISC_FOLDER_ID = '__misc__';
   var GOAL_CATEGORIES = [['long', '장기'], ['year', '연간'], ['quarter', '분기']];
@@ -730,6 +735,109 @@
   function normalizeFontFamily(v) {
     var k = FONT_MIGRATE[String(v == null ? '' : v)];
     return (k && FONT_STACKS[k]) ? k : 'gothic';
+  }
+
+  /* v1.3.14: 홈 '오늘의 명언' 기본 문구(수정·추가·삭제 가능) + 사용자 자유 카드 2개(책 속 문장 등) */
+  var DEFAULT_QUOTES = [
+    { id: 'q-1', text: '천 리 길도 한 걸음부터.', author: '속담' },
+    { id: 'q-2', text: '아는 것이 힘이다.', author: '프랜시스 베이컨' },
+    { id: 'q-3', text: '오늘 할 수 있는 일을 내일로 미루지 마라.', author: '벤저민 프랭클린' },
+    { id: 'q-4', text: '삶이 있는 한 희망은 있다.', author: '키케로' },
+    { id: 'q-5', text: '고난은 인내의 스승이다.', author: '탈무드' },
+    { id: 'q-6', text: '가장 큰 영광은 한 번도 넘어지지 않은 데 있지 않고, 넘어질 때마다 일어서는 데 있다.', author: '공자' },
+    { id: 'q-7', text: '천천히 가는 것을 두려워하지 말고 멈추는 것을 두려워하라.', author: '중국 속담' },
+    { id: 'q-8', text: '좋은 책 한 권은 인생을 바꾸는 씨앗이다.', author: '작자 미상' },
+    { id: 'q-9', text: '행복은 이미 지나간 순간이 아니라 오늘의 작은 선택에서 자란다.', author: '작자 미상' },
+    { id: 'q-10', text: '말은 마음을 담는 그릇이다.', author: '한국 속담' },
+    { id: 'q-11', text: '고요한 물이 깊이 흐른다.', author: '라틴 속담' },
+    { id: 'q-12', text: '할 수 있다고 믿는 사람은 결국 해낸다.', author: '버질' },
+    { id: 'q-13', text: '시간은 금이다.', author: '벤저민 프랭클린' },
+    { id: 'q-14', text: '작은 습관이 하루를 만들고, 하루가 한 해를 만든다.', author: '작자 미상' },
+    { id: 'q-15', text: '지금 이 순간을 사랑하는 사람이 내일도 빛난다.', author: '작자 미상' },
+    { id: 'q-16', text: '독서는 남의 지혜를 내 것으로 만드는 일이다.', author: '작자 미상' }
+  ];
+  var FREE_CARD_IDS = ['free1', 'free2'];
+  var FREE_CARD_DEFAULT_TITLES = { free1: '책 속 문장 1', free2: '책 속 문장 2' };
+  /* v1.3.14: 홈 카드 기본 순서 — ① 오늘의 명언 ② 자유 카드 1·2 ③ 다시 꺼낸 하루 ④ 디데이 ⑤ 오늘의 일정·기념일·공휴일 ⑥ 이번 달 계획·진행 중 목표 */
+  var HOME_CARD_IDS = ['quotes', 'free1', 'free2', 'memory', 'dday', 'today', 'plans'];
+  var HOME_CARD_TITLES = { quotes: '오늘의 명언', free1: '책 속 문장 1', free2: '책 속 문장 2', memory: '다시 꺼낸 하루', dday: '다이어리 디데이', today: '오늘의 일정 · 기념일 · 공휴일', plans: '이번 달 계획 · 진행 중 목표' };
+  var HOME_LAYOUT_DEFAULT = { order: HOME_CARD_IDS.slice(), hidden: {} };
+  function defaultQuotes() {
+    return DEFAULT_QUOTES.map(function (q) { return { id: q.id, text: q.text, author: q.author }; });
+  }
+  function defaultFreeCards() {
+    return FREE_CARD_IDS.map(function (id, i) { return { id: id, title: FREE_CARD_DEFAULT_TITLES[id], items: [] }; });
+  }
+  function normalizeQuotes(arr, rawHadKey) {
+    if (!Array.isArray(arr)) return defaultQuotes();
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var q = arr[i];
+      if (typeof q === 'string') { if (q.trim()) out.push({ id: 'q-' + (i + 1), text: q.trim().slice(0, 300), author: '' }); continue; }
+      if (!q || typeof q !== 'object') continue;
+      var text = str(q.text != null ? q.text : q.quote).trim().slice(0, 300);
+      if (!text) continue;
+      out.push({ id: str(q.id) || ('q-' + (i + 1)), text: text, author: str(q.author).trim().slice(0, 60) });
+    }
+    return out;
+  }
+  function normalizeFreeCards(arr) {
+    var map = {};
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length; i++) {
+        var c = arr[i];
+        if (!c || typeof c !== 'object') continue;
+        var cid = FREE_CARD_IDS.indexOf(str(c.id)) >= 0 ? str(c.id) : FREE_CARD_IDS[i];
+        if (!cid) continue;
+        var title = str(c.title).trim().slice(0, 40) || FREE_CARD_DEFAULT_TITLES[cid];
+        var items = [];
+        if (Array.isArray(c.items)) {
+          for (var k = 0; k < c.items.length; k++) {
+            var it = c.items[k];
+            if (typeof it === 'string') { if (it.trim()) items.push({ id: cid + '-' + (k + 1), text: it.trim().slice(0, 400) }); continue; }
+            if (!it || typeof it !== 'object') continue;
+            var txt = str(it.text).trim().slice(0, 400);
+            if (!txt) continue;
+            items.push({ id: str(it.id) || (cid + '-' + (k + 1)), text: txt });
+          }
+        }
+        map[cid] = { id: cid, title: title, items: items };
+      }
+    }
+    return FREE_CARD_IDS.map(function (id) { return map[id] || { id: id, title: FREE_CARD_DEFAULT_TITLES[id], items: [] }; });
+  }
+  /* 홈 화면 구성(순서·표시) — 설정에 저장, 없으면 기본 순서/모두 표시 */
+  function homeLayout() {
+    var raw = state.settings && state.settings.homeLayout;
+    var out = { order: [], hidden: {} };
+    var seen = {};
+    if (raw && Array.isArray(raw.order)) {
+      for (var i = 0; i < raw.order.length; i++) {
+        var id = raw.order[i];
+        if (HOME_CARD_IDS.indexOf(id) >= 0 && !seen[id]) { out.order.push(id); seen[id] = true; }
+      }
+    }
+    HOME_CARD_IDS.forEach(function (id) { if (!seen[id]) out.order.push(id); });
+    if (raw && raw.hidden && typeof raw.hidden === 'object') {
+      Object.keys(raw.hidden).forEach(function (k) { if (raw.hidden[k] && HOME_CARD_IDS.indexOf(k) >= 0) out.hidden[k] = true; });
+    }
+    return out;
+  }
+  function saveHomeLayout(layout) {
+    if (!state.settings) return;
+    state.settings.homeLayout = { order: layout.order.slice(), hidden: Object.assign({}, layout.hidden || {}) };
+    saveSettings();
+  }
+  function homeCardVisible(id) {
+    var lay = homeLayout();
+    return !lay.hidden[id];
+  }
+  function homeCardTitle(id) {
+    if (id === 'free1' || id === 'free2') {
+      var cs = normalizeFreeCards(state.data && state.data.freeCards);
+      for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i].title || HOME_CARD_TITLES[id];
+    }
+    return HOME_CARD_TITLES[id] || id;
   }
 
   /* 오늘기분 이모티콘 목록 (선택 + 텍스트 직접 입력 모두 지원) */
@@ -923,6 +1031,7 @@
     startTab: 'home',
     lockPinLength: 0,
     areaLabels: DEFAULT_AREA_LABELS.slice(),
+    homeLayout: null,
     showHolidays: true,
     remindEnabled: false, remindTime: '22:00', lastRemindDate: '',
     lockEnabled: false, lockType: 'pin', lockSalt: '', lockHash: '', autoLock: '1',
@@ -966,18 +1075,22 @@
       hiddenAt: 0,
       pendingWriteToday: false,
       lock: { visible: false, flow: null, kind: 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false },
-      home: { month: null, memoryId: null, memoryMode: 'today' },
+      home: { month: null, memoryId: null, memoryMode: 'today', quoteId: null, quoteIdx: null, freeIdx: { free1: 0, free2: 0 }, cardEdit: null },
       diary: { month: null, query: '', mobileTab: 'list', listMode: 'month', selectedId: null, mode: 'none', draft: null,
         calMode: 'title', calView: 'month', calDate: null, weekAnchor: null, editorOpen: false, labelEdit: false,
         moodOpen: false, secOpen: {},
-        calFilterDiary: true, calFilterEvent: true, photoScope: 'year', photoView: 'grid', photoSize: 'md', returnFrom: null, lastReadId: null },
+        calFilterDiary: true, calFilterEvent: true, photoScope: 'year', photoView: 'grid', photoSize: 'md', returnFrom: null, lastReadId: null,
+        daySheet: null, fromHome: false, scrollToDate: '', photoYearOpen: {}, listYear: null },
       essay: { query: '', filter: 'all', railOpen: true, selectedType: null, selectedId: null, mode: 'none', draft: null },
       letter: { query: '', selectedId: null, mode: 'none', draft: null },
       schedule: { tab: 'goals', eventFilter: 'all', query: '', selectedType: null, selectedId: null, mode: 'none', draft: null, planMonth: null },
-      rich: { history: [], hi: -1, lastRange: null, kind: '' },
+      rich: { history: [], hi: -1, lastRange: null, kind: '', tbMode: 'basic', dragPhoto: null },
       rec: { state: 'idle', elapsed: 0, startedAt: 0 },
       print: { scope: 'all', from: '', to: '' },
-      search: { open: false, query: '' },
+      search: { open: false, query: '', tag: '', mood: '', hasPhoto: false, hasAudio: false, hasLoc: false, kind: '', year: '' },
+      recent: { open: false, items: [] },
+      lastReadTap: null,
+      scrollPos: {},
       drive: { token: null, expiresAt: 0, busy: false, message: '', cryptPassword: '' },
       lightbox: null,
       cryptEncryptDefault: true,
@@ -1107,7 +1220,7 @@
     return {
       format: 'withme-data', version: 2, updatedAt: new Date().toISOString(),
       diaries: [], moods: [], weathers: [], schedules: [], memorials: [], essays: [], letters: [], memoFolders: [],
-      goals: [], monthlyPlans: [], ddays: [],
+      goals: [], monthlyPlans: [], ddays: [], quotes: defaultQuotes(), freeCards: defaultFreeCards(),
       legacy: { info: {}, option: {}, searches: [], user: {}, redacted: [] },
       rawTables: {}, source: null
     };
@@ -1325,6 +1438,8 @@
       goals: (Array.isArray(raw.goals) ? raw.goals : []).map(normalizeGoal),
       monthlyPlans: (Array.isArray(raw.monthlyPlans) ? raw.monthlyPlans : []).map(normalizeMonthlyPlan),
       ddays: (Array.isArray(raw.ddays) ? raw.ddays : []).map(normalizeDday),
+      quotes: normalizeQuotes(raw.quotes, Object.prototype.hasOwnProperty.call(raw, 'quotes')),
+      freeCards: normalizeFreeCards(raw.freeCards),
       legacy: {
         info: (legacy.info && typeof legacy.info === 'object') ? legacy.info : {},
         option: (legacy.option && typeof legacy.option === 'object') ? legacy.option : {},
@@ -1387,6 +1502,10 @@
       return { id: pl.id, month: pl.month, text: pl.text, done: !!pl.done, carriedFrom: pl.carriedFrom || '', createdAt: pl.createdAt };
     });
     out.ddays = (d.ddays || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, desc: x.desc, createdAt: x.createdAt }; });
+    out.quotes = (d.quotes || []).map(function (q) { return { id: q.id, text: q.text, author: q.author || '' }; });
+    out.freeCards = (d.freeCards || defaultFreeCards()).map(function (c) {
+      return { id: c.id, title: c.title, items: (c.items || []).map(function (it) { return { id: it.id, text: it.text }; }) };
+    });
     return out;
   }
   function hasAnyData() {
@@ -1408,6 +1527,11 @@
     state.ui.lightbox = null;
     state.ui.home.month = todayISO().slice(0, 7);
     state.ui.diary.month = todayISO().slice(0, 7);
+    state.ui.diary.daySheet = null; state.ui.diary.fromHome = false; state.ui.diary.scrollToDate = ''; state.ui.diary.listYear = null;
+    state.ui.home.quoteIdx = null; state.ui.home.freeIdx = { free1: 0, free2: 0 }; state.ui.home.cardEdit = null;
+    state.ui.recent = { open: false, items: [] };
+    state.ui.search = { open: false, query: '', tag: '', mood: '', hasPhoto: false, hasAudio: false, hasLoc: false, kind: '', year: '' };
+    state.ui.scrollPos = {}; state.ui.lastScroller = null;
   }
 
   var saveChain = Promise.resolve();
@@ -1736,7 +1860,7 @@
     /* v1.3.12: 툴바 버튼 이름 토스트는 짧게(약 1.1초) — 기능이 자기 토스트를 띄우면 이름 토스트는 바로 치운다 */
     if (!isTool) dismissToolToast();
     /* v1.3.13: 편집 중·키보드·툴바 이름 토스트는 화면 위쪽에 (키보드에 가리지 않게) */
-    var topMode = toastUsesTop(kind);
+    var topMode = !!opts.top || toastUsesTop(kind);
     try {
       if (root.classList) { if (topMode) root.classList.add('toast-root--top'); else root.classList.remove('toast-root--top'); }
       if (root.style) root.style.top = topMode ? (toastTopPx() + 'px') : '';
@@ -2737,7 +2861,7 @@
     var root = document.getElementById('view-root');
     if (!root || !state.data) return;
     var scrolls = {};
-    $$('[data-scroll-key]', root).forEach(function (el) { scrolls[el.dataset.scrollKey] = el.scrollTop; });
+    $$('[data-scroll-key]', root).forEach(function (el) { scrolls[el.dataset.scrollKey] = el.scrollTop; if (el.scrollTop) rememberScrollPos(el); });
     updateChrome();
     var view = state.ui.view;
     var html = '';
@@ -2751,20 +2875,26 @@
     else if (view === 'legacy') html = renderLegacy();
     else html = renderHome();
     root.className = 'view-root view-root--' + view + ((view === 'calendar' && state.ui.diary.calView === 'week') ? ' view-root--cal-week' : '');
+    html += homeCardEditOverlayHtml() + recentSwitcherHtml();
     root.innerHTML = html;
     $$('[data-scroll-key]', root).forEach(function (el) {
       var k = el.dataset.scrollKey;
-      if (scrolls[k]) el.scrollTop = scrolls[k];
+      /* v1.3.14: 같은 화면 안 갱신이면 그 위치, 다른 화면에서 돌아온 것이면 기억해 둔 위치로 복원 */
+      if (typeof scrolls[k] === 'number' && scrolls[k] > 0) el.scrollTop = scrolls[k];
+      else applySavedScrollPos(el);
     });
     cscrollBindAll(root);
     centerCalCarousel(root);
     updateChrome();
     renderLightbox();
     renderDatePicker();
+    /* v1.3.14: 날짜 선택으로 목록에 들어오면 그 날짜 글로 자동 스크롤 */
+    if (view === 'diary' && state.ui.diary.scrollToDate) { try { scrollDiaryListToDate(state.ui.diary.scrollToDate); } catch (eSt) { state.ui.diary.scrollToDate = ''; } }
+    try { updateScrollTopBtn(); } catch (eTop2) { /* noop */ }
   }
 
   /* ---------------------------------------------------------------------
-   * 12. 홈(그날의 추억)
+   * 12. 홈(다시 꺼낸 하루 · 오늘의 명언 · 자유 카드)
    * ------------------------------------------------------------------- */
   function randomMemory() {
     var list = state.data.diaries;
@@ -2830,6 +2960,152 @@
     var p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
     return '<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><span class="pbar-fill" style="width:' + p + '%"></span></div>';
   }
+  /* v1.3.14 홈 카드 도우미 — 오늘의 명언 · 자유 카드 2개(책 속 문장 등) */
+  function homeQuotes() {
+    var d = state.data;
+    return (d && Array.isArray(d.quotes)) ? d.quotes : defaultQuotes();
+  }
+  function homeQuoteCurrent() {
+    var list = homeQuotes();
+    if (!list.length) return null;
+    var ui = state.ui.home;
+    if (typeof ui.quoteIdx === 'number' && ui.quoteIdx >= 0) return list[ui.quoteIdx % list.length];
+    /* 날짜(일 수) 기준으로 매일 같은 명언 — 하루가 바뀌면 다음 문장 */
+    var t = todayISO().split('-');
+    var dayIndex = Math.floor((parseInt(t[0], 10) * 372 + parseInt(t[1], 10) * 31 + parseInt(t[2], 10)) % list.length);
+    return list[dayIndex];
+  }
+  function homeFreeCard(cardId) {
+    var cards = (state.data && Array.isArray(state.data.freeCards)) ? state.data.freeCards : defaultFreeCards();
+    for (var i = 0; i < cards.length; i++) if (cards[i].id === cardId) return cards[i];
+    return null;
+  }
+  function homeFreeCurrent(cardId) {
+    var c = homeFreeCard(cardId);
+    if (!c || !c.items || !c.items.length) return null;
+    var idx = (state.ui.home.freeIdx && state.ui.home.freeIdx[cardId]) || 0;
+    idx = ((idx % c.items.length) + c.items.length) % c.items.length;
+    return { card: c, item: c.items[idx], index: idx, total: c.items.length };
+  }
+  function findQuote(id) {
+    var list = homeQuotes();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function findFreeItem(cardId, itemId) {
+    var c = homeFreeCard(cardId);
+    if (!c) return null;
+    for (var i = 0; i < c.items.length; i++) if (c.items[i].id === itemId) return c.items[i];
+    return null;
+  }
+  function homeQuotesCardHtml() {
+    var q = homeQuoteCurrent();
+    var body;
+    if (!q) {
+      body = '<p class="hint quote-empty">명언이 없어요. 오른쪽 위 ✎를 눌러 문장을 추가해 보세요.</p>';
+    } else {
+      body = '<blockquote class="quote-body">' +
+        '<p class="quote-text">\u201c' + esc(q.text) + '\u201d</p>' +
+        (q.author ? '<p class="quote-author">\u2014 ' + esc(q.author) + '</p>' : '') +
+      '</blockquote>';
+    }
+    return '<article class="card home-card quote-card" data-card="quotes">' +
+      '<div class="card-head home-card-head"><h3>오늘의 명언</h3>' +
+        '<div class="home-card-tools">' +
+          '<button type="button" class="home-tool-btn" data-action="home-quote-shuffle" aria-label="다른 명언 보기" title="다른 명언 보기">\u21bb</button>' +
+          '<button type="button" class="home-tool-btn home-edit-btn" data-action="home-card-edit" data-type="quotes" aria-label="명언 편집" title="명언 추가·수정·삭제">\u270e</button>' +
+        '</div>' +
+      '</div>' + body +
+    '</article>';
+  }
+  function homeFreeCardHtml(cardId) {
+    var c = homeFreeCard(cardId) || { id: cardId, title: FREE_CARD_DEFAULT_TITLES[cardId], items: [] };
+    var cur = homeFreeCurrent(cardId);
+    var body;
+    if (!cur) {
+      body = '<p class="hint quote-empty">아직 적어 둔 문장이 없어요. 오른쪽 위 \u270e를 눌러 책 속 문장을 추가해 보세요.</p>';
+    } else {
+      body = '<div class="free-body">' +
+        '<p class="free-text">' + esc(cur.item.text) + '</p>' +
+        '<div class="free-foot"><span class="free-count">' + (cur.index + 1) + ' / ' + cur.total + '</span>' +
+          '<button type="button" class="link-btn" data-action="home-free-shuffle" data-type="' + esc(cardId) + '">\u21bb 다른 문장</button></div>' +
+      '</div>';
+    }
+    return '<article class="card home-card free-card" data-card="' + esc(cardId) + '">' +
+      '<div class="card-head home-card-head"><h3>' + esc(c.title || FREE_CARD_DEFAULT_TITLES[cardId]) + '</h3>' +
+        '<div class="home-card-tools">' +
+          '<button type="button" class="home-tool-btn home-edit-btn" data-action="home-card-edit" data-type="' + esc(cardId) + '" aria-label="' + esc(c.title || '자유 카드') + ' 편집" title="제목·문장 추가·수정·삭제">\u270e</button>' +
+        '</div>' +
+      '</div>' + body +
+    '</article>';
+  }
+  /* 홈 카드 편집 오버레이(명언·자유 카드 관리) — 홈의 ✎ 와 설정 › 홈 화면 구성 › 명언·자유 카드 관리 양쪽에서 열림 */
+  function homeCardEditOverlayHtml() {
+    var ed = state.ui.home && state.ui.home.cardEdit;
+    if (!ed || !ed.type) return '';
+    var type = ed.type;
+    var isQuotes = type === 'quotes';
+    var title, listHtml = '', titleInput = '', addAuthor = '';
+    if (isQuotes) {
+      title = '오늘의 명언 관리';
+      var qs = homeQuotes();
+      listHtml = qs.length ? qs.map(function (q) {
+        return '<li class="hc-row"><span class="hc-text">' + esc(q.text) + (q.author ? '<small> \u2014 ' + esc(q.author) + '</small>' : '') + '</span>' +
+          '<span class="hc-actions"><button type="button" class="hc-btn" data-action="home-card-item-edit" data-type="quotes" data-id="' + esc(q.id) + '" aria-label="명언 수정" title="수정">\u270e</button>' +
+          '<button type="button" class="hc-btn hc-del" data-action="home-card-item-delete" data-type="quotes" data-id="' + esc(q.id) + '" aria-label="명언 삭제" title="삭제">\u2715</button></span></li>';
+      }).join('') : '<li class="hc-empty">명언이 없어요. 아래에서 문장을 추가해 보세요.</li>';
+      addAuthor = '<input class="input hc-input" id="home-card-new-author" type="text" maxlength="60" placeholder="지은이(선택)" aria-label="지은이">';
+    } else {
+      var c = homeFreeCard(type) || { id: type, title: FREE_CARD_DEFAULT_TITLES[type], items: [] };
+      title = (c.title || FREE_CARD_DEFAULT_TITLES[type]) + ' 관리';
+      titleInput = '<label class="field hc-title-field"><span>카드 제목</span><input class="input" type="text" maxlength="40" data-change="home-free-title" data-type="' + esc(type) + '" value="' + esc(c.title || '') + '" placeholder="' + esc(FREE_CARD_DEFAULT_TITLES[type]) + '"></label>';
+      listHtml = c.items.length ? c.items.map(function (it, i) {
+        return '<li class="hc-row"><span class="hc-num">' + (i + 1) + '</span><span class="hc-text">' + esc(it.text) + '</span>' +
+          '<span class="hc-actions"><button type="button" class="hc-btn" data-action="home-card-item-edit" data-type="' + esc(type) + '" data-id="' + esc(it.id) + '" aria-label="문장 수정" title="수정">\u270e</button>' +
+          '<button type="button" class="hc-btn hc-del" data-action="home-card-item-delete" data-type="' + esc(type) + '" data-id="' + esc(it.id) + '" aria-label="문장 삭제" title="삭제">\u2715</button></span></li>';
+      }).join('') : '<li class="hc-empty">아직 적어 둔 문장이 없어요. 아래에서 추가해 보세요.</li>';
+    }
+    return '<div class="home-card-edit-overlay" id="home-card-edit-overlay">' +
+      '<div class="home-card-edit-backdrop" data-action="home-card-edit-close" aria-hidden="true"></div>' +
+      '<section class="home-card-edit-sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+        '<div class="hc-head"><h3>' + esc(title) + '</h3>' +
+          '<button type="button" class="icon-btn" data-action="home-card-edit-close" aria-label="닫기" title="닫기">\u2715</button></div>' +
+        titleInput +
+        '<ul class="hc-list">' + listHtml + '</ul>' +
+        '<div class="hc-add-row">' +
+          '<input class="input hc-input" id="home-card-new-text" type="text" maxlength="' + (isQuotes ? '300' : '400') + '" placeholder="' + (isQuotes ? '새 명언을 입력하세요' : '새 문장을 입력하세요') + '" aria-label="새 문장">' +
+          addAuthor +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="home-card-add" data-type="' + esc(type) + '">추가</button>' +
+        '</div>' +
+        '<div class="hc-foot">' +
+          (isQuotes ? '<button type="button" class="btn btn-xs" data-action="home-card-reset">기본 명언 복원</button>' : '') +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="home-card-edit-close">완료</button>' +
+        '</div>' +
+      '</section>' +
+    '</div>';
+  }
+  function homeDdaySectionHtml() {
+    var today = todayISO();
+    var all = allDdayItems().filter(function (it) { return it.days != null && it.days >= 0; });
+    var mine = all.filter(function (it) { return it.type === 'dday'; }).slice(0, 4);
+    var others = all.filter(function (it) { return it.type !== 'dday'; }).slice(0, 4);
+    function boxes(list, cls) {
+      return '<div class="dday-boxes ' + cls + '" role="group" aria-label="' + (cls === 'dday-boxes--mine' ? '내 디데이' : '일정 기념일 공휴일') + '">' + list.map(function (it) {
+        var ddCls = it.days === 0 ? ' is-today' : '';
+        return '<button type="button" class="dday-box' + ddCls + '" data-action="home-open-dday" data-type="' + esc(it.type) + '" data-id="' + esc(it.id) + '" title="' + esc(it.title + ' \u00b7 ' + it.dateLabel) + '">' +
+          '<span class="dday-box-dday">' + esc(it.days === 0 ? 'D-DAY' : ddayLabelSigned(it.days)) + '</span>' +
+          '<span class="dday-box-title">' + esc(it.title) + '</span>' +
+          '<span class="dday-box-date">' + esc(it.dateLabel) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    return '<section class="dday-section home-card" data-card="dday" aria-label="다가오는 디데이">' +
+      '<div class="dday-section-head"><h3 class="dday-section-title">다가오는 디데이</h3>' +
+      '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="ddays">디데이 보기 \u2192</button></div>' +
+      (mine.length ? '<h4 class="dday-sub">내 디데이</h4>' + boxes(mine, 'dday-boxes--mine') : '') +
+      (others.length ? '<h4 class="dday-sub">일정 \u00b7 기념일 \u00b7 공휴일</h4>' + boxes(others, 'dday-boxes--others') : '') +
+      (!mine.length && !others.length ? '<p class="hint">다가오는 디데이\u00b7일정\u00b7공휴일이 없어요.</p>' : '') +
+    '</section>';
+  }
   function renderHome() {
     if (!hasAnyData()) return renderOnboarding();
     var d = state.data;
@@ -2841,57 +3117,47 @@
 
     var memHtml;
     if (!mem) {
-      memHtml = '<article class="card memory-card"><div class="memory-empty">아직 추억할 일기가 없어요. 오른쪽 아래 + 버튼으로 오늘 첫 일기를 남겨 볼까요?</div></article>';
+      memHtml = '<article class="card memory-card" data-card="memory"><div class="card-head home-card-head"><h3>다시 꺼낸 하루</h3></div>' +
+        '<div class="memory-empty">아직 꺼내 볼 일기가 없어요. 오른쪽 아래 + 버튼으로 오늘 첫 일기를 남겨 볼까요?</div></article>';
     } else {
       var daysAgo = Math.max(0, daysBetween(mem.date, today));
       var yearsAgo = Math.floor(daysAgo / 365.25);
-      var agoText = daysAgo === 0 ? '오늘 기록한 일기예요' : (fmtNum(daysAgo) + '일 전' + (yearsAgo >= 1 ? ' · ' + yearsAgo + '년 전' : ''));
+      var agoText = daysAgo === 0 ? '오늘 기록한 일기예요' : (fmtNum(daysAgo) + '일 전' + (yearsAgo >= 1 ? ' \u00b7 ' + yearsAgo + '년 전' : ''));
       var mdt = parseISODate(mem.date);
       var mday = mdt ? mdt.getDate() : '';
       var mwd = mdt ? '일월화수목금토'[mdt.getDay()] : '';
       var mtags = (mem.tags && mem.tags.length) ? '<span class="entry-tag">#' + esc(mem.tags[0]) + (mem.tags.length > 1 ? ' +' + (mem.tags.length - 1) : '') + '</span> ' : '';
-      /* v1.3.12: 사진이 첨부된 일기면 오른쪽에 작은 정사각 썸네일(44px · object-fit: cover) — 없으면 기존 그대로 */
       var memPhotos = diaryAllPhotos(mem);
       var mThumb = memPhotos.length ? '<span class="entry-thumb"><img src="' + photoSrc(memPhotos[0]) + '" alt="추억 일기 사진 미리보기" loading="lazy"></span>' : '';
-      /* v1.3.4: '그날의 추억' — 일기 목록의 한 줄과 똑같이(날짜 블록 + 굵은 제목 + 1~2줄 본문). 누르면 그 일기가 바로 열려요 */
-      memHtml = '<article class="card memory-card">' +
+      memHtml = '<article class="card memory-card" data-card="memory">' +
+        '<div class="card-head home-card-head"><h3>다시 꺼낸 하루</h3>' +
+          '<div class="seg seg-sm" role="group" aria-label="추억 고르기 방식">' +
+            '<button type="button" class="seg-btn' + (ui.memoryMode === 'today' ? ' is-active' : '') + '" data-action="memory-mode" data-mode="today">오늘(월\u00b7일) 우선</button>' +
+            '<button type="button" class="seg-btn' + (ui.memoryMode === 'random' ? ' is-active' : '') + '" data-action="memory-mode" data-mode="random">전체 랜덤</button>' +
+          '</div></div>' +
         '<div class="memory-meta"><span class="memory-ago">' + esc(agoText) + '</span>' +
-          '<button type="button" class="memory-shuffle-btn" data-action="memory-shuffle" aria-label="다른 추억 보기">↻ 다른 추억</button></div>' +
+          '<button type="button" class="memory-shuffle-btn" data-action="memory-shuffle" aria-label="다른 추억 보기">\u21bb 다른 추억</button></div>' +
         '<button type="button" class="entry-row diary-entry memory-row" data-action="open-diary-from-home" data-id="' + esc(mem.id) + '">' +
           '<span class="entry-date"><strong>' + esc(mday) + '</strong><small>' + esc(mwd) + '</small></span>' +
           '<span class="entry-main"><span class="entry-title">' + esc(diaryDisplayTitle(mem)) + '</span>' +
-          '<span class="entry-snippet">' + esc(mem.date.slice(0, 4)) + ' · ' + mtags + esc(snippet(plainOf(mem), 110)) + '</span></span>' +
+          '<span class="entry-snippet">' + esc(mem.date.slice(0, 4)) + ' \u00b7 ' + mtags + esc(snippet(plainOf(mem), 110)) + '</span></span>' +
           mThumb +
         '</button>' +
       '</article>';
     }
 
-    /* 임박 디데이 박스 (카드 그리드: 제목 · 날짜 · D-XX 한눈에) */
-    var dd = imminentDdays(4);
-    var ddHtml = dd.length
-      ? '<section class="dday-section" aria-label="임박 디데이">' +
-          '<div class="dday-section-head"><h3 class="dday-section-title">다가오는 디데이</h3>' +
-          '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="ddays">디데이 보기 →</button></div>' +
-          '<div class="dday-boxes" role="group" aria-label="임박 디데이">' + dd.map(function (it) {
-            var ddCls = it.days === 0 ? ' is-today' : '';
-            return '<button type="button" class="dday-box' + ddCls + '" data-action="home-open-dday" data-type="' + esc(it.type) + '" data-id="' + esc(it.id) + '" title="' + esc(it.title + ' · ' + it.dateLabel) + '">' +
-              '<span class="dday-box-dday">' + esc(it.days === 0 ? 'D-DAY' : ddayLabelSigned(it.days)) + '</span>' +
-              '<span class="dday-box-title">' + esc(it.title) + '</span>' +
-              '<span class="dday-box-date">' + esc(it.dateLabel) + '</span></button>';
-          }).join('') + '</div>' +
-        '</section>'
-      : '';
+    var ddHtml = homeDdaySectionHtml();
 
     /* 오늘의 일정·기념일·공휴일 (있을 때만) */
     var tevs = dayEvents(today);
     var todayHtml = '';
     if (tevs.length) {
       var trows = tevs.map(function (ev) {
-        var badge = ev.type === 'holiday' ? '<span class="hol-badge">공휴일</span>' : (ev.type === 'memorial' ? '<span class="ev-tag ev-tag-memorial">★ 기념일</span>' : '<span class="ev-tag ev-tag-schedule">· 일정</span>');
+        var badge = ev.type === 'holiday' ? '<span class="hol-badge">공휴일</span>' : (ev.type === 'memorial' ? '<span class="ev-tag ev-tag-memorial">\u2605 기념일</span>' : '<span class="ev-tag ev-tag-schedule">\u00b7 일정</span>');
         return '<li class="today-ev">' + badge + '<span class="today-ev-title">' + esc(ev.title) + '</span></li>';
       }).join('');
-      todayHtml = '<section class="card today-card"><div class="card-head"><h3>오늘 · ' + esc(fmtKoDate(today)) + '</h3>' +
-        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="events">일정·기념일 보기 →</button></div>' +
+      todayHtml = '<section class="card today-card home-card" data-card="today"><div class="card-head"><h3>오늘 \u00b7 ' + esc(fmtKoDate(today)) + '</h3>' +
+        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="events">일정\u00b7기념일 보기 \u2192</button></div>' +
         '<ul class="today-ev-list">' + trows + '</ul></section>';
     }
 
@@ -2899,14 +3165,14 @@
     var mp = monthPlanProgress(monthCur);
     var mpList = monthPlans(monthCur);
     var mpUndone = mpList.filter(function (x) { return !x.done; }).slice(0, 3);
-    var mpHtml = '<section class="card plan-card"><div class="card-head"><h3>이번 달 계획 · ' + parseInt(monthCur.slice(5, 7), 10) + '월</h3>' +
-        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="plans">월계획 관리 →</button></div>' +
+    var mpHtml = '<section class="card plan-card home-card"><div class="card-head"><h3>이번 달 계획 \u00b7 ' + parseInt(monthCur.slice(5, 7), 10) + '월</h3>' +
+        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="plans">월계획 관리 \u2192</button></div>' +
       '<div class="progress-row"><span class="progress-label">달성률 <strong>' + mp.pct + '%</strong> (' + mp.done + '/' + mp.total + ')</span>' + progressBarHtml(mp.pct) + '</div>' +
       (mpUndone.length
         ? '<div class="home-plan-list">' + mpUndone.map(function (x) {
             return '<label class="plan-check"><input type="checkbox" data-change="home-plan-check" data-id="' + esc(x.id) + '"><span>' + esc(x.text) + '</span></label>';
           }).join('') + '</div>'
-        : '<p class="hint">' + (mpList.length ? '이번 달 계획을 모두 끝냈어요! 🎉' : '이번 달 계획이 아직 없어요. [월계획 관리]에서 할 일을 추가해 보세요.') + '</p>') +
+        : '<p class="hint">' + (mpList.length ? '이번 달 계획을 모두 끝냈어요! \ud83c\udf89' : '이번 달 계획이 아직 없어요. [월계획 관리]에서 할 일을 추가해 보세요.') + '</p>') +
     '</section>';
 
     /* 진행 중인 목표 진행 바 */
@@ -2918,29 +3184,43 @@
         return '<li class="goal-row"><div class="goal-row-top"><button type="button" class="goal-row-title" data-action="home-open-goal" data-id="' + esc(g.id) + '">' + esc(g.title || '(제목 없음)') + '</button>' +
           '<span class="goal-cat">' + esc(goalCategoryLabel(g.category)) + '</span><span class="goal-pct">' + pr.pct + '%</span></div>' + progressBarHtml(pr.pct) + '</li>';
       }).join('');
-      goalsHtml = '<section class="card goals-card"><div class="card-head"><h3>진행 중인 목표</h3>' +
-        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="goals">목표 관리 →</button></div>' +
+      goalsHtml = '<section class="card goals-card home-card"><div class="card-head"><h3>진행 중인 목표</h3>' +
+        '<button type="button" class="link-btn" data-action="goto-schedule-tab" data-tab="goals">목표 관리 \u2192</button></div>' +
         (grows ? '<ul class="goal-row-list">' + grows + '</ul>' : '<p class="hint">진행 중인 목표가 없어요. 모두 달성했거나 아직 목표를 세우지 않았어요.</p>') + '</section>';
     }
 
+    var cards = {
+      quotes: function () { return homeQuotesCardHtml(); },
+      free1: function () { return homeFreeCardHtml('free1'); },
+      free2: function () { return homeFreeCardHtml('free2'); },
+      memory: function () { return memHtml; },
+      dday: function () { return ddHtml; },
+      today: function () { return todayHtml; },
+      plans: function () { return mpHtml + goalsHtml; }
+    };
+    var layout = homeLayout();
+    var body = '';
+    layout.order.forEach(function (id) {
+      if (layout.hidden[id]) return;
+      var fn = cards[id];
+      if (!fn) return;
+      var piece = fn();
+      if (!piece) return;
+      if (id === 'plans') piece = '<div class="home-grid" data-card="plans">' + piece + '</div>';
+      body += piece;
+    });
+    if (!body) body = '<p class="empty-note">홈에 표시할 카드가 모두 꺼져 있어요. 설정 \u203a 홈 화면 구성에서 다시 켜거나 오른쪽 위 ✎로 카드를 편집해 보세요.</p>';
+
     return '<section class="view view-home view-scroll"><div class="home-wrap">' +
+      pendingDraftBannerHtml() +
       '<div class="hero-row">' +
-        '<div><h1 class="page-title">그날의 추억</h1><p class="page-sub">예전에 남긴 오늘의 이야기를 꺼내 봤어요.</p></div>' +
-        '<div class="seg seg-sm" role="group" aria-label="추억 고르기 방식">' +
-          '<button type="button" class="seg-btn' + (ui.memoryMode === 'today' ? ' is-active' : '') + '" data-action="memory-mode" data-mode="today">오늘(월·일) 우선</button>' +
-          '<button type="button" class="seg-btn' + (ui.memoryMode === 'random' ? ' is-active' : '') + '" data-action="memory-mode" data-mode="random">전체 랜덤</button>' +
-        '</div>' +
+        '<div><h1 class="page-title">홈</h1><p class="page-sub">오늘 하루를 기록해요.</p></div>' +
+        '<button type="button" class="btn btn-xs home-layout-btn" data-action="nav" data-view="settings">\u2699\ufe0f 홈 화면 구성</button>' +
       '</div>' +
-      memHtml +
-      ddHtml +
-      todayHtml +
-      '<div class="home-grid">' +
-        mpHtml +
-        goalsHtml +
-      '</div>' +
+      body +
       '<div class="stat-strip">' +
         '<span class="stat-pill">일기 <strong>' + d.diaries.length + '</strong></span>' +
-        '<span class="stat-pill">수필·메모 <strong>' + d.essays.length + '</strong></span>' +
+        '<span class="stat-pill">수필\u00b7메모 <strong>' + d.essays.length + '</strong></span>' +
         '<span class="stat-pill">편지 <strong>' + d.letters.length + '</strong></span>' +
         '<span class="stat-pill">일정 <strong>' + d.schedules.length + '</strong></span>' +
         '<span class="stat-pill">기념일 <strong>' + d.memorials.length + '</strong></span>' +
@@ -2977,6 +3257,96 @@
       back: d.back ? { mime: d.back.mime, data: d.back.data } : null,
       backColor: d.backColor, hasRtf: d.hasRtf
     };
+  }
+  /* v1.3.14: 쓰기 중 뒤로가기·앱 종료 대비 자동 임시저장(초안) — localStorage에 보관하고 '이어서 쓰기' 배너로 복구 */
+  var PENDING_DRAFT_KEY = 'withme.pendingDraft.v1';
+  function readPendingDraft() {
+    try {
+      var raw = localStorage.getItem(PENDING_DRAFT_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.draft || typeof o.draft !== 'object') return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function writePendingDraft(o) {
+    try {
+      if (!o) { if (typeof localStorage.removeItem === 'function') localStorage.removeItem(PENDING_DRAFT_KEY); else localStorage.setItem(PENDING_DRAFT_KEY, ''); return false; }
+      localStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify(o));
+      return true;
+    } catch (e) { return false; }
+  }
+  function hasPendingDraft() { return !!readPendingDraft(); }
+  function diaryDraftDirty(dr) {
+    if (!dr) return false;
+    if (dr._new) {
+      return !!((dr.title || '').trim() || (dr.content || '').trim() || (dr.contentHtml || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() ||
+        (dr.feel || '').trim() || (dr.feelEmoji || '').trim() || (dr.weather || '').trim() || (dr.tags && dr.tags.length) ||
+        (dr.audios && dr.audios.length) || dr.location || (dr.photos && dr.photos.length) ||
+        (dr.areas && (dr.areas[0] || dr.areas[1] || dr.areas[2])));
+    }
+    var orig = findDiary(dr.id);
+    if (!orig) return true;
+    try { return JSON.stringify(draftFromDiary(orig)) !== JSON.stringify(dr); } catch (e) { return true; }
+  }
+  function savePendingDraft(dr, opts) {
+    opts = opts || {};
+    if (!dr) return false;
+    if (opts.onlyDirty !== false && !diaryDraftDirty(dr)) return false;
+    var payload = {
+      isNew: !!dr._new, id: dr._new ? null : (dr.id || null), date: dr.date || todayISO(),
+      title: (dr.title || '').trim(), savedAt: new Date().toISOString(),
+      draft: JSON.parse(JSON.stringify(dr))
+    };
+    return writePendingDraft(payload);
+  }
+  function clearPendingDraft() {
+    try { if (typeof localStorage.removeItem === 'function') localStorage.removeItem(PENDING_DRAFT_KEY); else localStorage.setItem(PENDING_DRAFT_KEY, ''); } catch (e) { /* noop */ }
+    return true;
+  }
+  function pendingDraftBannerHtml() {
+    var p = readPendingDraft();
+    if (!p) return '';
+    if (state.ui.view === 'diary' && (state.ui.diary.mode === 'edit' || state.ui.diary.mode === 'new')) return '';
+    var t = p.title ? ' · ' + p.title : '';
+    var dateTxt = validDateStr(p.date) ? fmtKoDateShort(p.date) : '';
+    return '<div class="draft-banner" id="draft-banner" role="region" aria-label="임시저장 초안">' +
+      '<span class="draft-banner-text">✏️ <strong>임시저장된 일기</strong>' + (dateTxt ? ' ' + esc(dateTxt) : '') + esc(t) + '</span>' +
+      '<span class="draft-banner-actions">' +
+        '<button type="button" class="btn btn-xs btn-primary" data-action="draft-resume">이어서 쓰기</button>' +
+        '<button type="button" class="btn btn-xs btn-danger-ghost" data-action="draft-discard">버리기</button>' +
+      '</span></div>';
+  }
+  function resumePendingDraft() {
+    var p = readPendingDraft();
+    if (!p) { toast('이어서 쓸 초안이 없어요.'); return false; }
+    navMarkCurrent();
+    var ui = state.ui.diary;
+    state.ui.view = 'diary';
+    ui.mobileTab = 'list';
+    var dr = JSON.parse(JSON.stringify(p.draft));
+    if (!dr._new && (!dr.id || !findDiary(dr.id))) { dr._new = true; dr.id = null; }
+    ui.month = (dr.date || todayISO()).slice(0, 7);
+    ui.calDate = dr.date || todayISO();
+    ui.weekAnchor = ui.calDate;
+    ui.selectedId = dr._new ? null : dr.id;
+    ui.draft = dr;
+    ui.mode = dr._new ? 'new' : 'edit';
+    ui.editorOpen = true;
+    ui.labelEdit = false;
+    ui.returnFrom = null;
+    ui.fromHome = false;
+    richStart('diary');
+    navPush('editor');
+    render();
+    toast('임시저장한 일기를 이어서 씁니다.');
+    return true;
+  }
+  function discardPendingDraft() {
+    clearPendingDraft();
+    toast('임시저장한 초안을 버렸어요.');
+    render();
+    return true;
   }
   function addMonthsToISO(iso, delta) {
     var d = parseISODate(iso);
@@ -3030,13 +3400,18 @@
     var today = todayISO();
     if (!ui.month) ui.month = today.slice(0, 7);
     var scope = ui.listMode === 'month' ? 'month' : ui.listMode;
+    /* v1.3.14: 연도별로 넘겨 보는 목록(thisYear)은 listYear 기준 연도로 표시 */
+    var listYear = (scope === 'thisYear') ? String(ui.listYear || today.slice(0, 4)) : today.slice(0, 4);
+    var scToday = (scope === 'thisYear') ? (listYear + today.slice(4)) : today;
     var list = state.data.diaries.filter(function (d) {
-      if (!diaryInScope(d, scope, today, ui.month)) return false;
+      if (!diaryInScope(d, scope, scToday, ui.month)) return false;
       if (!q) return true;
       return itemSearchText(d).indexOf(q) >= 0;
     });
     list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.id < b.id ? -1 : 1)); });
-    return { list: list, q: q, scope: scope, label: diaryScopeLabel(scope, today, ui.month) };
+    var label = diaryScopeLabel(scope, scToday, ui.month);
+    if (scope === 'thisYear') label = listYear + '년 일기';
+    return { list: list, q: q, scope: scope, label: label, year: listYear };
   }
   function listMonthPickHtml() {
     var ui = state.ui.diary;
@@ -3076,7 +3451,7 @@
       var active = (ui.selectedId === d.id && ui.mode !== 'new');
       /* v1.3.12: 태그는 오른쪽 하단 고정 · 최대 1개만 고정하고 남는 개수는 +N */
       var tagsHtml = diaryListTagsHtml(d.tags);
-      return '<button type="button" class="entry-row diary-entry' + (active ? ' is-active' : '') + '" data-action="diary-open-entry" data-id="' + esc(d.id) + '">' +
+      return '<button type="button" class="entry-row diary-entry' + (active ? ' is-active' : '') + (ui.scrollToDate === d.date ? ' is-flash' : '') + '" data-action="diary-open-entry" data-id="' + esc(d.id) + '" data-date="' + esc(d.date) + '">' +
         '<span class="entry-date"><strong>' + day + '</strong><small>' + wd + '</small></span>' +
         '<span class="entry-main"><span class="entry-title">' + esc(diaryDisplayTitle(d)) + '</span>' +
         '<span class="entry-snippet">' + esc(d.date.slice(0, 4)) + ' · ' + esc(snippet(plainOf(d), 110)) + '</span></span>' +
@@ -3145,12 +3520,13 @@
 
     var entriesHtml = '';
     if (ds.length) {
-      var maxEntries = isWeek ? (isFeatured ? 8 : 6) : 2;
+      /* v1.3.14: 한 날짜에 일기가 여러 개면 칸을 공평하게 나눠(글당 1~2줄) 넘치는 만큼 +N건 */
+      var maxEntries = isWeek ? (isFeatured ? 3 : 2) : 2;
       var shown = ds.slice(0, maxEntries);
       for (var j = 0; j < shown.length; j++) {
         var dd = shown[j];
         if (!isWeek) {
-          /* 월간: 칸 안 제목은 표시만 하고 누를 수 없음 (날짜 칸 선택 → 아래 목록에서 읽기) */
+          /* 월간: 칸 안 제목은 표시만 하고 누를 수 없음 (날짜 칸 클릭 → 바텀시트에서 읽기) */
           entriesHtml += '<span class="cal-entry" title="' + esc(diaryDisplayTitle(dd)) + '">' + esc(diaryDisplayTitle(dd)) + '</span>';
         } else {
           /* 주간: 큰 제목 + 넉넉한 본문 미리보기, 칸 안 글을 바로 눌러 읽기 */
@@ -3160,7 +3536,7 @@
             (preview ? '<span class="cal-entry-preview">' + esc(preview) + '</span>' : '') + '</button>';
         }
       }
-      if (ds.length > maxEntries) entriesHtml += '<span class="cal-more">+' + (ds.length - maxEntries) + '</span>';
+      if (ds.length > maxEntries) entriesHtml += '<span class="cal-more cal-more--badge">+' + (ds.length - maxEntries) + '건</span>';
     }
     var evHtml = '';
     if (evs.length) {
@@ -3174,8 +3550,14 @@
       }
       if (evs.length > maxEv) evHtml += '<span class="cal-ev-more">+' + (evs.length - maxEv) + '</span>';
     }
-    var entriesCls = 'cal-entries' + (isWeek ? (' cal-entries--week' + (ds.length ? ' cal-entries--n' + Math.min(ds.length, 3) : '')) : (ds.length === 1 ? ' has-one' : ''));
-    return '<div class="' + cls + '" data-action="diary-cal-select" data-date="' + iso + '" title="' + esc(tips.join(' / ')) + '" role="button" tabindex="0">' +
+    var entriesCls = 'cal-entries' + (isWeek ? (' cal-entries--week' + (ds.length ? ' cal-entries--n' + Math.min(ds.length, 3) : '') + (ds.length > 1 ? ' cal-entries--multi' : '')) : (ds.length === 1 ? ' has-one' : (ds.length > 1 ? ' cal-entries--multi' : '')));
+    /* v1.3.14: 주간 달력 동적 높이 — 그 주 실제 일기 개수·글 길이에 비례해 더 많은 날을 더 높게 */
+    var dynStyle = '';
+    if (isWeek && opts.sel !== false) {
+      var dh = calWeekCellHeight(iso, shown ? shown.length : 0, ds);
+      if (dh) dynStyle = ' style="min-height:' + dh + 'px"';
+    }
+    return '<div class="' + cls + '" data-action="diary-cal-select" data-date="' + iso + '" title="' + esc(tips.join(' / ')) + '" role="button" tabindex="0"' + dynStyle + '>' +
       top +
       '<div class="' + entriesCls + '">' + entriesHtml + '</div>' +
       '<div class="cal-events">' + evHtml + '</div>' +
@@ -3206,6 +3588,20 @@
   function diaryCalMonthGrid(viewName) {
     var ui = state.ui.diary;
     return '<div class="big-cal big-cal--month">' + calMonthGridHtml(ui.month || todayISO().slice(0, 7), { view: 'month' }) + '</div>';
+  }
+  /* v1.3.14: 주간 달력 칸 높이 — 기본(월 150px · 화~일 135px) + 그 날 일기 개수/글 길이에 비례해 더 높게(최대 320px) */
+  function calWeekCellHeight(iso, shownCount, ds) {
+    var dt = parseISODate(iso);
+    if (!dt) return 0;
+    var base = dt.getDay() === 1 ? 150 : 135;
+    var list = ds || diariesOnDate(iso);
+    var n = list.length;
+    if (!n) return base;
+    var extraEntries = Math.max(0, n - 1);
+    var lines = 0;
+    list.forEach(function (d) { lines += Math.max(1, Math.ceil(str(plainOf(d)).length / 90)); });
+    var bonus = Math.min(extraEntries, 4) * 30 + Math.min(3, Math.max(0, lines - n)) * 14;
+    return Math.min(320, base + bonus);
   }
   /* 주간 달력 v1.3.2 — 맨 위 월요일 전체 폭(1칸) + 아래 화~일 2열 × 3행 */
   function calWeekGridHtml(anchorIso, opts) {
@@ -3418,16 +3814,50 @@
     return dir;
   }
   var calTouch = null;
+  var calAuxTouch = null;
+  /* v1.3.14: 달력 보조 제스처 — 날짜 바텀시트 아래로 내리기 · 작은 달력 좌우 스와이프 · 일기 목록 좌우 기간 이동 */
   function calTouchStart(ev) {
-    var car = ev && ev.target && ev.target.closest ? ev.target.closest('#cal-carousel') : null;
-    if (!car || !ev.touches || !ev.touches.length) { calTouch = null; return null; }
+    calAuxTouch = null;
+    var t = ev && ev.target;
+    var cl = t && t.closest ? t : null;
+    if (!ev || !ev.touches || !ev.touches.length) { calTouch = null; return null; }
+    var tp = ev.touches[0];
+    var sheet = cl ? cl.closest('#cal-day-sheet') : null;
+    if (sheet) {
+      calTouch = null;
+      calAuxTouch = { kind: 'sheet', x: tp.clientX, y: tp.clientY, el: sheet, dy: 0 };
+      return calAuxTouch;
+    }
+    if (cl && cl.closest('.cal-sheet-overlay')) { calTouch = null; return null; }
+    var dp = cl ? cl.closest('.dp-card') : null;
+    if (dp) { calTouch = null; calAuxTouch = { kind: 'dp', x: tp.clientX, y: tp.clientY }; return calAuxTouch; }
+    var lp = cl ? cl.closest('.view-diary .pane-list') : null;
+    if (lp && !(cl.closest && cl.closest('input,select,textarea,.rt-editor'))) {
+      calTouch = null;
+      calAuxTouch = { kind: 'list', x: tp.clientX, y: tp.clientY };
+      return calAuxTouch;
+    }
+    var car = cl ? cl.closest('#cal-carousel') : null;
+    if (!car) { calTouch = null; return null; }
     if (calWeekIsWeek(car) && car.dataset && car.dataset.calSwiping) return null; /* 전환 애니메이션 중에는 새 터치 무시 */
     var week = calWeekIsWeek(car);
-    calTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, el: car, scrollLeft: Number(car.scrollLeft) || 0,
+    calTouch = { x: tp.clientX, y: tp.clientY, el: car, scrollLeft: Number(car.scrollLeft) || 0,
       t: Date.now(), axis: '', dx: 0, week: week };
     return calTouch;
   }
   function calTouchMove(ev) {
+    if (calAuxTouch) {
+      if (calAuxTouch.kind === 'sheet' && ev && ev.touches && ev.touches[0]) {
+        var dyS = ev.touches[0].clientY - calAuxTouch.y;
+        calAuxTouch.dy = dyS;
+        if (dyS > 0 && calAuxTouch.el && calAuxTouch.el.style) {
+          calAuxTouch.el.style.transition = 'none';
+          calAuxTouch.el.style.transform = 'translate3d(0,' + Math.round(dyS) + 'px,0)';
+        }
+        if (ev.cancelable && typeof ev.preventDefault === 'function') { try { ev.preventDefault(); } catch (eP0) { /* noop */ } }
+      }
+      return 0;
+    }
     if (!calTouch || !calTouch.week) return 0;
     var t0 = calTouch;
     var ch = ev && ev.touches && ev.touches[0];
@@ -3441,11 +3871,36 @@
       if (t0.axis === 'x' && t0.el && t0.el.dataset) { try { t0.el.dataset.calSwiping = '1'; } catch (e) { t0.el.dataset.calSwiping = 'x'; } }
     }
     if (t0.axis !== 'x') return 0;
+    /* 가로 드래그 중에는 브라우저 기본 동작(세로 스크롤/가로 스와이프)을 막고 손가락을 그대로 따라간다 */
+    if (ev && ev.cancelable && typeof ev.preventDefault === 'function') { try { ev.preventDefault(); } catch (ePv) { /* noop */ } }
     /* 손가락 이동 거리 dx를 즉시 translate3d로 반영(실시간 60fps 따라오기) */
     calWeekSlideTransform(t0.el, dx, false);
     return dx;
   }
   function calTouchEnd(ev) {
+    if (calAuxTouch) {
+      var aux = calAuxTouch; calAuxTouch = null;
+      var ach = ev && ev.changedTouches && ev.changedTouches[0];
+      if (aux.kind === 'sheet') {
+        if (aux.el && aux.el.style) {
+          aux.el.style.transition = '';
+          aux.el.style.transform = '';
+        }
+        if (aux.dy > 70 || (ach && ach.clientY - aux.y > 70)) return closeCalDaySheet() ? 1 : 0;
+        return 0;
+      }
+      if (!ach) return 0;
+      var adx = ach.clientX - aux.x, ady = ach.clientY - aux.y;
+      if (aux.kind === 'dp') {
+        if (Math.abs(adx) >= 48 && Math.abs(adx) > Math.abs(ady) * 1.3) { datePickerShift(adx > 0 ? -1 : 1); return adx > 0 ? -1 : 1; }
+        return 0;
+      }
+      if (aux.kind === 'list') {
+        if (Math.abs(adx) >= 60 && Math.abs(adx) > Math.abs(ady) * 1.5) { diaryListShift(adx > 0 ? -1 : 1); return adx > 0 ? -1 : 1; }
+        return 0;
+      }
+      return 0;
+    }
     if (!calTouch) return 0;
     var t0 = calTouch; calTouch = null;
     var ch = ev && ev.changedTouches && ev.changedTouches[0];
@@ -3497,6 +3952,8 @@
         '<select class="select" id="diary-year" data-change="diary-year" aria-label="연도">' + yearOpts + '</select>' +
         '<select class="select" id="diary-month" data-change="diary-month" aria-label="월">' + monthOpts + '</select>' +
         '<button type="button" class="dp-open-btn dp-nav-jump" data-action="dp-open" data-input="date-nav" data-field="calendar" aria-label="작은 달력에서 날짜 고르기" title="작은 달력으로 날짜 이동">' + DP_ICON_SVG + '</button>' +
+        '<button type="button" class="icon-btn cal-arrow-btn" data-action="cal-prev" aria-label="이전" title="이전">‹</button>' +
+        '<button type="button" class="icon-btn cal-arrow-btn" data-action="cal-next" aria-label="다음" title="다음">›</button>' +
       '</div>' +
       '<button type="button" class="btn btn-sm btn-today" data-action="diary-today">오늘</button>' +
     '</div>' +
@@ -3511,10 +3968,11 @@
   }
   function diaryCalToolbarHtml() { return calTopbarHtml(); }
   /* 월간 달력 아래 목록: 선택한 날짜의 일기 — 제목 + 본문 미리보기 1줄(일기 목록처럼) + 태그 1개+N · 사진 있음 표시. 여기서 글을 눌러 읽기 */
-  function calDayListHtml() {
+  function calDayListHtml(isoOverride, opts) {
+    opts = opts || {};
     var ui = state.ui.diary;
     var monthStr = ui.month || todayISO().slice(0, 7);
-    var iso = ui.calDate && ui.calDate.slice(0, 7) === monthStr ? ui.calDate : (todayISO().slice(0, 7) === monthStr ? todayISO() : monthStr + '-01');
+    var iso = (validDateStr(isoOverride) ? isoOverride : '') || (ui.calDate && ui.calDate.slice(0, 7) === monthStr ? ui.calDate : (todayISO().slice(0, 7) === monthStr ? todayISO() : monthStr + '-01'));
     var showDiary = (ui.calFilterDiary !== false);
     var showEvent = (ui.calFilterEvent !== false);
     var ds = showDiary ? diariesOnDate(iso).slice().sort(diaryIdCompare) : [];
@@ -3541,13 +3999,39 @@
       }).join('');
     })() : '';
     var emptyMsg = !showDiary ? '‘일기’를 체크하면 이 날 일기 제목이 여기에 보여요.' : '이 날에는 일기가 없어요.';
-    return '<section class="cal-day-list" id="cal-day-list">' +
+    return '<section class="cal-day-list' + (opts.sheet ? ' cal-day-list--sheet' : '') + '" id="cal-day-list">' +
       '<div class="cal-day-head"><div class="cal-day-date-wrap"><strong class="cal-day-date">' + esc(fmtKoDate(iso)) + '</strong>' +
         (hol ? ' <span class="hol-badge">공휴일 · ' + esc(hol) + '</span>' : '') + '</div>' +
-        '<button type="button" class="btn btn-xs btn-primary" data-action="diary-write-date" data-date="' + iso + '" aria-label="이 날 일기 쓰기" title="이 날 일기 쓰기">+ 쓰기</button></div>' +
+        '<button type="button" class="btn ' + (opts.sheet ? 'btn-sm' : 'btn-xs') + ' btn-primary cal-sheet-write" data-action="diary-write-date" data-date="' + iso + '" aria-label="이 날 일기 쓰기" title="이 날 일기 쓰기">+ 이 날 쓰기</button></div>' +
       (rows ? '<div class="cal-day-rows">' + rows + '</div>' : '<p class="preview-empty">' + emptyMsg + '</p>') +
       (evRows ? '<ul class="cal-list-evs">' + evRows + '</ul>' : '') +
     '</section>';
+  }
+  /* v1.3.14: 월간 달력 날짜 칸 클릭 → 그 날의 일기 오버레이 바텀시트(빈 곳·✕·아래로 내리기로 닫기, 안에 '+ 이 날 쓰기') */
+  function openCalDaySheet(iso) {
+    if (!validDateStr(iso)) return null;
+    var ui = state.ui.diary;
+    ui.calDate = iso; ui.month = iso.slice(0, 7); ui.weekAnchor = iso;
+    ui.daySheet = iso;
+    render();
+    return iso;
+  }
+  function closeCalDaySheet() {
+    if (!state.ui.diary.daySheet) return false;
+    state.ui.diary.daySheet = null;
+    render();
+    return true;
+  }
+  function calDaySheetHtml() {
+    var ui = state.ui.diary;
+    var iso = ui.daySheet;
+    if (!iso || state.ui.diary.calView === 'week') return '';
+    return '<div class="cal-sheet-overlay" data-action="cal-sheet-close" aria-hidden="true"></div>' +
+      '<div class="cal-sheet" id="cal-day-sheet" role="dialog" aria-modal="true" aria-label="' + esc(fmtKoDate(iso)) + ' 일기">' +
+        '<div class="cal-sheet-handle" aria-hidden="true"><span></span></div>' +
+        '<button type="button" class="icon-btn cal-sheet-x" data-action="cal-sheet-close" aria-label="닫기" title="닫기">✕</button>' +
+        calDayListHtml(iso, { sheet: true }) +
+      '</div>';
   }
   function feelStatsHtml(monthStr) {
     var cur = feelStatsFor('month', monthStr);
@@ -3589,7 +4073,6 @@
     var isWeek = ui.calView === 'week';
     return '<div class="cal-toolbar">' + calTopbarHtml() + '</div>' +
       calCarouselHtml() +
-      (isWeek ? '' : calDayListHtml()) +
       (ui.calMode === 'feel' ? '<div class="feel-stats-bar"><button type="button" class="btn btn-primary btn-sm" data-action="feel-stats">📊 기분 통계</button></div>' : '');
   }
   /* ---- v1.3 리치 텍스트 에디터 (일기 · 메모 공통) — 2줄 툴바 · 글 안 사진 · 카메라 · 녹음 · 위치 · 태그 · 실행취소 ---- */
@@ -3616,8 +4099,10 @@
    *   · 하단 툴바(richBottomBarHtml): v1.3.13부터 글자 없는 아이콘 7개 — 카메라 · 사진 · 녹음 · 위치 · 태그 · 글씨 작게(A-) · 글씨 크게(A+)
    *   · 버튼을 누르면 짧은 이름 토스트(약 1.1초, 위쪽 표시) — 기능 토스트가 뜨면 이름 토스트는 바로 치운다. */
   var RT_TOOL_NAMES = {
-    'rt-undo': '실행취소', 'rt-redo': '다시실행', 'rt-format-toggle': '더 보기',
-    'rt-code': '코드 블록', 'rt-quote': '인용구', 'rt-link': '링크',
+    'rt-undo': '실행취소', 'rt-redo': '다시실행', 'rt-format-toggle': '툴바 모드', 'rt-tb-mode': '툴바 모드',
+    'rt-code': '코드 블록', 'rt-quote': '인용구', 'rt-quote-block': '인용구 블록', 'rt-link': '링크',
+    'rt-select-all': '모두 선택', 'rt-cut': '잘라내기', 'rt-copy': '복사', 'rt-paste': '붙여넣기',
+    'rt-move-block': '문단 옮기기', 'rt-move-caret': '커서 이동', 'rt-block-top': '최상단으로', 'rt-block-bottom': '최하단으로',
     'rt-record': '녹음', 'rt-location': '위치', 'rt-tag-add': '태그',
     'font-dec': '글씨 작게', 'font-inc': '글씨 크게'
   };
@@ -3638,37 +4123,77 @@
     toast(name, 'tool', { duration: RT_TOOL_TOAST_MS });
     return true;
   }
+  /* v1.3.14: 전환형 한 줄 툴바 — ＋ 팝업 대신 한 줄에서 [기본] → [서식] → [편집] 모드가 돌아가며 바뀐다.
+     · 기본: 실행취소/다시실행 · 진하게/기울기/취소선/밑줄 · 글자색(A 밑줄) · 형광펜 · 인용구 블록 · 링크
+     · 서식: 정렬(좌/중/우) · 번호/점 목록 · 인용구 블록 · 링크 · 서식 지우기
+     · 편집: 모두 선택(A) · 잘라내기(X) · 복사(C) · 붙여넣기(V) · ▲ ▼ ◀ ▶ · 최상단 · 최하단
+     · 코드(</>) · 들여쓰기 · 내어쓰기 버튼은 삭제(v1.3.14). */
+  var RT_TB_MODES = [['basic', '기본'], ['format', '서식'], ['edit', '편집']];
+  function rtTbMode() {
+    var m = state.ui.rich && state.ui.rich.tbMode;
+    return (m === 'format' || m === 'edit') ? m : 'basic';
+  }
+  function rtTbModeLabel(m) {
+    for (var i = 0; i < RT_TB_MODES.length; i++) if (RT_TB_MODES[i][0] === m) return RT_TB_MODES[i][1];
+    return '기본';
+  }
   function richToolbarHtml() {
     var recState = state.ui.rec && state.ui.rec.state || 'idle';
-    var fmtOpen = !!(state.ui.rich && state.ui.rich.fmtOpen);
-    return '<div class="rt-toolbar' + (fmtOpen ? ' is-open' : '') + '" id="rt-toolbar" role="toolbar" aria-label="본문 서식 도구">' +
-      '<div class="rt-row rt-primary-wrap">' +
-        '<div class="rt-row rt-row-main" role="presentation">' +
-          '<button type="button" class="rt-btn" data-action="rt-undo" title="실행취소" aria-label="실행취소">↩</button>' +
-          '<button type="button" class="rt-btn" data-action="rt-redo" title="다시실행" aria-label="다시실행">↪</button>' +
-          '<span class="rt-vsep" aria-hidden="true"></span>' +
-          '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="bold" title="진하게" aria-label="진하게"><b>B</b></button>' +
-          '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="italic" title="기울기" aria-label="기울기"><i>I</i></button>' +
-          '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button>' +
-          '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="underline" title="밑줄" aria-label="밑줄"><u>U</u></button>' +
-          '<label class="rt-btn rt-color" title="글자색" data-toast="글자색">글자색<input type="color" data-change="rt-color" data-kind="fore" value="#3b2f26" aria-label="글자색"></label>' +
-          '<label class="rt-btn rt-color" title="배경색" data-toast="배경색">배경색<input type="color" data-change="rt-color" data-kind="back" value="#fff3b0" aria-label="배경색"></label>' +
-        '</div>' +
-        '<button type="button" class="rt-btn rt-more-btn' + (fmtOpen ? ' is-active' : '') + '" id="rt-format-toggle" data-action="rt-format-toggle" aria-expanded="' + (fmtOpen ? 'true' : 'false') + '" aria-controls="rt-format-row" title="더 많은 도구 펼치기/접기" aria-label="더 많은 도구 펼치기/접기"><span class="rt-more-glyph" aria-hidden="true">＋</span></button>' +
-      '</div>' +
-      '<div class="rt-row rt-row-more" id="rt-format-row"' + (fmtOpen ? '' : ' hidden') + '>' +
+    var mode = rtTbMode();
+    var tools = '';
+    if (mode === 'format') {
+      tools =
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyLeft" title="왼쪽 정렬" aria-label="왼쪽 정렬">좌</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyCenter" title="가운데 정렬" aria-label="가운데 정렬">중</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="justifyRight" title="오른쪽 정렬" aria-label="오른쪽 정렬">우</button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="insertOrderedList" title="번호 매기기 목록" aria-label="번호 매기기 목록">1.2.3</button>' +
         '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="insertUnorderedList" title="글머리 기호 목록" aria-label="글머리 기호 목록">•</button>' +
         '<span class="rt-vsep" aria-hidden="true"></span>' +
-        '<button type="button" class="rt-btn" data-action="rt-code" title="코드 블록" aria-label="코드 블록">&lt;/&gt;</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-quote" title="인용구" aria-label="인용구">&quot;</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="indent" title="들여쓰기" aria-label="들여쓰기">⇥</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="outdent" title="들여쓰기 줄이기" aria-label="들여쓰기 줄이기">⇤</button>' +
+        '<button type="button" class="rt-btn" data-action="rt-quote-block" title="인용구 블록" aria-label="인용구 블록"><span class="rt-q-ico" aria-hidden="true">\u201c\u201d</span></button>' +
         '<button type="button" class="rt-btn" data-action="rt-link" title="링크 삽입" aria-label="링크 삽입">🔗</button>' +
-        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="removeFormat" title="서식지우기" aria-label="서식지우기">서식지우기</button>' +
+        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="removeFormat" title="서식지우기" aria-label="서식지우기">서식지우기</button>';
+    } else if (mode === 'edit') {
+      tools =
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-select-all" title="모두 선택" aria-label="모두 선택">A</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-cut" title="잘라내기" aria-label="잘라내기">X</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-copy" title="복사" aria-label="복사">C</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-paste" title="붙여넣기" aria-label="붙여넣기">V</button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-move-block" data-dir="up" title="문단 위로 옮기기" aria-label="문단 위로 옮기기">▲</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-move-block" data-dir="down" title="문단 아래로 옮기기" aria-label="문단 아래로 옮기기">▼</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-move-caret" data-dir="left" title="커서 왼쪽으로" aria-label="커서 왼쪽으로">◀</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-move-caret" data-dir="right" title="커서 오른쪽으로" aria-label="커서 오른쪽으로">▶</button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-block-top" title="최상단으로" aria-label="최상단으로">최상단</button>' +
+        '<button type="button" class="rt-btn rt-edit-btn" data-action="rt-block-bottom" title="최하단으로" aria-label="최하단으로">최하단</button>';
+    } else {
+      tools =
+        '<button type="button" class="rt-btn" data-action="rt-undo" title="실행취소" aria-label="실행취소">↩</button>' +
+        '<button type="button" class="rt-btn" data-action="rt-redo" title="다시실행" aria-label="다시실행">↪</button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
+        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="bold" title="진하게" aria-label="진하게"><b>B</b></button>' +
+        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="italic" title="기울기" aria-label="기울기"><i>I</i></button>' +
+        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button>' +
+        '<button type="button" class="rt-btn" data-action="rt-cmd" data-cmd="underline" title="밑줄" aria-label="밑줄"><u>U</u></button>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
+        '<label class="rt-btn rt-color rt-color-text" title="글자색" data-toast="글자색" aria-label="글자색">' +
+          '<svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="15" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Georgia, serif">A</text><rect x="4" y="18" width="16" height="3.2" rx="1.6" fill="#c0392b"/></svg>' +
+          '<input type="color" data-change="rt-color" data-kind="fore" value="#3b2f26" aria-label="글자색">' +
+        '</label>' +
+        '<label class="rt-btn rt-color rt-color-back" title="배경색(형광펜)" data-toast="배경색" aria-label="배경색">' +
+          '<svg class="rt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5l8.8-8.8a1.9 1.9 0 0 1 2.7 2.7L7.7 18.2 4 19.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.6 5l2.9 2.9" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="20" width="17" height="3" rx="1.5" fill="#f2c94c"/></svg>' +
+          '<input type="color" data-change="rt-color" data-kind="back" value="#fff3b0" aria-label="배경색">' +
+        '</label>' +
+        '<span class="rt-vsep" aria-hidden="true"></span>' +
+        '<button type="button" class="rt-btn" data-action="rt-quote-block" title="인용구 블록" aria-label="인용구 블록"><span class="rt-q-ico" aria-hidden="true">\u201c\u201d</span></button>' +
+        '<button type="button" class="rt-btn" data-action="rt-link" title="링크 삽입" aria-label="링크 삽입">🔗</button>';
+    }
+    return '<div class="rt-toolbar rt-toolbar--mode-' + mode + '" id="rt-toolbar" role="toolbar" aria-label="본문 서식 도구 (' + rtTbModeLabel(mode) + ' 모드)">' +
+      '<div class="rt-row rt-primary-wrap">' +
+        '<div class="rt-row rt-row-main" role="presentation">' + tools + '</div>' +
+        '<button type="button" class="rt-btn rt-tb-mode-btn" id="rt-tb-mode" data-action="rt-tb-mode" data-mode="' + mode + '" aria-label="툴바 모드 바꾸기: 지금 ' + rtTbModeLabel(mode) + ' 모드" title="툴바 모드 바꾸기 (기본 → 서식 → 편집)">' +
+          '<span class="rt-tb-mode-name">' + rtTbModeLabel(mode) + '</span><span class="rt-tb-mode-cyc" aria-hidden="true">▾</span></button>' +
       '</div>' +
       '<div class="rt-rec-bar" id="rt-rec-bar"' + (recState === 'idle' ? ' hidden' : '') + '>' +
         '<span class="rt-rec-status" id="rt-rec-status">● 녹음 중 <b id="rt-rec-time">0:00</b></span>' +
@@ -3678,8 +4203,23 @@
       '</div>' +
     '</div>';
   }
-  /* v1.3.13: 쓰기 화면 하단 툴바 — 이름(텍스트) 없이 깔끔한 아이콘 7개
-     (카메라 · 사진 · 녹음 · 위치 · 태그 + 글씨 작게 A- · 글씨 크게 A+). 접근성용 title·aria-label은 유지. */
+  /* v1.3.14: 툴바 모드 순환 (기본 → 서식 → 편집 → 기본) — 에디터 DOM은 그대로 두고 툴바만 다시 그린다 */
+  function rtCycleTbMode(nextMode) {
+    if (!state.ui.rich) state.ui.rich = { history: [], hi: -1, lastRange: null, kind: '', tbMode: 'basic' };
+    var cur = rtTbMode();
+    var next;
+    if (nextMode === 'basic' || nextMode === 'format' || nextMode === 'edit') next = nextMode;
+    else {
+      var order = ['basic', 'format', 'edit'];
+      next = order[(order.indexOf(cur) + 1) % order.length];
+    }
+    state.ui.rich.tbMode = next;
+    var tb = document.getElementById('rt-toolbar');
+    if (tb) {
+      try { tb.outerHTML = richToolbarHtml(); } catch (e) { /* noop */ }
+    }
+    return next;
+  }
   function richBottomBarHtml() {
     var recState = state.ui.rec && state.ui.rec.state || 'idle';
     return '<div class="rt-bottom-bar" id="rt-bottom-bar" role="toolbar" aria-label="첨부 · 글씨 도구">' +
@@ -3722,8 +4262,8 @@
   }
   function richStart(kind) {
     var dr = currentRichDraft();
-    var fmtOpen = !!(state.ui.rich && state.ui.rich.fmtOpen);
-    state.ui.rich = { history: [sanitizeRichHtml(richEditorInnerHtml(dr))], hi: 0, lastRange: null, kind: kind || currentRichKind(), fmtOpen: fmtOpen };
+    var prevMode = rtTbMode();
+    state.ui.rich = { history: [sanitizeRichHtml(richEditorInnerHtml(dr))], hi: 0, lastRange: null, kind: kind || currentRichKind(), tbMode: prevMode, dragPhoto: null };
   }
   function richPushHistory() {
     var dr = currentRichDraft();
@@ -3959,12 +4499,13 @@
     var cap = opts.caption != null ? esc(opts.caption) : '';
     var editing = !!opts.editing;
     var del = editing ? '<button type="button" class="rt-photo-del" data-action="rt-photo-remove" data-photo-id="' + pid + '" contenteditable="false" aria-label="사진 삭제" title="사진 삭제">×</button>' : '';
+    var drag = editing ? '<span class="rt-photo-drag" contenteditable="false" aria-hidden="true" title="길게 눌러 옮기기">⋮⋮</span>' : '';
     var capEl = editing
       ? '<figcaption class="rt-photo-cap" contenteditable="true" data-placeholder="사진 설명을 적어 보세요 (캡션)">' + cap + '</figcaption>'
       : '<figcaption class="rt-photo-cap">' + cap + '</figcaption>';
     return '<figure class="rt-photo-block"' + (editing ? ' contenteditable="false"' : '') + ' data-photo-id="' + pid + '">' +
       '<img class="rt-photo" data-photo-id="' + pid + '" src="' + src + '" alt="' + esc(opts.alt || '사진') + '">' +
-      capEl + del + '</figure>';
+      capEl + del + drag + '</figure>';
   }
   /* 사진 삽입 HTML: 블로그형 사진 블록 + 바로 아래 빈 문단(<p><br></p>) — 커서는 그 빈 문단으로 이동 */
   function inlinePhotoHtml(ph) {
@@ -4048,19 +4589,229 @@
   }
   /* v1.3.2 ＋ 토글: '더 보기' 서식 줄을 펼치거나 접음 (기본 닫힘 — 본문을 가리지 않게) */
   function rtToggleFormat(force) {
-    if (!state.ui.rich) state.ui.rich = { history: [], hi: -1, lastRange: null, kind: '' };
-    var next = force === true ? true : (force === false ? false : !state.ui.rich.fmtOpen);
-    state.ui.rich.fmtOpen = next;
-    var toolbar = document.getElementById('rt-toolbar');
-    if (toolbar && toolbar.classList && toolbar.classList.toggle) toolbar.classList.toggle('is-open', next);
-    var row = document.getElementById('rt-format-row');
-    if (row) row.hidden = !next;
-    var btn = document.getElementById('rt-format-toggle');
-    if (btn) {
-      if (btn.setAttribute) { btn.setAttribute('aria-expanded', next ? 'true' : 'false'); btn.setAttribute('aria-label', next ? '더 많은 도구 접기' : '더 많은 도구 펼치기'); }
-      if (btn.classList && btn.classList.toggle) btn.classList.toggle('is-active', next);
-    }
+    var cur = rtTbMode();
+    var next = force === true ? 'format' : (force === false ? 'basic' : (cur === 'format' ? 'basic' : 'format'));
+    rtCycleTbMode(next);
     return next;
+  }
+  /* v1.3.14: 네이버 블로그풍 인용구 블록 — 가운데 정렬 " 내용을 입력하세요. " + 위/아래 큰 따옴표 장식 */
+  function rtQuoteBlockHtml() {
+    return '<div class="rt-quote-card"><div class="rt-qmark rt-qmark-top" contenteditable="false" aria-hidden="true">“</div>' +
+      '<p class="rt-quote-p"><br></p>' +
+      '<div class="rt-qmark rt-qmark-bottom" contenteditable="false" aria-hidden="true">”</div></div><p><br></p>';
+  }
+  function rtInsertQuoteBlock() {
+    return rtInsertHtml(rtQuoteBlockHtml());
+  }
+  /* ---- v1.3.14 편집 보조 도구: 모두 선택 · 잘라내기 · 복사 · 붙여넣기 · 문단/커서 이동 · 최상단/최하단 ---- */
+  function rtSelectedText() {
+    try {
+      if (typeof window.getSelection !== 'function') return '';
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount) return String(sel.toString() || '');
+    } catch (e) { /* noop */ }
+    return '';
+  }
+  function rtSelectAll() {
+    var editor = document.getElementById('rt-editor');
+    if (!editor) return false;
+    try {
+      if (typeof editor.focus === 'function') editor.focus();
+      if (typeof document.createRange === 'function' && typeof window.getSelection === 'function') {
+        var r = document.createRange();
+        r.selectNodeContents(editor);
+        var sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(r);
+        state.ui.rich.lastRange = r.cloneRange();
+        return true;
+      }
+    } catch (e) { /* noop */ }
+    return rtExec('selectAll', null);
+  }
+  function rtClipboardFail(op) {
+    var msg = op === 'paste'
+      ? '붙여넣기 권한이 없어요. 입력칸을 길게 눌러 [붙여넣기]를 사용해 주세요.'
+      : (op === 'cut' ? '잘라내기 권한이 없어요. 길게 눌러 [잘라내기]를 사용해 주세요.' : '복사 권한이 없어요. 길게 눌러 [복사]를 사용해 주세요.');
+    toast(msg, 'error');
+    return false;
+  }
+  function rtCopyText(text) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(function () { toast('복사했어요.'); return true; }).catch(function () {
+          try { if (typeof document.execCommand === 'function') { var ok = document.execCommand('copy', false, null); if (ok) { toast('복사했어요.'); return true; } } } catch (e) { /* noop */ }
+          return rtClipboardFail('copy');
+        });
+      }
+    } catch (e2) { /* noop */ }
+    try { if (typeof document.execCommand === 'function' && document.execCommand('copy', false, null)) { toast('복사했어요.'); return true; } } catch (e3) { /* noop */ }
+    return rtClipboardFail('copy');
+  }
+  function rtCopy() {
+    restoreRichSelection();
+    var text = rtSelectedText();
+    if (!text) {
+      /* 선택이 없으면 편집기 전체 글을 복사 */
+      var editor = document.getElementById('rt-editor');
+      if (editor) text = String(editor.textContent || '');
+    }
+    if (!text) { toast('복사할 내용이 없어요.'); return false; }
+    return rtCopyText(text);
+  }
+  function rtCut() {
+    restoreRichSelection();
+    var text = rtSelectedText();
+    if (!text) { toast('먼저 잘라낼 글을 선택해 주세요.'); return false; }
+    var self = this;
+    var after = function (ok) {
+      if (!ok) return false;
+      try {
+        if (typeof document.execCommand === 'function' && document.execCommand('delete', false, null)) { /* ok */ }
+      } catch (e) { /* noop */ }
+      syncRichDraftFromDom();
+      richPushHistory();
+      toast('잘라냈어요.');
+      return true;
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(function () { return after(true); }).catch(function () {
+          try { if (typeof document.execCommand === 'function' && document.execCommand('cut', false, null)) { after(true); return true; } } catch (e2) { /* noop */ }
+          return rtClipboardFail('cut');
+        });
+      }
+    } catch (e3) { /* noop */ }
+    try { if (typeof document.execCommand === 'function' && document.execCommand('cut', false, null)) return after(true); } catch (e4) { /* noop */ }
+    return rtClipboardFail('cut');
+  }
+  function rtPasteInsert(text) {
+    if (!text) return false;
+    restoreRichSelection();
+    var html = plainToRichHtml(text);
+    var ok = rtInsertHtml(html);
+    if (ok) toast('붙여넣었어요.');
+    return ok;
+  }
+  function rtPaste() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        return navigator.clipboard.readText().then(function (txt) { return rtPasteInsert(String(txt || '')); }).catch(function () {
+          return rtClipboardFail('paste');
+        });
+      }
+    } catch (e) { /* noop */ }
+    return rtClipboardFail('paste');
+  }
+  function rtMoveCurrentBlock(dir) {
+    var editor = document.getElementById('rt-editor');
+    if (!editor) return false;
+    var range = rtCaretRangeInEditor(editor);
+    var block = range ? rtClosestBlock(range.startContainer, editor) : null;
+    if (!block || block === editor) { toast('옮길 문단에 커서를 두세요.'); return false; }
+    if (block.parentNode !== editor) block = block.parentNode;
+    if (!block || block.parentNode !== editor) return false;
+    if (dir === 'top') {
+      if (editor.firstElementChild === block) return false;
+      editor.insertBefore(block, editor.firstChild);
+    } else if (dir === 'bottom') {
+      if (editor.lastElementChild === block) return false;
+      editor.appendChild(block);
+    } else {
+      var sib = dir === 'up' ? block.previousElementSibling : block.nextElementSibling;
+      if (!sib) return false;
+      if (dir === 'up') editor.insertBefore(block, sib);
+      else editor.insertBefore(sib, block);
+    }
+    syncRichDraftFromDom();
+    richPushHistory();
+    toast(dir === 'up' ? '문단을 위로 옮겼어요.' : (dir === 'down' ? '문단을 아래로 옮겼어요.' : (dir === 'top' ? '문단을 최상단으로 옮겼어요.' : '문단을 최하단으로 옮겼어요.')));
+    return true;
+  }
+  function rtMoveCaret(dir) {
+    restoreRichSelection();
+    try {
+      if (typeof window.getSelection !== 'function') return false;
+      var sel = window.getSelection();
+      if (!sel || !sel.modify) return false;
+      sel.modify('move', dir === 'left' ? 'backward' : 'forward', 'character');
+      saveRichSelection();
+      return true;
+    } catch (e) { return false; }
+  }
+  /* ---- v1.3.14: 글 안 사진 길게 눌러 드래그 이동(밴드 스타일) — 일반 세로 스크롤은 유지 ---- */
+  var RT_DRAG_DELAY_MS = 420;
+  function rtPhotoFigureById(photoId) {
+    try {
+      var editor = document.getElementById('rt-editor');
+      if (!editor || typeof editor.querySelectorAll !== 'function') return null;
+      var figs = editor.querySelectorAll('figure.rt-photo-block');
+      for (var i = 0; i < figs.length; i++) if (figs[i].getAttribute && figs[i].getAttribute('data-photo-id') === photoId) return figs[i];
+      return null;
+    } catch (e) { return null; }
+  }
+  function rtPhotoBeginDrag(photoId) {
+    var fig = rtPhotoFigureById(photoId);
+    if (!fig) return false;
+    if (!state.ui.rich) state.ui.rich = { history: [], hi: -1, lastRange: null, kind: '', tbMode: 'basic' };
+    state.ui.rich.dragPhoto = { id: photoId, el: fig, moved: false };
+    if (fig.classList) fig.classList.add('is-dragging');
+    try { if (document.body && document.body.classList) document.body.classList.add('photo-dragging'); } catch (e0) { /* noop */ }
+    return true;
+  }
+  function rtPhotoDragToPoint(x, y) {
+    var d = state.ui.rich && state.ui.rich.dragPhoto;
+    if (!d || !d.el) return false;
+    var editor = document.getElementById('rt-editor');
+    if (!editor) return false;
+    var target = null;
+    try { target = document.elementFromPoint ? document.elementFromPoint(x, y) : null; } catch (e) { target = null; }
+    var block = null;
+    var n = target;
+    while (n && n !== editor) {
+      if (n.parentNode === editor) { block = n; break; }
+      n = n.parentNode;
+    }
+    if (!block || block === d.el) return false;
+    if (!RICH_BLOCK_TAGS[String(block.tagName || '').toUpperCase()] && block.tagName !== 'FIGURE') return false;
+    var rect = block.getBoundingClientRect ? block.getBoundingClientRect() : null;
+    var after = rect ? (y > rect.top + rect.height / 2) : true;
+    try {
+      if (after) editor.insertBefore(d.el, block.nextSibling);
+      else editor.insertBefore(d.el, block);
+    } catch (e2) { return false; }
+    d.moved = true;
+    return true;
+  }
+  function rtPhotoEndDrag() {
+    var d = state.ui.rich && state.ui.rich.dragPhoto;
+    if (!d) return false;
+    if (d.el && d.el.classList) d.el.classList.remove('is-dragging');
+    try { if (document.body && document.body.classList) document.body.classList.remove('photo-dragging'); } catch (e0) { /* noop */ }
+    state.ui.rich.dragPhoto = null;
+    if (d.moved) {
+      syncRichDraftFromDom();
+      richPushHistory();
+      toast('사진 위치를 옮겼어요.');
+      return true;
+    }
+    return false;
+  }
+  /* 방향키처럼 한 칸씩 옮기는 보조 도구(테스트·접근성용) */
+  function rtReorderPhotoByDirection(photoId, dir) {
+    var fig = rtPhotoFigureById(photoId);
+    if (!fig) return false;
+    var editor = document.getElementById('rt-editor');
+    if (!editor) return false;
+    if (dir === 'up' || dir === 'down') {
+      var sib = dir === 'up' ? fig.previousElementSibling : fig.nextElementSibling;
+      if (!sib) return false;
+      if (dir === 'up') editor.insertBefore(fig, sib); else editor.insertBefore(sib, fig);
+    } else if (dir === 'top') { editor.insertBefore(fig, editor.firstChild); }
+    else if (dir === 'bottom') { editor.appendChild(fig); }
+    else return false;
+    syncRichDraftFromDom();
+    richPushHistory();
+    return true;
   }
   /* 코드 블록(</>) — 선택한 글은 <pre><code>로 감싸고, 선택이 없으면 현재 문단을 코드 블록으로 */
   function rtWrapCode() {
@@ -4401,6 +5152,7 @@
         '<button type="button" class="icon-btn editor-back" data-action="diary-close" aria-label="뒤로">←</button>' +
         '<div class="editor-head-meta"><span class="editor-date">' + esc(fmtKoDate(d.date)) + '</span><span class="editor-head-title">' + esc(diaryDisplayTitle(d)) + '</span></div>' +
         '<div class="editor-head-actions">' +
+          '<button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button>' +
           '<button type="button" class="btn btn-sm" data-action="diary-edit">수정</button>' +
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="diary-delete">삭제</button>' +
         '</div>' +
@@ -4560,7 +5312,7 @@
     return '<div class="editor-head">' +
         '<button type="button" class="icon-btn editor-back" data-action="diary-close" aria-label="취소하고 뒤로">←</button>' +
         '<div class="editor-head-meta"><strong>' + (dr._new ? '일기 쓰기' : '일기 수정') + '</strong><span class="editor-date" id="editor-date-label">' + esc(fmtKoDate(dr.date)) + '</span></div>' +
-        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="diary-save">저장</button></div>' +
+        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button><button type="button" class="btn btn-sm btn-primary" data-action="diary-save">저장</button></div>' +
       '</div>' +
       '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" id="diary-form" action="javascript:void(0)" data-scroll-key="diary-form">' +
@@ -4626,7 +5378,56 @@
       '</div>' +
       '<div class="quickbar edit-quickbar">' + richBottomBarHtml() + '</div>';
   }
-  /* ---- 일기 상단 한 줄 바: 날짜 선택(왼쪽) + 목록/달력/사진 + 오늘(오른쪽) ---- */
+  /* v1.3.14: 일기 목록 상단 기간 제목(2027년 1월 · 2027년 …) */
+  function diaryListPeriodLabel() {
+    var ui = state.ui.diary;
+    var month = ui.month || todayISO().slice(0, 7);
+    var ym = month.split('-');
+    if (!ui.listMode || ui.listMode === 'month') return ym[0] + '년 ' + (+ym[1]) + '월';
+    if (ui.listMode === 'thisYear') return String(ui.listYear || todayISO().slice(0, 4)) + '년';
+    for (var i = 0; i < DIARY_FILTERS.length; i++) if (DIARY_FILTERS[i][0] === ui.listMode) return DIARY_FILTERS[i][1];
+    return ym[0] + '년 ' + (+ym[1]) + '월';
+  }
+  /* v1.3.14: 목록 좌우 스와이프/화살표 — 보기 방식(월/년)에 맞춰 기간 이동. 이동했으면 새 기간 문자열, 못 하면 '' */
+  function diaryListShift(dir) {
+    var ui = state.ui.diary;
+    if (!dir) return '';
+    if (!ui.listMode || ui.listMode === 'month') {
+      var ym = (ui.month || todayISO().slice(0, 7)).split('-');
+      var y = parseInt(ym[0], 10), m = parseInt(ym[1], 10) + (dir < 0 ? -1 : 1);
+      if (m < 1) { m = 12; y -= 1; }
+      if (m > 12) { m = 1; y += 1; }
+      ui.month = y + '-' + pad2(m);
+      render();
+      return ui.month;
+    }
+    if (ui.listMode === 'thisYear') {
+      var cy = parseInt(ui.listYear || todayISO().slice(0, 4), 10) + (dir < 0 ? -1 : 1);
+      ui.listYear = cy;
+      render();
+      return String(cy);
+    }
+    return '';
+  }
+  /* v1.3.14: 일기 목록 날짜 선택 → 그 날짜 글로 자동 스크롤 + 잠깐 강조 */
+  function scrollDiaryListToDate(iso) {
+    if (!validDateStr(iso)) return false;
+    var ui = state.ui.diary;
+    var box = document.getElementById('diary-list-body');
+    if (!box) { ui.scrollToDate = ''; return false; }
+    var row = null;
+    if (typeof box.querySelector === 'function') {
+      try { row = box.querySelector('.entry-row[data-date="' + iso + '"]'); } catch (e) { row = null; }
+    }
+    ui.scrollToDate = '';
+    if (!row) return false;
+    try {
+      if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else if (box && typeof row.offsetTop === 'number') box.scrollTop = Math.max(0, row.offsetTop - 60);
+    } catch (e2) { /* noop */ }
+    return true;
+  }
+  /* ---- 일기 상단 한 줄 바: 날짜 선택 + 작은 달력 + ‹ › + 목록 기간 + 목록/사진 + 오늘 ---- */
   function diaryTopbarHtml() {
     var ui = state.ui.diary;
     var ym = (ui.month || todayISO().slice(0, 7)).split('-');
@@ -4640,13 +5441,14 @@
     }).join('');
     return '<div class="diary-topbar">' +
       '<div class="cal-jump diary-date-pick">' +
-        '<button type="button" class="icon-btn" data-action="diary-prev" aria-label="이전 달">‹</button>' +
         '<select class="select" id="diary-year" data-change="diary-year" aria-label="연도">' + yearOpts + '</select>' +
         '<select class="select" id="diary-month" data-change="diary-month" aria-label="월">' + monthOpts + '</select>' +
         '<button type="button" class="dp-open-btn dp-nav-jump" data-action="dp-open" data-input="date-nav" data-field="diary" aria-label="작은 달력에서 날짜 고르기" title="작은 달력으로 날짜 이동">' + DP_ICON_SVG + '</button>' +
-        '<button type="button" class="icon-btn" data-action="diary-next" aria-label="다음 달">›</button>' +
+        '<button type="button" class="icon-btn cal-arrow-btn" data-action="diary-prev" aria-label="이전" title="이전">‹</button>' +
+        '<button type="button" class="icon-btn cal-arrow-btn" data-action="diary-next" aria-label="다음" title="다음">›</button>' +
       '</div>' +
       '<div class="diary-top-actions">' +
+        '<span class="diary-period-label" id="diary-period-label">' + esc(diaryListPeriodLabel()) + '</span>' +
         '<div class="seg seg-sm diary-tab-seg" role="group" aria-label="일기 보기 전환">' + tabs + '</div>' +
         '<button type="button" class="btn btn-sm btn-today" data-action="diary-today">오늘</button>' +
       '</div>' +
@@ -4700,17 +5502,64 @@
         ((d.tags && d.tags.length) ? '<span class="feed-tags">' + d.tags.slice(0, 3).map(function (t) { return '#' + esc(t); }).join(' ') + '</span>' : '') + '</div>' +
     '</article>';
   }
+  /* v1.3.14: 전체 사진 · 연도별 사진 — 1,800건 이상도 부드럽게(썸네일 loading="lazy" · 연도별 <details> 접기) */
+  function diaryAllPhotoGroups() {
+    var list = state.data.diaries.filter(function (d) { return diaryAllPhotos(d).length > 0; });
+    list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.id < b.id ? -1 : 1)); });
+    var groups = [], map = {};
+    list.forEach(function (d) {
+      if (!map[d.date]) { map[d.date] = { date: d.date, entries: [] }; groups.push(map[d.date]); }
+      map[d.date].entries.push(d);
+    });
+    return groups;
+  }
+  function diaryPhotoYearList() {
+    var groups = diaryAllPhotoGroups();
+    var map = {}, years = [];
+    groups.forEach(function (g) {
+      var y = g.date.slice(0, 4);
+      if (!map[y]) { map[y] = { year: y, groups: [], count: 0, bytes: 0 }; years.push(map[y]); }
+      map[y].groups.push(g);
+      g.entries.forEach(function (d) {
+        diaryAllPhotos(d).forEach(function (pt) { map[y].count += 1; map[y].bytes += photoBytes(pt); });
+      });
+    });
+    years.sort(function (a, b) { return a.year < b.year ? 1 : -1; });
+    return years;
+  }
+  function photoGroupsHtml(groups, feed) {
+    if (feed) {
+      return '<div class="photo-feed ' + photoSizeCls() + '">' + groups.map(function (g) {
+        return '<section class="feed-group"><h3 class="photo-date-label">' + esc(fmtKoDate(g.date)) + '</h3>' +
+          g.entries.map(photoFeedCardHtml).join('') + '</section>';
+      }).join('') + '</div>';
+    }
+    return '<div class="photo-grid-wrap ' + photoSizeCls() + '">' + groups.map(function (g) {
+      var cards = g.entries.map(function (d) {
+        var title = '<button type="button" class="photo-group-title" data-action="diary-open-entry" data-id="' + esc(d.id) + '">' +
+          (d.feelEmoji ? '<span aria-hidden="true">' + esc(d.feelEmoji) + '</span> ' : '') + esc(diaryDisplayTitle(d)) + '</button>';
+        var thumbs = diaryAllPhotos(d).map(function (p, i) {
+          return '<button type="button" class="photo-thumb" data-action="photo-open" data-diary="' + esc(d.id) + '" data-index="' + i + '" aria-label="' + esc(fmtKoDate(d.date)) + ' 일기 사진 ' + (i + 1) + ' 크게 보기"><img src="' + photoSrc(p) + '" alt="일기 사진" loading="lazy"></button>';
+        }).join('');
+        return '<div class="photo-entry">' + title + '<div class="photo-grid">' + thumbs + '</div></div>';
+      }).join('');
+      return '<section class="photo-group"><h3 class="photo-date-label">' + esc(fmtKoDate(g.date)) + '</h3>' + cards + '</section>';
+    }).join('') + '</div>';
+  }
   function diaryPhotosPaneHtml() {
     var ui = state.ui.diary;
     if (!ui.month) ui.month = todayISO().slice(0, 7);
     var ym = ui.month.split('-');
     var year = ym[0], month = parseInt(ym[1], 10);
-    var all = ui.photoScope === 'all';
-    var groups = diaryPhotoGroups(all);
+    var scope = ui.photoScope || 'year';
+    var all = scope === 'all';           /* 매년 같은 달 */
+    var allPhotos = scope === 'allphotos'; /* 전체 사진 */
+    var yearly = scope === 'years';        /* 연도별 */
+    var groups = (allPhotos || yearly) ? diaryAllPhotoGroups() : diaryPhotoGroups(all);
     var stats = photoScopeStats(groups);
     var feed = ui.photoView === 'feed';
-    var scopeBtns = [['year', '이 해만'], ['all', '매년 같은 달']].map(function (p) {
-      return '<button type="button" class="seg-btn' + ((all ? 'all' : 'year') === p[0] ? ' is-active' : '') + '" data-action="diary-photo-scope" data-scope="' + p[0] + '">' + p[1] + '</button>';
+    var scopeBtns = [['year', '이 해만'], ['all', '매년 같은 달'], ['allphotos', '전체 사진'], ['years', '연도별']].map(function (p) {
+      return '<button type="button" class="seg-btn' + (scope === p[0] ? ' is-active' : '') + '" data-action="diary-photo-scope" data-scope="' + p[0] + '">' + p[1] + '</button>';
     }).join('');
     var viewBtns = [['grid', '격자'], ['feed', '크게 보기']].map(function (p) {
       return '<button type="button" class="seg-btn' + ((feed ? 'feed' : 'grid') === p[0] ? ' is-active' : '') + '" data-action="diary-photo-view" data-view="' + p[0] + '">' + p[1] + '</button>';
@@ -4718,7 +5567,8 @@
     var sizeBtns = [['sm', '작게'], ['md', '보통'], ['lg', '크게']].map(function (p) {
       return '<button type="button" class="seg-btn' + ((ui.photoSize || 'md') === p[0] ? ' is-active' : '') + '" data-action="diary-photo-size" data-size="' + p[0] + '">' + p[1] + '</button>';
     }).join('');
-    var head = '<div class="photo-head"><h2 class="pane-title">' + (all ? '매년 ' + month + '월 사진' : year + '년 ' + month + '월 사진') + '</h2>' +
+    var headTitle = allPhotos ? ('전체 사진') : (yearly ? '연도별 사진' : (all ? ('매년 ' + month + '월 사진') : (year + '년 ' + month + '월 사진')));
+    var head = '<div class="photo-head"><h2 class="pane-title">' + esc(headTitle) + '</h2>' +
       '<div class="seg seg-sm photo-scope" role="group" aria-label="사진 모아보기 범위">' + scopeBtns + '</div></div>' +
       '<div class="photo-controls">' +
         '<div class="seg seg-sm" role="group" aria-label="사진 보기 방식">' + viewBtns + '</div>' +
@@ -4726,28 +5576,21 @@
       '</div>' +
       '<p class="photo-stats">사진 <strong>' + stats.count + '장</strong> · 예상 저장 용량 <strong>' + fmtBytes(stats.bytes) + '</strong> <span class="hint">(백업 파일에도 이 사진들이 함께 저장돼요)</span></p>';
     if (!groups.length) {
-      return '<div class="photo-pane-inner ' + photoSizeCls() + '">' + head + '<p class="empty-note">' + (all ? '매년 ' + month + '월에 사진이 있는 일기가 없어요.' : year + '년 ' + month + '월에 사진이 있는 일기가 없어요.') + '<br>일기 쓰기 화면의 [🖼 사진] 툴바로 글 안에 넣은 사진도 여기에 모여요.</p></div>';
+      var emptyMsg = allPhotos ? '사진이 있는 일기가 아직 없어요.' : (yearly ? '연도별로 볼 사진이 아직 없어요.' : (all ? '매년 ' + month + '월에 사진이 있는 일기가 없어요.' : year + '년 ' + month + '월에 사진이 있는 일기가 없어요.'));
+      return '<div class="photo-pane-inner ' + photoSizeCls() + '">' + head + '<p class="empty-note">' + emptyMsg + '<br>일기 쓰기 화면의 [🖼 사진] 툴바로 글 안에 넣은 사진도 여기에 모여요.</p></div>';
     }
     var html;
-    if (feed) {
-      html = groups.map(function (g) {
-        return '<section class="feed-group"><h3 class="photo-date-label">' + esc(fmtKoDate(g.date)) + '</h3>' +
-          g.entries.map(photoFeedCardHtml).join('') + '</section>';
-      }).join('');
-      html = '<div class="photo-feed ' + photoSizeCls() + '">' + html + '</div>';
+    if (yearly) {
+      var years = diaryPhotoYearList();
+      html = '<div class="photo-years ' + photoSizeCls() + '">' + years.map(function (yr, idx) {
+        var openAttr = (ui.photoYearOpen && typeof ui.photoYearOpen[yr.year] === 'boolean') ? (ui.photoYearOpen[yr.year] ? ' open' : '') : (idx === 0 ? ' open' : '');
+        return '<details class="photo-year" data-year="' + esc(yr.year) + '"' + openAttr + '>' +
+          '<summary class="photo-year-sum"><strong>' + esc(yr.year) + '년</strong> <span class="pane-sub">' + yr.count + '장 · ' + fmtBytes(yr.bytes) + '</span></summary>' +
+          '<div class="photo-year-body">' + photoGroupsHtml(yr.groups, feed) + '</div>' +
+        '</details>';
+      }).join('') + '</div>';
     } else {
-      html = groups.map(function (g) {
-        var cards = g.entries.map(function (d) {
-          var title = '<button type="button" class="photo-group-title" data-action="diary-open-entry" data-id="' + esc(d.id) + '">' +
-            (d.feelEmoji ? '<span aria-hidden="true">' + esc(d.feelEmoji) + '</span> ' : '') + esc(diaryDisplayTitle(d)) + '</button>';
-          var thumbs = diaryAllPhotos(d).map(function (p, i) {
-            return '<button type="button" class="photo-thumb" data-action="photo-open" data-diary="' + esc(d.id) + '" data-index="' + i + '" aria-label="' + esc(fmtKoDate(d.date)) + ' 일기 사진 ' + (i + 1) + ' 크게 보기"><img src="' + photoSrc(p) + '" alt="일기 사진" loading="lazy"></button>';
-          }).join('');
-          return '<div class="photo-entry">' + title + '<div class="photo-grid">' + thumbs + '</div></div>';
-        }).join('');
-        return '<section class="photo-group"><h3 class="photo-date-label">' + esc(fmtKoDate(g.date)) + '</h3>' + cards + '</section>';
-      }).join('');
-      html = '<div class="photo-grid-wrap ' + photoSizeCls() + '">' + html + '</div>';
+      html = photoGroupsHtml(groups, feed);
     }
     return '<div class="photo-pane-inner ' + photoSizeCls() + '">' + head + html + '</div>';
   }
@@ -4824,6 +5667,7 @@
     return '<section class="view view-diary">' +
       diaryTopbarHtml() +
       '<div class="pane pane-list' + (tab === 'list' ? '' : ' mobile-hidden') + '">' +
+        pendingDraftBannerHtml() +
         '<div class="diary-list-tools">' +
           '<div class="filter-chips" role="group" aria-label="일기 기간 필터">' + chips + '</div>' +
         '</div>' +
@@ -4846,6 +5690,7 @@
     return '<section class="view view-calendar">' +
       '<div class="pane pane-cal-main" data-scroll-key="calendar-main">' + diaryCalHtml() + '</div>' +
       diaryEditorPaneHtml() +
+      calDaySheetHtml() +
     '</section>';
   }
   function syncCalDateToMonth() {
@@ -4889,7 +5734,10 @@
     ui.month = d.date.slice(0, 7);
     ui.labelEdit = false;
     ui.returnFrom = null;
+    if (!skipMark) ui.fromHome = false;
+    if (!skipMark || state.ui.view !== 'diary') ui.fromHome = false;
     ui.lastReadId = d.id;
+    pushRecent('diary', d.id);
     navPush('editor');
     render();
   }
@@ -4898,6 +5746,7 @@
     if (!d) return;
     navMarkCurrent();
     var ui = state.ui.diary;
+    ui.fromHome = false; ui.daySheet = null;
     if (state.ui.view === 'calendar') { /* 달력 위에서 바로 수정 */ }
     ui.selectedId = id;
     ui.draft = draftFromDiary(d);
@@ -4916,6 +5765,7 @@
     var pd = findDiary(id);
     if (!pd) return;
     var ui = state.ui.diary;
+    ui.fromHome = false; ui.daySheet = null;
     navMarkCurrent();
     var prevLabel;
     if ((ui.mode === 'edit' || ui.mode === 'new') && ui.draft) {
@@ -4947,6 +5797,7 @@
   function openDiaryNewOnDate(date) {
     navMarkCurrent();
     var ui = state.ui.diary;
+    ui.fromHome = false; ui.daySheet = null;
     var keepView = (state.ui.view === 'calendar');
     if (!keepView) state.ui.view = 'diary';
     ui.month = date.slice(0, 7);
@@ -4971,20 +5822,15 @@
     var ui = state.ui.diary;
     ui.month = date.slice(0, 7);
     ui.calDate = date; ui.weekAnchor = date;
-    var list = diariesOnDate(date).slice().sort(diaryIdCompare);
-    if (list.length) {
-      ui.selectedId = list[0].id;
-      ui.draft = draftFromDiary(list[0]);
-      ui.mode = 'edit';
-      ui.lastReadId = list[0].id;
-    } else {
-      ui.selectedId = null;
-      ui.draft = blankDiary(date);
-      ui.mode = 'new';
-    }
+    /* v1.3.14: ＋ 플로팅 버튼은 그 날짜에 일기가 이미 있어도 항상 '새 일기 쓰기'로 연다 */
+    ui.selectedId = null;
+    ui.draft = blankDiary(date);
+    ui.mode = 'new';
     ui.editorOpen = true;
     ui.labelEdit = false;
     ui.returnFrom = null;
+    ui.fromHome = false;
+    ui.daySheet = null;
     richStart('diary');
     navPush('editor');
     render();
@@ -5038,6 +5884,7 @@
     ui.calDate = payload.date;
     ui.month = payload.date.slice(0, 7);
     ui.weekAnchor = payload.date;
+    clearPendingDraft();
     saveData();
     toast('일기를 저장했어요.');
     navReplace('editor');
@@ -5051,6 +5898,7 @@
       if (!ok) return;
       state.data.diaries = state.data.diaries.filter(function (x) { return x.id !== d.id; });
       if (state.ui.home.memoryId === d.id) state.ui.home.memoryId = null;
+      clearPendingDraft();
       ui.selectedId = null; ui.mode = 'none'; ui.draft = null; ui.editorOpen = false; ui.returnFrom = null;
       state.ui.lightbox = null;
       saveData();
@@ -5062,9 +5910,20 @@
   /* 히스토리 스택이 없을 때(예: 복원 직후)의 닫기 동작 — 원래 동작 그대로 */
   function doDiaryCloseDirect() {
     var u = state.ui.diary;
+    /* v1.3.14: 쓰기/수정 중 뒤로가기 → 잃지 않게 자동 임시저장(초안) 후 닫기 */
+    if ((u.mode === 'edit' || u.mode === 'new') && u.draft) {
+      try { syncRichDraftFromDom(); } catch (eSv) { /* noop */ }
+      try { savePendingDraft(u.draft); } catch (eSv2) { /* noop */ }
+    }
     if (u.mode === 'edit' && u.draft && !u.draft._new && !u.returnFrom) { u.mode = 'read'; u.draft = null; }
     else { u.mode = 'none'; u.draft = null; }
     u.editorOpen = false; u.labelEdit = false;
+    /* v1.3.14: 홈 '다시 꺼낸 하루'에서 연 일기는 뒤로가기 → 홈으로 복귀(시작 화면 설정과 무관) */
+    if (u.fromHome) {
+      u.fromHome = false; u.returnFrom = null;
+      state.ui.view = 'home';
+      if (typeof markHomeArrived === 'function') markHomeArrived();
+    }
     render();
   }
 
@@ -5287,6 +6146,7 @@
         '<button type="button" class="icon-btn editor-back" data-action="essay-close" aria-label="뒤로">←</button>' +
         '<div class="editor-head-meta"><span class="editor-date">' + esc(fmtKoDate(e.date)) + '</span><span class="editor-head-title">' + esc(essayDisplayTitle(e)) + '</span></div>' +
         '<div class="editor-head-actions">' +
+          '<button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button>' +
           '<button type="button" class="btn btn-sm" data-action="essay-edit">수정</button>' +
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="essay-delete">삭제</button>' +
         '</div>' +
@@ -5310,7 +6170,7 @@
     return '<div class="editor-head">' +
         '<button type="button" class="icon-btn editor-back" data-action="essay-close" aria-label="취소하고 뒤로">←</button>' +
         '<div class="editor-head-meta"><strong>' + (dr._new ? (kind === 'memo' ? '새 메모' : '새 수필') : (kind === 'memo' ? '메모 수정' : '수필 수정')) + '</strong></div>' +
-        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="essay-save">저장</button></div>' +
+        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button><button type="button" class="btn btn-sm btn-primary" data-action="essay-save">저장</button></div>' +
       '</div>' +
       '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="essay-form">' +
@@ -5357,6 +6217,7 @@
         '<button type="button" class="icon-btn editor-back" data-action="letter-close" aria-label="뒤로">←</button>' +
         '<div class="editor-head-meta"><span class="editor-date">' + esc(fmtKoDate(l.date)) + '</span><span class="editor-head-title">' + esc(letterDisplayTitle(l)) + '</span></div>' +
         '<div class="editor-head-actions">' +
+          '<button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button>' +
           '<button type="button" class="btn btn-sm" data-action="letter-edit">수정</button>' +
           '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="letter-delete">삭제</button>' +
         '</div>' +
@@ -5377,7 +6238,7 @@
     return '<div class="editor-head">' +
         '<button type="button" class="icon-btn editor-back" data-action="letter-close" aria-label="취소하고 뒤로">←</button>' +
         '<div class="editor-head-meta"><strong>' + (dr._new ? '새 편지' : '편지 수정') + '</strong></div>' +
-        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-primary" data-action="letter-save">저장</button></div>' +
+        '<div class="editor-head-actions"><button type="button" class="btn btn-sm btn-recent" data-action="recent-open" aria-label="최근 본 기록 빠른 전환" title="최근 본 기록">🕘 최근</button><button type="button" class="btn btn-sm btn-primary" data-action="letter-save">저장</button></div>' +
       '</div>' +
       '<div class="editor-scroll">' +
       '<form class="editor-body editor-form" action="javascript:void(0)" data-scroll-key="letter-form">' +
@@ -5440,11 +6301,13 @@
       if (!l) return;
       navMarkCurrent();
       ui.selectedType = 'letter'; ui.selectedId = l.id; ui.mode = 'read'; ui.draft = null;
+      pushRecent('letter', l.id);
     } else {
       var e = findEssay(id);
       if (!e) return;
       navMarkCurrent();
       ui.selectedType = 'essay'; ui.selectedId = e.id; ui.mode = 'read'; ui.draft = null;
+      pushRecent('essay', e.id);
     }
     navPush('editor');
     render();
@@ -6315,6 +7178,33 @@
    * 17-b. v1.3.8 설정 › 업데이트 내역 (버전별 변경 사항 · 최신순 · v1.3.9에서 최신 항목 추가)
    * ------------------------------------------------------------------- */
   var APP_CHANGELOG = [
+    { version: '1.3.14', date: '2027-01-02', title: '달력 · 에디터 · 홈 대개편 — 바텀시트 · 명언/자유 카드 · 편집 툴바', items: [
+      '월간 달력이 아래 탭바까지 꽉 차게 커졌고, 날짜를 누르면 그 날의 일기가 바텀시트로 열려요(✕·빈 곳·아래로 내리기로 닫기, 안에 "+ 이 날 쓰기").',
+      '달력 위의 쓰기 버튼을 없애고 오른쪽 아래 + 버튼만 남겼어요. + 버튼은 항상 새 일기 쓰기로 열립니다.',
+      '주간 달력 칸이 더 커지고(월 150px · 화~일 135px) 일기가 많은 날은 칸이 더 높아져요. 한 날짜에 글이 여러 개면 1~2줄씩 공평하게 나누고 +N건으로 표시해요.',
+      '주간 달력 좌우 스와이프가 안 되던 원인을 고쳤어요(touch-action: pan-y·가로 드래그 직접 처리).',
+      '작은 달력 날짜 팝업도 좌우로 밀어 달을 넘기고, 일요일·공휴일은 빨간 날로 표시해요.',
+      '달력·목록 상단에 ‹ › 화살표를 달력 버튼 오른쪽에 나란히 두고, 목록도 좌우 스와이프로 월/연도를 넘겨요. 상단에 "2027년 1월" 같은 기간을 크게 표시해요.',
+      '목록에서 날짜를 고르면 그 날짜 일기로 부드럽게 스크롤하고 잠깐 강조해요.',
+      '상단 헤더를 46px로 줄이고 달력 툴바 여백을 줄였어요(.seg-btn 크기는 그대로).',
+      '쓰기 화면 아래 툴바 아이콘을 예전의 작은 크기로 되돌리고 글씨 크기 A-/A+ 방식을 유지해요. 글 오른쪽 여백을 줄여 글창을 더 넓혔어요.',
+      '일기 쓰기 중 뒤로가기·앱 종료 → 자동 임시저장! 홈·일기의 [이어서 쓰기] 배너로 복구하고 [버리기]로 지울 수 있어요.',
+      '일기 보기 화면 본문을 두 번 톡 치면 바로 수정 모드로 들어가요(사진·버튼은 제외).',
+      '글 안 사진을 길게 눌러(또는 ⋮⋮ 손잡이를 잡고) 문단 사이로 끌어 옮길 수 있어요.',
+      '네이버 블로그풍 인용구 블록(가운데 큰 따옴표 “ 내용을 입력하세요. ”)을 추가했어요.',
+      '코드·들여쓰기·내어쓰기 버튼을 지우고, 글자색은 A 밑줄·배경색은 형광펜 아이콘으로 바꿨어요.',
+      '툴바를 ＋ 팝업 대신 한 줄 전환형(기본 → 서식 → 편집)으로 바꿨어요. 편집 모드에는 모두 선택 A·잘라내기 X·복사 C·붙여넣기 V·▲▼◀▶·최상단·최하단이 들어 있어요.',
+      '최근 본 기록 🕘 버튼으로 최근 5개 일기·메모를 바로 오가요. 쓰기 중이면 초안을 자동 임시저장해요.',
+      '홈의 다시 꺼낸 하루을 "다시 꺼낸 하루"로 이름을 바꿨고, 다시 꺼낸 하루에서 연 일기는 뒤로가기 → 홈으로 돌아와요.',
+      '홈에 오늘의 명언(기본 문구 내장)과 자유 카드 2개(책 속 문장 등)를 추가했어요. 카드 오른쪽 위 ✎ 또는 설정 › 홈 화면 구성에서 추가·수정·삭제·제목 변경·랜덤 보기가 돼요.',
+      '설정 › 홈 화면 구성에서 ▲▼로 카드 순서를 바꾸고 카드별 표시를 켜고 끌 수 있어요. 디데이는 내 디데이와 일정·기념일·공휴일을 나눠 먼저 보여 줘요.',
+      '사진 탭에 전체 사진·연도별 보기를 추가했어요(썸네일 지연 로딩 · 연도별 접기).',
+      '전체 검색에 실제 저장된 태그·기분 칩(개수순)과 사진/녹음/위치/종류/연도 필터를 추가했어요.',
+      '하단 탭을 다시 누르면 홈은 맨 위로, 일기는 목록↔사진, 달력은 월간↔주간, 일정은 분류 순환, 메모는 폴더 순환으로 바뀌어요.',
+      '뒤로가기는 어느 탭에서든 홈으로 가고, 홈 도착 후 2초 동안은 실수 뒤로가기를 무시해요. 그 뒤 한 번 더 누르면 종료 안내(화면 위) → 2초 안에 한 번 더 누르면 종료.',
+      '뒤로 나올 때 보던 스크롤 위치를 그대로 복원하고, 스크롤이 길면 작은 ↑ 맨 위로 버튼이 나타나요.',
+      '설정의 모든 옵션을 목록 행 → 하위 화면 구조로 정리했어요.'
+    ] },
     { version: '1.3.13', date: '2026-12-31', title: 'UX 8종 개편 — 글씨체 · 설정 메뉴 · 달력 · 사진', items: [
       '글씨체 4종을 실제 이름(노토 산스·고운돋움·나눔명조·개구체)으로 바꿨습니다.',
       '고른 글씨체는 일기·수필·메모·편지의 제목과 본문에만 적용되고, 앱 화면은 기본 고딕으로 유지됩니다.',
@@ -6344,7 +7234,7 @@
       '쓰기 툴바와 위 바 사이의 빈 공백을 없앴습니다.',
       '서식 툴바를 두 줄로 재배치하고 버튼 이름 토스트를 넣었습니다.',
       '일기 목록 태그는 1개만 보여 주고 나머지는 +N으로 표시합니다.',
-      '그날의 추억에 사진 썸네일을, Drive 동기화에 마지막 동기화 요약을 넣었습니다.'
+      '다시 꺼낸 하루에 사진 썸네일을, Drive 동기화에 마지막 동기화 요약을 넣었습니다.'
     ] },
     { version: '1.3.11', date: '2026-12-31', title: '주간 달력 좌우 스와이프', items: [
       '주간 달력도 좌우로 밀어 이전 주·다음 주로 넘길 수 있습니다.',
@@ -6379,7 +7269,7 @@
       '월간 달력 아래 일기 쓰기 버튼을 + 쓰기로 줄였습니다.'
     ] },
     { version: '1.3.4', date: '2026-12-29', title: '홈 정리 · 다크 테마 대비', items: [
-      '홈의 최근 일기·지난번 카드를 지우고 그날의 추억을 한 줄로 정리했습니다.',
+      '홈의 최근 일기·지난번 카드를 지우고 다시 꺼낸 하루을 한 줄로 정리했습니다.',
       '달력 공휴일의 휴 배지를 없앴습니다.',
       '다크 테마에서 안 보이던 글자를 고쳤습니다.'
     ] },
@@ -6443,30 +7333,211 @@
       buttons: [{ label: '닫기', value: 'close', kind: 'primary' }]
     });
   }
-  /* ---- v1.3.13: 설정 › 데이터 메뉴(목록형) — 데이터 가져오기·내보내기 / Google Drive 동기화 / PDF 내보내기 ---- */
-  var SETTINGS_SECTIONS = { data: '데이터 가져오기 · 내보내기', drive: 'Google Drive 동기화', pdf: 'PDF 내보내기' };
+  /* ---- v1.3.14: 설정 목록형 개편 — 모든 옵션을 눌러서 들어가는 하위 화면으로 정리 ---- */
+  var SETTINGS_SECTIONS = {
+    home: '홈 화면 구성', theme: '화면 테마', start: '시작 화면 (첫 화면)', font: '글씨체 · 글씨 크기',
+    data: '데이터 가져오기 · 내보내기', drive: 'Google Drive 동기화', pdf: 'PDF 내보내기',
+    areas: '일기 메모 3칸 이름', holidays: '대한민국 최신 공휴일', remind: '일기쓰기 알림', lock: '앱 잠금',
+    changelog: '업데이트 내역', about: '앱 설치 · 안내'
+  };
   function settingsSectionValue() {
     var sec = state.ui && state.ui.settingsSection;
     return (sec && SETTINGS_SECTIONS[sec]) ? sec : '';
+  }
+  function settingsRowHtml(section, ico, title, sub) {
+    return '<button type="button" class="settings-menu-row" id="set-' + section + '" data-action="settings-section" data-section="' + section + '">' +
+      '<span class="settings-menu-ico" aria-hidden="true">' + ico + '</span>' +
+      '<span class="settings-menu-txt"><strong>' + title + '</strong><small>' + esc(sub || '') + '</small></span>' +
+      '<span class="settings-menu-arrow" aria-hidden="true">›</span></button>';
+  }
+  function settingsGroupHtml(id, title, rowsHtml) {
+    return '<section class="card setting-card settings-group" id="' + id + '">' +
+      '<div class="card-head"><h2>' + title + '</h2><span class="pane-sub">눌러서 들어가기</span></div>' +
+      '<div class="settings-menu" role="group" aria-label="' + title + '">' + rowsHtml + '</div>' +
+    '</section>';
   }
   function settingsDataMenuHtml() {
     var d = state.data;
     var dataSub = '일기 ' + d.diaries.length + '편 · 수필·메모·편지 ' + (d.essays.length + d.letters.length) + '편 · 마지막 저장 ' + fmtDateTime(d.updatedAt);
     var driveSub = driveSyncSummaryText();
     var pdfSub = '전체 · 올해 · 이번 달 · 기간 직접 지정 → 브라우저 인쇄/PDF 저장';
-    function row(section, ico, title, sub) {
-      return '<button type="button" class="settings-menu-row" data-action="settings-section" data-section="' + section + '">' +
-        '<span class="settings-menu-ico" aria-hidden="true">' + ico + '</span>' +
-        '<span class="settings-menu-txt"><strong>' + title + '</strong><small>' + esc(sub) + '</small></span>' +
-        '<span class="settings-menu-arrow" aria-hidden="true">›</span></button>';
-    }
     return '<section class="card setting-card" id="set-data-menu">' +
       '<div class="card-head"><h2>데이터 · 동기화 · PDF</h2><span class="pane-sub">목록을 눌러 들어가기</span></div>' +
       '<div class="settings-menu" role="group" aria-label="데이터 관리 메뉴">' +
-        row('data', '💾', '데이터 가져오기 · 내보내기', dataSub) +
-        row('drive', '☁️', 'Google Drive 동기화', driveSub) +
-        row('pdf', '🖨️', 'PDF 내보내기', pdfSub) +
+        settingsRowHtml('data', '💾', '데이터 가져오기 · 내보내기', dataSub) +
+        settingsRowHtml('drive', '☁️', 'Google Drive 동기화', driveSub) +
+        settingsRowHtml('pdf', '🖨️', 'PDF 내보내기', pdfSub) +
       '</div>' +
+    '</section>';
+  }
+  function settingsHomeCardHtml() {
+    var lay = homeLayout();
+    var rows = lay.order.map(function (id, idx) {
+      var vis = !lay.hidden[id];
+      return '<li class="home-layout-row' + (vis ? '' : ' is-hidden') + '">' +
+        '<span class="hl-order">' + (idx + 1) + '</span>' +
+        '<span class="hl-name">' + esc(homeCardTitle(id)) + '</span>' +
+        '<span class="hl-actions">' +
+          '<button type="button" class="hc-btn" data-action="home-card-move" data-card="' + esc(id) + '" data-dir="up" aria-label="위로 옮기기" title="위로"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+          '<button type="button" class="hc-btn" data-action="home-card-move" data-card="' + esc(id) + '" data-dir="down" aria-label="아래로 옮기기" title="아래로"' + (idx === lay.order.length - 1 ? ' disabled' : '') + '>▼</button>' +
+          '<button type="button" class="hc-btn hl-eye' + (vis ? ' is-on' : '') + '" data-action="home-card-visible-toggle" data-card="' + esc(id) + '" aria-pressed="' + (vis ? 'true' : 'false') + '" title="홈에 표시/숨김">' + (vis ? '표시 중' : '숨김') + '</button>' +
+        '</span></li>';
+    }).join('');
+    var qn = homeQuotes().length;
+    var f1 = homeFreeCard('free1') || { items: [] }, f2 = homeFreeCard('free2') || { items: [] };
+    return '<section class="card setting-card" id="set-home">' +
+      '<div class="card-head"><h2>홈 카드 순서 · 표시</h2><span class="pane-sub">▲▼로 순서 바꾸기</span></div>' +
+      '<p class="hint">홈 화면에 보이는 카드의 순서와 표시 여부를 정해요. 기본 순서: 오늘의 명언 → 자유 카드 1·2 → 다시 꺼낸 하루 → 디데이 → 오늘의 일정·기념일·공휴일 → 이번 달 계획·진행 중 목표.</p>' +
+      '<ol class="home-layout-list" id="home-layout-list">' + rows + '</ol>' +
+      '<div class="card-head home-manage-head"><h2>명언 · 자유 카드 관리</h2><span class="pane-sub">홈에서 숨겨도 여기서 관리</span></div>' +
+      '<div class="settings-menu" role="group" aria-label="명언 자유 카드 관리">' +
+        '<button type="button" class="settings-menu-row" data-action="home-card-edit" data-type="quotes"><span class="settings-menu-ico" aria-hidden="true">💬</span><span class="settings-menu-txt"><strong>오늘의 명언</strong><small>' + qn + '개 · 추가·수정·삭제·기본 명언 복원</small></span><span class="settings-menu-arrow" aria-hidden="true">✎</span></button>' +
+        '<button type="button" class="settings-menu-row" data-action="home-card-edit" data-type="free1"><span class="settings-menu-ico" aria-hidden="true">📖</span><span class="settings-menu-txt"><strong>' + esc((homeFreeCard('free1') || {}).title || '책 속 문장 1') + '</strong><small>자유 카드 1 · 문장 ' + f1.items.length + '개 · 제목·문장 추가·수정·삭제</small></span><span class="settings-menu-arrow" aria-hidden="true">✎</span></button>' +
+        '<button type="button" class="settings-menu-row" data-action="home-card-edit" data-type="free2"><span class="settings-menu-ico" aria-hidden="true">📖</span><span class="settings-menu-txt"><strong>' + esc((homeFreeCard('free2') || {}).title || '책 속 문장 2') + '</strong><small>자유 카드 2 · 문장 ' + f2.items.length + '개 · 제목·문장 추가·수정·삭제</small></span><span class="settings-menu-arrow" aria-hidden="true">✎</span></button>' +
+      '</div>' +
+    '</section>';
+  }
+  function settingsStartCardHtml() {
+    return '<section class="card setting-card" id="set-start">' +
+      '<div class="card-head"><h2>시작 화면 (첫 화면)</h2><span class="pane-sub">지금: ' + esc(startTabLabel(startTabValue())) + '</span></div>' +
+      '<p class="hint">앱을 처음 열거나 새로고침할 때 이 화면부터 열려요. (기본값: 홈)</p>' +
+      '<div class="theme-options start-tab-options" role="group" aria-label="시작 화면 선택">' +
+        START_TABS.map(function (stt) {
+          var on = startTabValue() === stt[0];
+          return '<button type="button" class="theme-option' + (on ? ' is-active' : '') + '" data-action="start-tab-set" data-tab="' + stt[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(stt[1]) + '</button>';
+        }).join('') +
+      '</div>' +
+    '</section>';
+  }
+  function settingsThemeCardHtml() {
+    return '<section class="card setting-card" id="set-theme">' +
+      '<div class="card-head"><h2>화면 테마</h2><span class="pane-sub">' + (currentTheme() === 'dark' ? '다크(검정)' : '라이트(종이색)') + '</span></div>' +
+      '<p class="hint">라이트는 기존의 따뜻한 종이색, 다크는 검정 배경에 흰 글씨로 눈이 편해요. 달력의 일정·기념일·공휴일 막대 바도 다크에서 또렷하게 보여요.</p>' +
+      '<div class="theme-options" role="group" aria-label="화면 테마">' +
+        '<button type="button" class="theme-option' + (currentTheme() === 'light' ? ' is-active' : '') + '" data-action="theme-set" data-theme="light">☀️ 라이트 (종이색)</button>' +
+        '<button type="button" class="theme-option' + (currentTheme() === 'dark' ? ' is-active' : '') + '" data-action="theme-set" data-theme="dark">🌙 다크 (검정)</button>' +
+      '</div>' +
+      '<p class="hint">빠른 토글: 오른쪽 위 🌙/☀️ 버튼(또는 데스크톱 왼쪽 메뉴 아래 테마 버튼)을 눌러도 바로 바뀌어요.</p>' +
+    '</section>';
+  }
+  function settingsFontCardHtml() {
+    var s = state.settings;
+    var fontOpts = Object.keys(FONT_STACKS).map(function (k) {
+      return '<button type="button" class="font-option' + (s.fontFamily === k ? ' is-active' : '') + '" data-action="font-preset" data-font="' + k + '" style="font-family:' + FONT_STACKS[k].replace(/"/g, '&quot;') + '">' +
+        '<span class="font-option-name">' + FONT_LABELS[k] + '</span>' +
+        '<span class="font-option-sample">가나다 Aa 일기</span></button>';
+    }).join('');
+    var size = parseInt(s.fontSize, 10) || 16;
+    var sizePresets = [['작게', 14], ['보통', 16], ['크게', 19], ['아주 크게', 22]].map(function (p) {
+      return '<button type="button" class="btn btn-sm' + (size === p[1] ? ' btn-primary' : '') + '" data-action="font-size-preset" data-size="' + p[1] + '">' + p[0] + ' <small>' + p[1] + 'px</small></button>';
+    }).join('');
+    return '<section class="card setting-card" id="set-font">' +
+      '<div class="card-head"><h2>글씨체 · 글씨 크기</h2><span class="pane-sub">무료 한글 웹폰트 4종</span></div>' +
+      '<p class="hint">고른 글씨체는 <strong>일기·수필·메모·편지의 제목과 본문에만</strong> 적용돼요. 앱 화면(버튼·탭·설정)은 기본 고딕으로 유지돼요. 웹폰트(온라인에서 1회 캐시) · 오프라인일 때는 기기 글꼴.</p>' +
+      '<div class="font-options">' + fontOpts + '</div>' +
+      '<div class="range-row">' +
+        '<label for="font-size-range">글씨 크기</label>' +
+        '<input id="font-size-range" type="range" min="13" max="24" step="1" data-input="font-size" value="' + size + '" aria-label="글씨 크기">' +
+        '<span class="range-value" id="font-size-value">' + size + 'px</span>' +
+      '</div>' +
+      '<div class="size-presets">' + sizePresets + '</div>' +
+      '<div class="font-preview" aria-label="미리보기">오늘 하루를 기록해 볼까요? 가나다라마바사 아자차카타파하</div>' +
+    '</section>';
+  }
+  function settingsAreasCardHtml() {
+    return '<section class="card setting-card" id="set-areas">' +
+      '<div class="card-head"><h2>일기 메모 3칸 이름</h2><span class="pane-sub">area_c0 · area_c1 · area_c2</span></div>' +
+      '<p class="hint">일기 쓰기 화면 아래 3칸의 이름을 바꿔요. 바꾸면 바로 저장되고 읽기 화면에도 적용돼요. (기본값: 잊지말아요 · 참잘했어요 · 왜그랬을까)</p>' +
+      '<div class="form-row three area-setting-row">' +
+        '<label class="field"><span>1번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="0" value="' + esc(areaLabels()[0]) + '" placeholder="잊지말아요"></label>' +
+        '<label class="field"><span>2번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="1" value="' + esc(areaLabels()[1]) + '" placeholder="참잘했어요"></label>' +
+        '<label class="field"><span>3번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="2" value="' + esc(areaLabels()[2]) + '" placeholder="왜그랬을까"></label>' +
+      '</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="reset-area-labels">기본 이름(잊지말아요 · 참잘했어요 · 왜그랬을까)으로 되돌리기</button></div>' +
+    '</section>';
+  }
+  function settingsHolidaysCardHtml() {
+    var s = state.settings;
+    return '<section class="card setting-card" id="set-holidays">' +
+      '<div class="card-head"><h2>대한민국 최신 공휴일</h2><span class="pane-sub">2025~2028 · 대체공휴일 포함</span></div>' +
+      '<div class="toggle-row">' +
+        '<label class="switch"><input type="checkbox" data-change="holidays-toggle"' + (s.showHolidays !== false ? ' checked' : '') + '><span class="switch-ui"></span><span class="switch-label">대한민국 최신 공휴일 표시 (달력 · 이달의 기념일 · 오늘은)</span></label>' +
+      '</div>' +
+      '<p class="hint">관공서의 공휴일에 관한 규정(대통령령 제36290호, 2026-04-30 개정 · 2026-05-01 시행)과 한국천문연구원 월력요항을 기준으로 정리했어요. 2026년부터 <strong>노동절(5월 1일)</strong>과 <strong>제헌절(7월 17일)</strong>이 공휴일로 새로 들어갔고, 두 날 모두 대체공휴일 대상이에요. · 내장 데이터 확인일 ' + KR_HOLIDAYS_UPDATED + '</p>' +
+      '<details class="help"><summary>내장 공휴일 목록 보기 (2025~2028년)</summary><div class="holiday-years">' + holidaysByYearHtml() + '</div>' +
+        '<p class="hint">임시공휴일·선거일은 정부 공고에 따라 새로 생길 수 있어 앱을 업데이트할 때 다시 채워 넣어요. 예전 위드미 백업의 개인 기념일·일정은 지우거나 덮어쓰지 않고 그대로 두며, 같은 날 같은 이름(예: 성탄절·크리스마스·삼일절)은 중복 없이 한 번만 보여 줘요.</p>' +
+      '</details>' +
+    '</section>';
+  }
+  function settingsRemindCardHtml() {
+    var s = state.settings;
+    return '<section class="card setting-card" id="set-remind">' +
+      '<div class="card-head"><h2>일기쓰기 알림</h2></div>' +
+      '<div class="toggle-row">' +
+        '<label class="switch"><input type="checkbox" data-change="remind-toggle"' + (s.remindEnabled ? ' checked' : '') + '><span class="switch-ui"></span><span class="switch-label">매일 지정한 시각에 “오늘 하루를 기록해 볼까요?” 알림 보내기</span></label>' +
+      '</div>' +
+      '<div class="form-row two">' +
+        '<label class="field"><span>알림 시각</span><input class="input" type="time" data-change="remind-time" value="' + esc(s.remindTime || '22:00') + '"></label>' +
+        '<div class="field"><span>알림 권한</span><div class="perm-line"><span class="perm-text">' + esc(reminderPermissionLabel()) + '</span>' +
+          '<button type="button" class="btn btn-sm" data-action="remind-permission">권한 요청</button>' +
+          '<button type="button" class="btn btn-sm" data-action="remind-test">미리 보내 보기</button></div></div>' +
+      '</div>' +
+      (s.lastRemindDate ? '<p class="hint">마지막으로 보낸 날: ' + esc(s.lastRemindDate) + '</p>' : '') +
+      '<div class="notice-box">' +
+        '<strong>꼭 알아 두세요</strong>' +
+        '<p>웹앱(PWA) 알림은 이 앱이 <strong>열려 있거나 백그라운드 탭</strong>으로 살아 있을 때 정시에 울려요. 안드로이드에서 브라우저/앱을 <strong>완전히 종료(강제 종료)</strong>하면 OS 수준의 정시 푸시가 누락될 수 있어요.</p>' +
+        '<p>정시 알림을 놓치지 않으려면 온라인 푸시 서버를 붙인 별도 버전이 필요하거나, <strong>피클의 매일 아침 알림</strong>과 함께 쓰는 방법이 있어요. (알림을 받으면 앱을 열어 오늘 일기 쓰기로 바로 이동합니다.)</p>' +
+      '</div>' +
+    '</section>';
+  }
+  function settingsLockCardHtml() {
+    var s = state.settings;
+    var autolock = s.autoLock || '1';
+    return '<section class="card setting-card" id="set-lock">' +
+      '<div class="card-head"><h2>앱 잠금</h2><span class="pane-sub">' + (s.lockEnabled ? '켜짐 · ' + (s.lockType === 'password' ? '비밀번호' : 'PIN 4~6자리') : '꺼짐') + '</span></div>' +
+      '<p class="hint">비밀번호는 <strong>SHA-256 해시 + 무작위 솔트</strong>로만 이 기기에 저장해요. (평문 저장 안 함) 잠금은 이 기기의 브라우저 잠금이며, 기기 자체의 생체 인증을 대신하지 않아요.</p>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-sm" data-action="lock-setup" data-kind="pin">' + (s.lockEnabled ? 'PIN 다시 설정' : '숫자 PIN 4~6자리로 잠금 켜기') + '</button>' +
+        '<button type="button" class="btn btn-sm" data-action="lock-setup" data-kind="password">' + (s.lockEnabled ? '비밀번호 다시 설정' : '일반 비밀번호로 잠금 켜기') + '</button>' +
+        (s.lockEnabled ? '<button type="button" class="btn btn-sm" data-action="lock-now">지금 잠그기</button>' : '') +
+        (s.lockEnabled ? '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="lock-disable">잠금 끄기</button>' : '') +
+      '</div>' +
+      '<div class="form-row two">' +
+        '<label class="field"><span>백그라운드에 갔다가 돌아오면 자동으로 잠그기</span>' +
+          '<select class="select" data-change="autolock">' +
+            '<option value="immediate"' + (autolock === 'immediate' ? ' selected' : '') + '>즉시</option>' +
+            '<option value="1"' + (autolock === '1' ? ' selected' : '') + '>1분 후</option>' +
+            '<option value="5"' + (autolock === '5' ? ' selected' : '') + '>5분 후</option>' +
+            '<option value="none"' + (autolock === 'none' ? ' selected' : '') + '>사용 안 함</option>' +
+          '</select></label>' +
+      '</div>' +
+    '</section>';
+  }
+  function settingsChangelogCardHtml() {
+    return '<section class="card setting-card" id="set-changelog">' +
+      '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
+      '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v' + esc(APP_VERSION) + ' → v1.0.0)으로 짧게 볼 수 있어요.</p>' +
+      '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
+    '</section>';
+  }
+  function settingsAboutCardHtml() {
+    return '<section class="card setting-card" id="set-about">' +
+      '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
+      '<ul class="about-version" aria-label="이 버전에 들어 있는 기능">' +
+        '<li>5탭(홈·일기·달력·일정·메모) + ⚙️ 설정</li>' +
+        '<li>글씨체 4종(노토 산스·고운돋움·나눔명조·개구체) · 일기·글 본문에만 적용</li>' +
+        '<li>월간·주간·기분 달력 · 일정(목표·월계획·디데이·기념일) · 손가는 대로 메모</li>' +
+        '<li>리치 에디터 · 글 안 사진(블로그형) · 사진 전체·연도별 · PDF 내보내기</li>' +
+        '<li>암호화 백업 · Google Drive 동기화 · 앱 잠금(PIN 4~6자리) · 일기쓰기 알림</li>' +
+      '</ul>' +
+      '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
+      '<div class="help-cols">' +
+        '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
+        '<div><h3>안드로이드 (Chrome)</h3><p>브라우저 메뉴 ⋮ › <strong>홈 화면에 추가</strong> › <strong>설치</strong>를 누르면 홈 화면 아이콘과 함께 전체 화면 앱으로 열립니다.</p></div>' +
+        '<div><h3>오프라인</h3><p>한 번 열어 두면 앱 화면은 오프라인에서도 열리고, 일기는 이 기기 IndexedDB에 자동 저장돼요. (구글 드라이브 동기화·폰트 설치는 인터넷 필요)</p></div>' +
+        '<div><h3>개인정보</h3><p>일기 데이터는 피클이나 다른 서버로 보내지 않아요. Google Drive를 연결했을 때만 본인 드라이브의 <code>withme_data.json</code>으로 오르내립니다.</p></div>' +
+      '</div>' +
+      '<p class="hint">위드미 원본 백업(.mdw)은 <code>converter/withme_mdw_to_json.py</code>(또는 <code>convert_withme.bat</code>)로 변환합니다. 원본에 있던 비밀번호 필드는 보안상 내보내지 않습니다.</p>' +
     '</section>';
   }
   function settingsDataCardHtml() {
@@ -6561,171 +7632,61 @@
       '<p class="hint">범위: <strong>전체 일기</strong>(일기 + 수필·메모·편지) · <strong>올해 일기</strong> · <strong>이번 달 일기</strong> · <strong>기간 직접 지정</strong>(시작일 ~ 종료일, YYYY-MM-DD 직접 입력 또는 작은 달력) · <strong>최근에 본 일기</strong>(마지막으로 읽은 일기 한 편)</p>' +
     '</section>';
   }
+  function settingsSectionCardHtml(section) {
+    if (section === 'home') return settingsHomeCardHtml();
+    if (section === 'theme') return settingsThemeCardHtml();
+    if (section === 'start') return settingsStartCardHtml();
+    if (section === 'font') return settingsFontCardHtml();
+    if (section === 'data') return settingsDataCardHtml();
+    if (section === 'drive') return settingsDriveCardHtml();
+    if (section === 'pdf') return settingsPdfCardHtml();
+    if (section === 'areas') return settingsAreasCardHtml();
+    if (section === 'holidays') return settingsHolidaysCardHtml();
+    if (section === 'remind') return settingsRemindCardHtml();
+    if (section === 'lock') return settingsLockCardHtml();
+    if (section === 'changelog') return settingsChangelogCardHtml();
+    if (section === 'about') return settingsAboutCardHtml();
+    return '';
+  }
   function renderSettings() {
     var s = state.settings;
     var d = state.data;
-    /* v1.3.13: 데이터 메뉴(목록)에서 들어간 하위 화면 — 데이터 / Drive / PDF */
     var section = settingsSectionValue();
     if (section) {
-      var cardHtml = section === 'data' ? settingsDataCardHtml() : (section === 'drive' ? settingsDriveCardHtml() : settingsPdfCardHtml());
       return '<section class="view view-settings view-scroll view-settings-sub"><div class="settings-wrap">' +
         '<div class="settings-sub-head"><button type="button" class="btn btn-sm settings-back-btn" data-action="settings-section-back" aria-label="설정으로 돌아가기">← 설정</button>' +
           '<h1 class="page-title">' + esc(SETTINGS_SECTIONS[section]) + '</h1></div>' +
-        cardHtml +
+        settingsSectionCardHtml(section) +
       '</div></section>';
     }
-    var fontOpts = Object.keys(FONT_STACKS).map(function (k) {
-      return '<button type="button" class="font-option' + (s.fontFamily === k ? ' is-active' : '') + '" data-action="font-preset" data-font="' + k + '" style="font-family:' + FONT_STACKS[k].replace(/"/g, '&quot;') + '">' +
-        '<span class="font-option-name">' + FONT_LABELS[k] + '</span>' +
-        '<span class="font-option-sample">가나다 Aa 일기</span></button>';
-    }).join('');
-    var size = parseInt(s.fontSize, 10) || 16;
-    var sizePresets = [['작게', 14], ['보통', 16], ['크게', 19], ['아주 크게', 22]].map(function (p) {
-      return '<button type="button" class="btn btn-sm' + (size === p[1] ? ' btn-primary' : '') + '" data-action="font-size-preset" data-size="' + p[1] + '">' + p[0] + ' <small>' + p[1] + 'px</small></button>';
-    }).join('');
-    var autolock = s.autoLock || '1';
+    var lay = homeLayout();
+    var visibleCount = HOME_CARD_IDS.filter(function (id) { return !lay.hidden[id]; }).length;
+    var fontSub = (FONT_LABELS[s.fontFamily] || '노토 산스') + ' · ' + (parseInt(s.fontSize, 10) || 16) + 'px';
+    var rowsDisplay = settingsRowHtml('home', '🏠', '홈 화면 구성', '카드 순서·표시 · 명언·자유 카드 관리 (' + visibleCount + '/' + HOME_CARD_IDS.length + ' 표시)') +
+      settingsRowHtml('theme', '🎨', '화면 테마', currentTheme() === 'dark' ? '다크(검정)' : '라이트(종이색)') +
+      settingsRowHtml('start', '🚪', '시작 화면 (첫 화면)', '지금: ' + esc(startTabLabel(startTabValue()))) +
+      settingsRowHtml('font', '🔤', '글씨체 · 글씨 크기', fontSub);
+    var rowsRecord = settingsRowHtml('areas', '📝', '일기 메모 3칸 이름', areaLabels().join(' · ')) +
+      settingsRowHtml('holidays', '📅', '대한민국 최신 공휴일', (s.showHolidays !== false ? '표시 켜짐' : '표시 꺼짐') + ' · 2025~2028 대체공휴일 포함') +
+      settingsRowHtml('remind', '⏰', '일기쓰기 알림', s.remindEnabled ? ('매일 ' + s.remindTime) : '꺼짐') +
+      settingsRowHtml('lock', '🔒', '앱 잠금', s.lockEnabled ? ('켜짐 · ' + (s.lockType === 'password' ? '비밀번호' : 'PIN 4~6자리')) : '꺼짐');
+    var rowsInfo = settingsRowHtml('changelog', '📋', '업데이트 내역', '현재 버전 v' + APP_VERSION + ' · v' + APP_VERSION + ' → v1.0.0') +
+      settingsRowHtml('about', '📲', '앱 설치 · 안내', '버전 ' + APP_VERSION) +
+      '<button type="button" class="settings-menu-row" data-action="nav" data-view="legacy"><span class="settings-menu-ico" aria-hidden="true">🗂️</span><span class="settings-menu-txt"><strong>원래 위드미 기록 보기</strong><small>옛 설정·검색어·표 구조 보기</small></span><span class="settings-menu-arrow" aria-hidden="true">›</span></button>';
     return '<section class="view view-settings view-scroll"><div class="settings-wrap">' +
       '<h1 class="page-title">설정 · 동기화</h1>' +
       '<section class="card setting-card about-intro" id="set-intro">' +
         '<div class="about-intro-mark" aria-hidden="true">📔</div>' +
         '<div class="about-intro-text">' +
           '<h2>' + esc(APP_TITLE) + ' <span class="pane-sub">v' + esc(APP_VERSION) + '</span></h2>' +
-          '<p class="hint">옛 윈도우 위드미 일기장의 기록·달력·그날의 추억을 그대로 이어 쓰도록 만든 개인 일기 앱이에요. 일기·사진·녹음은 이 기기(IndexedDB)에만 저장되고, 비밀번호로 암호화한 백업과 Google Drive 동기화를 쓸 수 있어요.</p>' +
+          '<p class="hint">옛 윈도우 위드미 일기장의 기록·달력·다시 꺼낸 하루를 그대로 이어 쓰도록 만든 개인 일기 앱이에요. 일기·사진·녹음은 이 기기(IndexedDB)에만 저장되고, 비밀번호로 암호화한 백업과 Google Drive 동기화를 쓸 수 있어요.</p>' +
         '</div>' +
       '</section>' +
       (d.sample ? '<div class="banner banner-sample">지금은 <strong>샘플 데이터</strong>를 보고 있어요. ⚠️ 아래 “내보내기”를 하면 샘플이 저장됩니다. 실제 데이터를 먼저 가져오세요.</div>' : '') +
-
-      /* ① 시작 화면(첫 화면) — v1.3.12 */
-      '<section class="card setting-card" id="set-start">' +
-        '<div class="card-head"><h2>시작 화면 (첫 화면)</h2><span class="pane-sub">지금: ' + esc(startTabLabel(startTabValue())) + '</span></div>' +
-        '<p class="hint">앱을 처음 열거나 새로고침할 때 이 화면부터 열려요. (기본값: 홈)</p>' +
-        '<div class="theme-options start-tab-options" role="group" aria-label="시작 화면 선택">' +
-          START_TABS.map(function (stt) {
-            var on = startTabValue() === stt[0];
-            return '<button type="button" class="theme-option' + (on ? ' is-active' : '') + '" data-action="start-tab-set" data-tab="' + stt[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(stt[1]) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</section>' +
-
-      /* ② 화면 테마 (v1.3.1) */
-      '<section class="card setting-card" id="set-theme">' +
-        '<div class="card-head"><h2>화면 테마</h2><span class="pane-sub">' + (currentTheme() === 'dark' ? '다크(검정)' : '라이트(종이색)') + '</span></div>' +
-        '<p class="hint">라이트는 기존의 따뜻한 종이색, 다크는 검정 배경에 흰 글씨로 눈이 편해요. 달력의 일정·기념일·공휴일 막대 바도 다크에서 또렷하게 보여요.</p>' +
-        '<div class="theme-options" role="group" aria-label="화면 테마">' +
-          '<button type="button" class="theme-option' + (currentTheme() === 'light' ? ' is-active' : '') + '" data-action="theme-set" data-theme="light">☀️ 라이트 (종이색)</button>' +
-          '<button type="button" class="theme-option' + (currentTheme() === 'dark' ? ' is-active' : '') + '" data-action="theme-set" data-theme="dark">🌙 다크 (검정)</button>' +
-        '</div>' +
-        '<p class="hint">빠른 토글: 오른쪽 위 🌙/☀️ 버튼(또는 데스크톱 왼쪽 메뉴 아래 테마 버튼)을 눌러도 바로 바뀌어요.</p>' +
-      '</section>' +
-
-      /* ③ 글씨체 · 글씨 크기 */
-      '<section class="card setting-card" id="set-font">' +
-        '<div class="card-head"><h2>글씨체 · 글씨 크기</h2><span class="pane-sub">무료 한글 웹폰트 4종</span></div>' +
-        '<p class="hint">고른 글씨체는 <strong>일기·수필·메모·편지의 제목과 본문에만</strong> 적용돼요. 앱 화면(버튼·탭·설정)은 기본 고딕으로 유지돼요. 웹폰트(온라인에서 1회 캐시) · 오프라인일 때는 기기 글꼴.</p>' +
-        '<div class="font-options">' + fontOpts + '</div>' +
-        '<div class="range-row">' +
-          '<label for="font-size-range">글씨 크기</label>' +
-          '<input id="font-size-range" type="range" min="13" max="24" step="1" data-input="font-size" value="' + size + '" aria-label="글씨 크기">' +
-          '<span class="range-value" id="font-size-value">' + size + 'px</span>' +
-        '</div>' +
-        '<div class="size-presets">' + sizePresets + '</div>' +
-        '<div class="font-preview" aria-label="미리보기">오늘 하루를 기록해 볼까요? 가나다라마바사 아자차카타파하</div>' +
-      '</section>' +
-
-      /* ④ 데이터 · 동기화 · PDF — 목록형 메뉴 */
+      settingsGroupHtml('set-group-display', '화면', rowsDisplay) +
       settingsDataMenuHtml() +
-
-      /* 일기 메모 3칸 이름 */
-      '<section class="card setting-card" id="set-areas">' +
-        '<div class="card-head"><h2>일기 메모 3칸 이름</h2><span class="pane-sub">area_c0 · area_c1 · area_c2</span></div>' +
-        '<p class="hint">일기 쓰기 화면 아래 3칸의 이름을 바꿔요. 바꾸면 바로 저장되고 읽기 화면에도 적용돼요. (기본값: 잊지말아요 · 참잘했어요 · 왜그랬을까)</p>' +
-        '<div class="form-row three area-setting-row">' +
-          '<label class="field"><span>1번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="0" value="' + esc(areaLabels()[0]) + '" placeholder="잊지말아요"></label>' +
-          '<label class="field"><span>2번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="1" value="' + esc(areaLabels()[1]) + '" placeholder="참잘했어요"></label>' +
-          '<label class="field"><span>3번 칸</span><input class="input" type="text" maxlength="24" data-change="area-label-setting" data-idx="2" value="' + esc(areaLabels()[2]) + '" placeholder="왜그랬을까"></label>' +
-        '</div>' +
-        '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="reset-area-labels">기본 이름(잊지말아요 · 참잘했어요 · 왜그랬을까)으로 되돌리기</button></div>' +
-      '</section>' +
-
-      /* 최신 공휴일 */
-      '<section class="card setting-card" id="set-holidays">' +
-        '<div class="card-head"><h2>대한민국 최신 공휴일</h2><span class="pane-sub">2025~2028 · 대체공휴일 포함</span></div>' +
-        '<div class="toggle-row">' +
-          '<label class="switch"><input type="checkbox" data-change="holidays-toggle"' + (s.showHolidays !== false ? ' checked' : '') + '><span class="switch-ui"></span><span class="switch-label">대한민국 최신 공휴일 표시 (달력 · 이달의 기념일 · 오늘은)</span></label>' +
-        '</div>' +
-        '<p class="hint">관공서의 공휴일에 관한 규정(대통령령 제36290호, 2026-04-30 개정 · 2026-05-01 시행)과 한국천문연구원 월력요항을 기준으로 정리했어요. 2026년부터 <strong>노동절(5월 1일)</strong>과 <strong>제헌절(7월 17일)</strong>이 공휴일로 새로 들어갔고, 두 날 모두 대체공휴일 대상이에요. · 내장 데이터 확인일 ' + KR_HOLIDAYS_UPDATED + '</p>' +
-        '<details class="help"><summary>내장 공휴일 목록 보기 (2025~2028년)</summary><div class="holiday-years">' + holidaysByYearHtml() + '</div>' +
-          '<p class="hint">임시공휴일·선거일은 정부 공고에 따라 새로 생길 수 있어 앱을 업데이트할 때 다시 채워 넣어요. 예전 위드미 백업의 개인 기념일·일정은 지우거나 덮어쓰지 않고 그대로 두며, 같은 날 같은 이름(예: 성탄절·크리스마스·삼일절)은 중복 없이 한 번만 보여 줘요.</p>' +
-        '</details>' +
-      '</section>' +
-
-      /* 일기쓰기 알림 */
-      '<section class="card setting-card" id="set-remind">' +
-        '<div class="card-head"><h2>일기쓰기 알림</h2></div>' +
-        '<div class="toggle-row">' +
-          '<label class="switch"><input type="checkbox" data-change="remind-toggle"' + (s.remindEnabled ? ' checked' : '') + '><span class="switch-ui"></span><span class="switch-label">매일 지정한 시각에 “오늘 하루를 기록해 볼까요?” 알림 보내기</span></label>' +
-        '</div>' +
-        '<div class="form-row two">' +
-          '<label class="field"><span>알림 시각</span><input class="input" type="time" data-change="remind-time" value="' + esc(s.remindTime || '22:00') + '"></label>' +
-          '<div class="field"><span>알림 권한</span><div class="perm-line"><span class="perm-text">' + esc(reminderPermissionLabel()) + '</span>' +
-            '<button type="button" class="btn btn-sm" data-action="remind-permission">권한 요청</button>' +
-            '<button type="button" class="btn btn-sm" data-action="remind-test">미리 보내 보기</button></div></div>' +
-        '</div>' +
-        (s.lastRemindDate ? '<p class="hint">마지막으로 보낸 날: ' + esc(s.lastRemindDate) + '</p>' : '') +
-        '<div class="notice-box">' +
-          '<strong>꼭 알아 두세요</strong>' +
-          '<p>웹앱(PWA) 알림은 이 앱이 <strong>열려 있거나 백그라운드 탭</strong>으로 살아 있을 때 정시에 울려요. 안드로이드에서 브라우저/앱을 <strong>완전히 종료(강제 종료)</strong>하면 OS 수준의 정시 푸시가 누락될 수 있어요.</p>' +
-          '<p>정시 알림을 놓치지 않으려면 온라인 푸시 서버를 붙인 별도 버전이 필요하거나, <strong>피클의 매일 아침 알림</strong>과 함께 쓰는 방법이 있어요. (알림을 받으면 앱을 열어 오늘 일기 쓰기로 바로 이동합니다.)</p>' +
-        '</div>' +
-      '</section>' +
-
-      /* 앱 잠금 */
-      '<section class="card setting-card" id="set-lock">' +
-        '<div class="card-head"><h2>앱 잠금</h2><span class="pane-sub">' + (s.lockEnabled ? '켜짐 · ' + (s.lockType === 'password' ? '비밀번호' : 'PIN 4~6자리') : '꺼짐') + '</span></div>' +
-        '<p class="hint">비밀번호는 <strong>SHA-256 해시 + 무작위 솔트</strong>로만 이 기기에 저장해요. (평문 저장 안 함) 잠금은 이 기기의 브라우저 잠금이며, 기기 자체의 생체 인증을 대신하지 않아요.</p>' +
-        '<div class="btn-row">' +
-          '<button type="button" class="btn btn-sm" data-action="lock-setup" data-kind="pin">' + (s.lockEnabled ? 'PIN 다시 설정' : '숫자 PIN 4~6자리로 잠금 켜기') + '</button>' +
-          '<button type="button" class="btn btn-sm" data-action="lock-setup" data-kind="password">' + (s.lockEnabled ? '비밀번호 다시 설정' : '일반 비밀번호로 잠금 켜기') + '</button>' +
-          (s.lockEnabled ? '<button type="button" class="btn btn-sm" data-action="lock-now">지금 잠그기</button>' : '') +
-          (s.lockEnabled ? '<button type="button" class="btn btn-sm btn-danger-ghost" data-action="lock-disable">잠금 끄기</button>' : '') +
-        '</div>' +
-        '<div class="form-row two">' +
-          '<label class="field"><span>백그라운드에 갔다가 돌아오면 자동으로 잠그기</span>' +
-            '<select class="select" data-change="autolock">' +
-              '<option value="immediate"' + (autolock === 'immediate' ? ' selected' : '') + '>즉시</option>' +
-              '<option value="1"' + (autolock === '1' ? ' selected' : '') + '>1분 후</option>' +
-              '<option value="5"' + (autolock === '5' ? ' selected' : '') + '>5분 후</option>' +
-              '<option value="none"' + (autolock === 'none' ? ' selected' : '') + '>사용 안 함</option>' +
-            '</select></label>' +
-        '</div>' +
-      '</section>' +
-
-      /* 업데이트 내역 (v1.3.13) */
-      '<section class="card setting-card" id="set-changelog">' +
-        '<div class="card-head"><h2>업데이트 내역</h2><span class="pane-sub">현재 버전 v' + esc(APP_VERSION) + '</span></div>' +
-        '<p class="hint">버전마다 무엇이 바뀌었는지 최신순(v' + esc(APP_VERSION) + ' → v1.0.0)으로 짧게 볼 수 있어요.</p>' +
-        '<div class="btn-row"><button type="button" class="btn btn-sm btn-primary changelog-open-btn" data-action="open-changelog">📋 업데이트 내역 보기 <span class="changelog-cur">v' + esc(APP_VERSION) + '</span></button></div>' +
-      '</section>' +
-
-      /* 앱 정보 · 설치 안내 (v1.3.13 간략화) */
-      '<section class="card setting-card" id="set-about">' +
-        '<div class="card-head"><h2>앱 설치 · 안내</h2><span class="pane-sub">버전 ' + esc(APP_VERSION) + '</span></div>' +
-        '<ul class="about-version" aria-label="이 버전에 들어 있는 기능">' +
-          '<li>5탭(홈·일기·달력·일정·메모) + ⚙️ 설정</li>' +
-          '<li>글씨체 4종(노토 산스·고운돋움·나눔명조·개구체) · 일기·글 본문에만 적용</li>' +
-          '<li>월간·주간·기분 달력 · 일정(목표·월계획·디데이·기념일) · 손가는 대로 메모</li>' +
-          '<li>리치 에디터 · 글 안 사진(블로그형) · 사진 탭 · PDF 내보내기</li>' +
-          '<li>암호화 백업 · Google Drive 동기화 · 앱 잠금(PIN 4~6자리) · 일기쓰기 알림</li>' +
-        '</ul>' +
-        '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="nav" data-view="legacy">🗂️ 원래 위드미 기록 보기</button></div>' +
-        '<div class="help-cols">' +
-          '<div><h3>윈도우 (Chrome · Edge)</h3><p>주소창 오른쪽의 <strong>설치</strong> 아이콘(⊕ 모니터 모양) 또는 메뉴 › <strong>앱으로 설치</strong>를 누르면 바탕화면·시작 메뉴에 앱처럼 설치됩니다.</p></div>' +
-          '<div><h3>안드로이드 (Chrome)</h3><p>브라우저 메뉴 ⋮ › <strong>홈 화면에 추가</strong> › <strong>설치</strong>를 누르면 홈 화면 아이콘과 함께 전체 화면 앱으로 열립니다.</p></div>' +
-          '<div><h3>오프라인</h3><p>한 번 열어 두면 앱 화면은 오프라인에서도 열리고, 일기는 이 기기 IndexedDB에 자동 저장돼요. (구글 드라이브 동기화·폰트 설치는 인터넷 필요)</p></div>' +
-          '<div><h3>개인정보</h3><p>일기 데이터는 피클이나 다른 서버로 보내지 않아요. Google Drive를 연결했을 때만 본인 드라이브의 <code>withme_data.json</code>으로 오르내립니다.</p></div>' +
-        '</div>' +
-        '<p class="hint">위드미 원본 백업(.mdw)은 <code>converter/withme_mdw_to_json.py</code>(또는 <code>convert_withme.bat</code>)로 변환합니다. 원본에 있던 비밀번호 필드는 보안상 내보내지 않습니다.</p>' +
-      '</section>' +
+      settingsGroupHtml('set-group-record', '기록 설정', rowsRecord) +
+      settingsGroupHtml('set-group-info', '정보', rowsInfo) +
       '</div></section>';
   }
 
@@ -6957,6 +7918,98 @@
   }
 
   /* ---------------------------------------------------------------------
+   * 19-b. v1.3.14 최근 본 기록 빠른 전환(멀티탭 느낌) — 최근 5개 일기·메모·편지
+   *   글쓰기/수정 중에 다른 기록을 미리 볼 때는 쓰던 초안을 자동 임시저장해 잃지 않는다.
+   * ------------------------------------------------------------------- */
+  function pushRecent(kind, id) {
+    if (!kind || !id) return false;
+    var rec = null;
+    if (kind === 'diary') {
+      var d = findDiary(id);
+      if (!d) return false;
+      rec = { kind: 'diary', id: d.id, title: diaryDisplayTitle(d), date: d.date };
+    } else if (kind === 'essay') {
+      var e = findEssay(id);
+      if (!e) return false;
+      rec = { kind: 'essay', id: e.id, title: essayDisplayTitle(e), date: e.date };
+    } else if (kind === 'letter') {
+      var l = findLetter(id);
+      if (!l) return false;
+      rec = { kind: 'letter', id: l.id, title: letterDisplayTitle(l), date: l.date };
+    }
+    if (!rec) return false;
+    var items = (state.ui.recent && Array.isArray(state.ui.recent.items)) ? state.ui.recent.items : [];
+    items = items.filter(function (x) { return !(x.kind === rec.kind && x.id === rec.id); });
+    items.unshift(rec);
+    state.ui.recent.items = items.slice(0, 5);
+    return true;
+  }
+  function openRecentSwitcher() {
+    state.ui.recent.open = true;
+    render();
+    return true;
+  }
+  function closeRecentSwitcher() {
+    state.ui.recent.open = false;
+    render();
+    return true;
+  }
+  function recentSwitcherHtml() {
+    if (!(state.ui.recent && state.ui.recent.open)) return '';
+    var items = state.ui.recent.items || [];
+    var rows = items.length ? items.map(function (it) {
+      var kindLabel = it.kind === 'diary' ? '일기' : (it.kind === 'letter' ? '편지' : '메모');
+      return '<button type="button" class="recent-item" data-action="recent-switch" data-kind="' + esc(it.kind) + '" data-id="' + esc(it.id) + '">' +
+        '<span class="recent-kind">' + kindLabel + '</span>' +
+        '<span class="recent-main"><strong>' + esc(it.title || '(제목 없음)') + '</strong><small>' + esc(validDateStr(it.date) ? fmtKoDateShort(it.date) : '') + '</small></span>' +
+        '<span class="recent-go">열기 ›</span></button>';
+    }).join('') : '<p class="hint recent-empty">아직 읽은 기록이 없어요. 일기·메모를 열면 여기에 최근 5개가 쌓여요.</p>';
+    return '<div class="recent-overlay" id="recent-overlay">' +
+      '<div class="recent-backdrop" data-action="recent-close" aria-hidden="true"></div>' +
+      '<section class="recent-sheet" role="dialog" aria-modal="true" aria-label="최근 본 기록">' +
+        '<div class="recent-head"><h3>🕘 최근 본 기록</h3><span class="pane-sub">최근 5개 · 눌러서 바로 열기</span>' +
+          '<button type="button" class="icon-btn" data-action="recent-close" aria-label="닫기" title="닫기">✕</button></div>' +
+        '<div class="recent-list">' + rows + '</div>' +
+        '<p class="hint recent-note">글을 쓰거나 고치는 중이면 지금 초안을 자동으로 임시저장한 뒤 옮겨 가요. 초안은 홈·일기의 [이어서 쓰기] 배너로 돌아올 수 있어요.</p>' +
+      '</section>' +
+    '</div>';
+  }
+  function recentSwitch(kind, id) {
+    state.ui.recent.open = false;
+    /* 글쓰기 중에 다른 기록으로 옮겨 갈 때 초안 자동 임시저장 */
+    var du = state.ui.diary;
+    if ((du.mode === 'edit' || du.mode === 'new') && du.draft) {
+      try { syncRichDraftFromDom(); } catch (e0) { /* noop */ }
+      try { savePendingDraft(du.draft); } catch (e1) { /* noop */ }
+    }
+    if (kind === 'diary') {
+      var d = findDiary(id);
+      if (!d) { render(); return false; }
+      navMarkCurrent();
+      state.ui.view = 'diary';
+      state.ui.diary.mobileTab = 'list';
+      state.ui.diary.fromHome = false;
+      openDiaryEntry(d.id, true);
+      return true;
+    }
+    if (kind === 'essay' || kind === 'letter') {
+      var ok = kind === 'letter' ? !!findLetter(id) : !!findEssay(id);
+      if (!ok) { render(); return false; }
+      navMarkCurrent();
+      state.ui.view = 'essay';
+      state.ui.essay.query = ''; state.ui.essay.filter = 'all';
+      var eui = state.ui.essay;
+      eui.selectedType = kind; eui.selectedId = id; eui.mode = 'read'; eui.draft = null;
+      pushRecent(kind, id);
+      navPush('editor');
+      render();
+      return true;
+    }
+    render();
+    return false;
+  }
+
+  /* ---------------------------------------------------------------------
    * 20. 전체 검색
    * ------------------------------------------------------------------- */
   function openSearch() {
@@ -6972,24 +8025,105 @@
     var ov = document.getElementById('search-overlay');
     if (ov) ov.hidden = true;
   }
+  /* v1.3.14: 검색 필터 — 저장된 일기·메모에서 실제 쓰인 태그·기분을 개수순으로 자동 추출 + 사진/녹음/위치/종류/연도 필터 */
+  function searchFacets() {
+    var tagCount = {}, moodCount = {}, yearCount = {};
+    function addTag(t) {
+      var v = String(t == null ? '' : t).trim();
+      if (!v) return;
+      tagCount[v] = (tagCount[v] || 0) + 1;
+    }
+    function addYear(date) { if (validDateStr(date)) { var y = date.slice(0, 4); yearCount[y] = (yearCount[y] || 0) + 1; } }
+    (state.data.diaries || []).forEach(function (d) {
+      (d.tags || []).forEach(addTag);
+      var mood = (d.feelEmoji || '') + ' ' + (d.feel || '');
+      if (String(mood).trim()) {
+        var mlabel = d.feelEmoji ? (d.feel || d.feelEmoji).trim() : (d.feel || '').trim();
+        if (d.feelEmoji && d.feel) mlabel = d.feelEmoji + ' ' + d.feel;
+        else if (d.feelEmoji) mlabel = d.feelEmoji;
+        moodCount[mlabel] = (moodCount[mlabel] || 0) + 1;
+      }
+      addYear(d.date);
+    });
+    (state.data.essays || []).forEach(function (e) { (e.tags || []).forEach(addTag); addYear(e.date); });
+    (state.data.letters || []).forEach(function (l) { (l.tags || []).forEach(addTag); addYear(l.date); });
+    function toSorted(obj, limit) {
+      var arr = Object.keys(obj).map(function (k) { return { name: k, count: obj[k] }; });
+      arr.sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
+      return limit ? arr.slice(0, limit) : arr;
+    }
+    return { tags: toSorted(tagCount, 24), moods: toSorted(moodCount, 16), years: toSorted(yearCount).map(function (x) { return x.name; }) };
+  }
+  function searchFilterActive() {
+    var f = state.ui.search || {};
+    return !!(f.tag || f.mood || f.hasPhoto || f.hasAudio || f.hasLoc || f.kind || f.year);
+  }
+  function searchFilterBarHtml() {
+    var f = state.ui.search || {};
+    var fac = searchFacets();
+    function chip(kind, value, label, active, title) {
+      return '<button type="button" class="search-chip' + (active ? ' is-active' : '') + '" data-action="search-filter" data-kind="' + esc(kind) + '" data-value="' + esc(value) + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + label + '</button>';
+    }
+    var tagsHtml = fac.tags.length ? fac.tags.map(function (t) { return chip('tag', t.name, '#' + esc(t.name) + ' <small>' + t.count + '</small>', f.tag === t.name, '태그로 거르기'); }).join('') : '<span class="hint">저장된 태그가 아직 없어요.</span>';
+    var moodsHtml = fac.moods.length ? fac.moods.map(function (m) { return chip('mood', m.name, esc(m.name) + ' <small>' + m.count + '</small>', f.mood === m.name, '기분으로 거르기'); }).join('') : '<span class="hint">저장된 기분이 아직 없어요.</span>';
+    var kinds = [['diary', '일기'], ['essay', '손가는 대로'], ['letter', '편지'], ['schedule', '일정'], ['memorial', '기념일'], ['goal', '목표'], ['dday', '디데이']];
+    var kindHtml = kinds.map(function (k) { return chip('kind', k[0], k[1], f.kind === k[0], '종류로 거르기'); }).join('');
+    var yearOpts = '<option value="">모든 연도</option>' + fac.years.map(function (y) { return '<option value="' + esc(y) + '"' + (f.year === y ? ' selected' : '') + '>' + esc(y) + '년</option>'; }).join('');
+    return '<div class="search-filters" id="search-filters" aria-label="검색 필터">' +
+      '<div class="search-filter-row"><span class="search-filter-label">태그</span><div class="chip-wrap">' + tagsHtml + '</div></div>' +
+      '<div class="search-filter-row"><span class="search-filter-label">기분</span><div class="chip-wrap">' + moodsHtml + '</div></div>' +
+      '<div class="search-filter-row"><span class="search-filter-label">빠른 필터</span><div class="chip-wrap">' +
+        chip('hasPhoto', '1', '📷 사진 있음', !!f.hasPhoto, '사진이 있는 기록만') +
+        chip('hasAudio', '1', '🎙 녹음 있음', !!f.hasAudio, '녹음이 있는 기록만') +
+        chip('hasLoc', '1', '📍 위치 있음', !!f.hasLoc, '위치가 있는 기록만') +
+        '<select class="select search-year-select" data-change="search-year" aria-label="연도 필터">' + yearOpts + '</select>' +
+      '</div></div>' +
+      '<div class="search-filter-row"><span class="search-filter-label">종류</span><div class="chip-wrap">' + kindHtml + '</div></div>' +
+      (searchFilterActive() ? '<div class="search-filter-foot"><button type="button" class="btn btn-xs" data-action="search-filter-clear">필터 지우기</button></div>' : '') +
+    '</div>';
+  }
   function searchHtml(q) {
     q = (q || '').trim();
-    if (!q) {
+    var f = state.ui.search || {};
+    var filterBar = searchFilterBarHtml();
+    if (!q && !searchFilterActive()) {
       var recent = (state.data.legacy.searches || []);
-      return '<p class="search-hint">검색어를 입력하면 일기 · 메모 · 편지 · 일정 · 기념일에서 찾아요. <strong>#태그</strong>로도 찾을 수 있어요.</p>' +
+      return filterBar + '<p class="search-hint">검색어를 입력하거나 위 태그·기분·빠른 필터를 눌러 보세요. 일기 · 메모 · 편지 · 일정 · 기념일에서 찾아요. <strong>#태그</strong>로도 찾을 수 있어요.</p>' +
         (recent.length ? '<div class="search-recent"><h3>옛 위드미 검색어</h3><div class="chip-wrap">' +
           recent.map(function (t) { return '<button type="button" class="chip chip-btn" data-action="search-term" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>' : '');
     }
     var lq = q.toLowerCase();
     var groups = [];
+    var kind = f.kind || '';
+    function textOk(txt) { return !lq || String(txt || '').indexOf(lq) >= 0; }
+    function tagOk(x) { return !f.tag || (x.tags || []).indexOf(f.tag) >= 0; }
+    function yearOk(x) { return !f.year || String(x.date || '').slice(0, 4) === f.year; }
+    function moodOk(d) {
+      if (!f.mood) return true;
+      var parts = [d.feelEmoji, d.feel].filter(function (v) { return v != null && String(v).trim() !== ''; });
+      return parts.join(' ').indexOf(f.mood) >= 0 || (parts.length ? (parts.join(' ') === f.mood) : false);
+    }
+    function hasPhotoOk(d) { return !f.hasPhoto || diaryAllPhotos(d).length > 0; }
+    function hasAudioOk(x) { return !f.hasAudio || (x.audios && x.audios.length) || String(x.contentHtml || '').indexOf('data-audio-id') >= 0; }
+    function hasLocOk(x) { return !f.hasLoc || !!x.location; }
     /* #태그 검색: 검색어가 #으로 시작해도, 태그 글자만 써도 태그가 붙은 일기·메모를 찾음 */
-    var diaries = state.data.diaries.filter(function (d) { return itemSearchText(d).indexOf(lq) >= 0; });
-    var essays = state.data.essays.filter(function (e) { return itemSearchText(e).indexOf(lq) >= 0; });
-    var letters = state.data.letters.filter(function (l) { return (itemSearchText(l) + ' ' + str(l.to).toLowerCase()).indexOf(lq) >= 0; });
-    var sched = state.data.schedules.filter(function (s) { return (s.title + ' ' + s.content + ' ' + s.section + ' ' + s.date).toLowerCase().indexOf(lq) >= 0; });
-    var memo = state.data.memorials.filter(function (m) { return (m.title + ' ' + m.desc + ' ' + m.date + ' ' + (m.year != null ? m.year : '') + ' ' + (memorialFullDate(m) || '')).toLowerCase().indexOf(lq) >= 0; });
+    var diaries = (!kind || kind === 'diary') ? state.data.diaries.filter(function (d) {
+      return itemSearchText(d).indexOf(lq) >= 0 && tagOk(d) && moodOk(d) && yearOk(d) && hasPhotoOk(d) && hasAudioOk(d) && hasLocOk(d);
+    }) : [];
+    var essays = (!kind || kind === 'essay') ? state.data.essays.filter(function (e) {
+      return itemSearchText(e).indexOf(lq) >= 0 && tagOk(e) && yearOk(e) && hasAudioOk(e) && hasLocOk(e) && (!f.hasPhoto || false);
+    }) : [];
+    var letters = (!kind || kind === 'letter') ? state.data.letters.filter(function (l) {
+      return (itemSearchText(l) + ' ' + str(l.to).toLowerCase()).indexOf(lq) >= 0 && tagOk(l) && yearOk(l) && hasAudioOk(l) && hasLocOk(l) && (!f.hasPhoto || false);
+    }) : [];
+    var sched = (!kind || kind === 'schedule') && !f.tag && !f.mood && !f.hasPhoto && !f.hasAudio && !f.hasLoc ? state.data.schedules.filter(function (s) {
+      return (s.title + ' ' + s.content + ' ' + s.section + ' ' + s.date).toLowerCase().indexOf(lq) >= 0;
+    }) : [];
+    var memo = (!kind || kind === 'memorial') && !f.tag && !f.mood && !f.hasPhoto && !f.hasAudio && !f.hasLoc ? state.data.memorials.filter(function (m) {
+      return (m.title + ' ' + m.desc + ' ' + m.date + ' ' + (m.year != null ? m.year : '') + ' ' + (memorialFullDate(m) || '')).toLowerCase().indexOf(lq) >= 0 && (!f.year || (memorialFullDate(m) || '').slice(0, 4) === f.year);
+    }) : [];
 
-    function group(title, arr, kind, render) {
+    function group(title, arr, k, render) {
       if (!arr.length) return '';
       var limited = arr.slice(0, 20);
       return '<section class="search-group"><h3>' + title + ' <span class="pane-sub">' + arr.length + '건</span></h3><div class="search-list">' +
@@ -7010,17 +8144,17 @@
     groups.push(group('기념일', memo, 'memorial', function (m) {
       return '<button type="button" class="search-item" data-action="search-open" data-kind="memorial" data-id="' + esc(m.id) + '"><span class="search-date">' + esc(memorialDateText(m)) + '</span><span class="search-main"><strong>' + esc(m.title) + '</strong><small>' + esc(snippet(m.desc, 80)) + '</small></span></button>';
     }));
-    var goalHits = (state.data.goals || []).filter(function (g) { return (g.title + ' ' + g.period + ' ' + g.desc + ' ' + (g.items || []).map(function (it) { return it.text; }).join(' ')).toLowerCase().indexOf(lq) >= 0; });
+    var goalHits = (!kind || kind === 'goal') && !f.tag && !f.mood && !f.hasPhoto && !f.hasAudio && !f.hasLoc ? (state.data.goals || []).filter(function (g) { return (g.title + ' ' + g.period + ' ' + g.desc + ' ' + (g.items || []).map(function (it) { return it.text; }).join(' ')).toLowerCase().indexOf(lq) >= 0; }) : [];
     groups.push(group('목표', goalHits, 'goal', function (g) {
       return '<button type="button" class="search-item" data-action="search-open" data-kind="goal" data-id="' + esc(g.id) + '"><span class="search-date">' + esc(goalCategoryLabel(g.category)) + '</span><span class="search-main"><strong>' + esc(g.title) + '</strong><small>' + esc(snippet(g.desc, 80)) + '</small></span></button>';
     }));
-    var ddayHits = (state.data.ddays || []).filter(function (d) { return (d.title + ' ' + d.desc + ' ' + d.date).toLowerCase().indexOf(lq) >= 0; });
+    var ddayHits = (!kind || kind === 'dday') && !f.tag && !f.mood && !f.hasPhoto && !f.hasAudio && !f.hasLoc ? (state.data.ddays || []).filter(function (d) { return (d.title + ' ' + d.desc + ' ' + d.date).toLowerCase().indexOf(lq) >= 0 && (!f.year || String(d.date || '').slice(0, 4) === f.year); }) : [];
     groups.push(group('디데이', ddayHits, 'dday', function (d) {
       return '<button type="button" class="search-item" data-action="search-open" data-kind="dday" data-id="' + esc(d.id) + '"><span class="search-date">' + esc(fmtKoDateShort(d.date)) + '</span><span class="search-main"><strong>' + esc(d.title) + '</strong><small>' + esc(snippet(d.desc, 80)) + '</small></span></button>';
     }));
     var found = groups.filter(Boolean).join('');
-    if (!found) return '<p class="search-hint">“‘' + esc(q) + '’에 해당하는 기록이 없어요.</p>';
-    return found;
+    if (!found) return filterBar + '<p class="search-hint">' + (q ? '“‘' + esc(q) + '’에 해당하는 기록이 없어요.' : '선택한 필터에 해당하는 기록이 없어요.') + '</p>';
+    return filterBar + found;
   }
   function renderSearchResults() {
     var el = document.getElementById('search-results');
@@ -7367,9 +8501,16 @@
    *     어떤 웹앱도 막을 수 없다 — 첫 터치 전까지는 브라우저가 가드를 건너뛸 수 있음)
    * ------------------------------------------------------------------- */
   var NAV_EXIT_WINDOW_MS = 2000;
+  var NAV_HOME_COOLDOWN_MS = 2000; /* v1.3.14: 홈에 도착한 직후 2초 동안은 실수로 누른 뒤로가기를 무시 */
   var NAV_EXIT_TOAST = '뒤로가기를 한 번 더 누르면 종료됩니다.';
   var NAV_MAX_APP_ENTRIES = 2; /* 가드 위에 둘 수 있는 앱 항목 최대 수(가드 포함 최대 3칸) */
-  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0, suppress: false, entries: 1 };
+  var nav = { seq: 0, currentId: 0, depth: 0, snaps: {}, started: false, exiting: false, lastBackAt: 0, suppress: false, entries: 1, homeArrivedAt: 0 };
+  function markHomeArrived() { nav.homeArrivedAt = Date.now(); nav.lastBackAt = 0; }
+  function homeCooldownRemaining() {
+    if (!nav.homeArrivedAt) return 0;
+    var left = NAV_HOME_COOLDOWN_MS - (Date.now() - nav.homeArrivedAt);
+    return left > 0 ? left : 0;
+  }
   function captureUiSnapshot() {
     var ui = state.ui;
     return JSON.parse(JSON.stringify({
@@ -7388,6 +8529,7 @@
     state.ui.modal = null;
     state.ui.search.open = false;
     var ov = document.getElementById('search-overlay'); if (ov) ov.hidden = true;
+    if (state.ui.view === 'home') markHomeArrived();
     renderModal();
     render();
     return true;
@@ -7466,17 +8608,24 @@
      · 2초 안에 다시 뒤로가기: nav.exiting = true, 재무장하지 않고 한 칸 더 물러나 브라우저/PWA 종료로 넘김
      · 2초가 지나면 다시 첫 뒤로가기로 취급 */
   function navBottomBack() {
-    if (nav.exiting) return;
+    if (nav.exiting) return 'exiting';
     var now = Date.now();
+    /* v1.3.14: 홈 도착 2초 쿨타임 — 도착 직후의 실수 뒤로가기는 무시하고 가드만 다시 무장 */
+    if (nav.homeArrivedAt && (now - nav.homeArrivedAt) < NAV_HOME_COOLDOWN_MS) {
+      navRearm();
+      return 'cooldown';
+    }
     if (nav.lastBackAt && (now - nav.lastBackAt) <= NAV_EXIT_WINDOW_MS) {
       nav.exiting = true;
       nav.lastBackAt = 0;
       try { history.back(); } catch (e) { /* noop */ }
-      return;
+      return 'exit';
     }
     nav.lastBackAt = now;
-    toast(NAV_EXIT_TOAST);
+    /* 토스트는 화면 위/가운데 고정(toast-root--top)이라 키보드·탭바·긴 화면에서도 놓치지 않는다 */
+    toast(NAV_EXIT_TOAST, 'info', { top: true, duration: NAV_EXIT_WINDOW_MS });
     navRearm();
+    return 'toast';
   }
   /* 지금 열려 있는 '하위 화면' 종류 — 일기/달력의 일기 상세·작성·수정, 메모·수필·편지, 일정·기념일 상세/작성/수정 */
   function navLayerKind() {
@@ -7505,6 +8654,7 @@
         var rf = state.ui.diary.returnFrom;
         if (rf && rf.snap) {
           /* '오늘은'의 다른 해 일기에서 돌아오기 — 쓰던 초안·보던 일기로 안전한 1단계 복귀(중첩 없음) */
+          try { if ((state.ui.diary.mode === 'edit' || state.ui.diary.mode === 'new') && state.ui.diary.draft) savePendingDraft(state.ui.diary.draft); } catch (eSv3) { /* noop */ }
           try { restoreUiSnapshot(rf.snap); } catch (e) { /* noop */ }
         } else {
           doDiaryCloseDirect();
@@ -7521,9 +8671,9 @@
         state.ui.settingsSection = '';
         render();
         moved = true;
-      } else if (v !== startTabValue()) {
-        /* 시작 탭이 아닌 탭·설정·원래 위드미 기록 → 시작 화면으로 한 번에 */
-        navigate(startTabValue());
+      } else if (v !== 'home') {
+        /* v1.3.14: 홈이 아닌 모든 탭(설정·원래 위드미 기록 포함) → 뒤로가기는 홈으로 */
+        navigate('home');
         moved = true;
       }
       if (moved) navSetLogicalDepth();
@@ -7548,6 +8698,9 @@
     if (state.ui.datePicker) { closeDatePicker(); navRearm(); return; }
     if (state.ui.lightbox) { state.ui.lightbox = null; render(); navRearm(); return; }
     if (state.ui.search.open) { closeSearch(); navRearm(); return; }
+    if (state.ui.recent && state.ui.recent.open) { state.ui.recent.open = false; render(); navRearm(); return; }
+    if (state.ui.home && state.ui.home.cardEdit) { state.ui.home.cardEdit = null; render(); navRearm(); return; }
+    if (state.ui.diary.daySheet) { state.ui.diary.daySheet = null; render(); navRearm(); return; }
     /* 2) v1.3.12: 논리적 상위 1단계 (되감기 없음) — 하위 화면 → 소속 탭 목록 → 설정 하위 → 시작 화면 */
     nav.exiting = false;
     if (navLogicalBack(true)) return;
@@ -7615,6 +8768,124 @@
   /* ---------------------------------------------------------------------
    * 23. 내비게이션 · 글씨 크기
    * ------------------------------------------------------------------- */
+  /* v1.3.14: 하단 탭 다시 누르기 — 홈: 맨 위로 · 일기: 목록↔사진 · 달력: 월간↔주간 · 일정: 분류 순환 · 메모: 폴더 순환 */
+  function reTapNav(view) {
+    var v = view || state.ui.view;
+    if (v === 'home') {
+      scrollCurrentToTop();
+      return 'home-top';
+    }
+    if (v === 'diary') {
+      var du = state.ui.diary;
+      du.mobileTab = du.mobileTab === 'photo' ? 'list' : 'photo';
+      render();
+      return du.mobileTab;
+    }
+    if (v === 'calendar') {
+      var dc = state.ui.diary;
+      dc.calView = dc.calView === 'week' ? 'month' : 'week';
+      dc.daySheet = null;
+      if (dc.calView === 'week' && !dc.weekAnchor) dc.weekAnchor = dc.calDate || todayISO();
+      render();
+      return dc.calView;
+    }
+    if (v === 'schedule') {
+      var sc = state.ui.schedule;
+      var ids = SCHEDULE_TABS.map(function (t) { return t[0]; });
+      var idx = ids.indexOf(sc.tab);
+      sc.tab = ids[(idx + 1) % ids.length];
+      sc.selectedType = null; sc.selectedId = null; sc.mode = 'none'; sc.draft = null; sc.query = '';
+      render();
+      return sc.tab;
+    }
+    if (v === 'essay') {
+      var es = state.ui.essay;
+      var filters = ['all'].concat(memoFolders().map(function (f) { return f.id; }));
+      if (filters.indexOf(MISC_FOLDER_ID) < 0) filters.push(MISC_FOLDER_ID);
+      var fi = filters.indexOf(es.filter || 'all');
+      es.filter = filters[(fi + 1) % filters.length];
+      es.mode = 'none'; es.draft = null; es.selectedType = null; es.selectedId = null;
+      render();
+      return es.filter;
+    }
+    return false;
+  }
+  /* v1.3.14: 스크롤 위치 기억·복원 + 맨 위로(↑) 버튼 */
+  function scrollKeyId(el) {
+    if (!el || !el.dataset) return '';
+    return (state.ui.view || '') + ':' + (el.dataset.scrollKey || '');
+  }
+  function rememberScrollPos(el) {
+    if (!el || !el.dataset || !el.dataset.scrollKey) return;
+    var key = scrollKeyId(el);
+    if (!key) return;
+    if (!state.ui.scrollPos) state.ui.scrollPos = {};
+    state.ui.scrollPos[key] = el.scrollTop || 0;
+    state.ui.lastScroller = el;
+  }
+  function applySavedScrollPos(el) {
+    if (!el || !el.dataset || !el.dataset.scrollKey) return;
+    var key = scrollKeyId(el);
+    var pos = state.ui.scrollPos && state.ui.scrollPos[key];
+    if (typeof pos === 'number' && pos > 0) { el.scrollTop = pos; }
+  }
+  function currentScrollHost() {
+    var v = state.ui && state.ui.view;
+    var root = document.getElementById('view-root');
+    if (v === 'diary' && state.ui.diary.mobileTab === 'photo') {
+      var ph = document.querySelector ? document.querySelector('.pane-photos') : null;
+      if (ph) return ph;
+    }
+    if (v === 'diary') {
+      var lst = document.getElementById('diary-list-body');
+      if (lst) return lst;
+    }
+    if (v === 'calendar') {
+      var cm = document.querySelector ? document.querySelector('#view-root [data-scroll-key="calendar-main"]') : null;
+      if (cm) return cm;
+    }
+    if (v === 'essay') {
+      var ms = document.querySelector ? document.querySelector('.memo-list-results') : null;
+      if (ms) return ms;
+    }
+    return root || (document.scrollingElement || document.body || null);
+  }
+  /* 화면의 '지금 스크롤되는 곳'을 중심으로 맨 위로 — 홈은 view-root(또는 문서)도 함께 */
+  function scrollCurrentToTop() {
+    var targets = [];
+    var ls = state.ui.lastScroller;
+    if (ls && ls.scrollTop > 0) targets.push(ls);
+    var host = currentScrollHost();
+    if (host && targets.indexOf(host) < 0) targets.push(host);
+    if (state.ui.view === 'home') {
+      var root = document.getElementById('view-root');
+      if (root && targets.indexOf(root) < 0 && root.scrollTop > 0) targets.push(root);
+      var se = document.scrollingElement || document.documentElement;
+      if (se && targets.indexOf(se) < 0 && (se.scrollTop || 0) > 0) targets.push(se);
+    }
+    targets.forEach(function (el) {
+      try { if (typeof el.scrollTo === 'function') el.scrollTo({ top: 0, behavior: 'smooth' }); else el.scrollTop = 0; }
+      catch (e) { el.scrollTop = 0; }
+    });
+    state.ui.lastScroller = null;
+    try { updateScrollTopBtn(); } catch (e2) { /* noop */ }
+    return targets.length;
+  }
+  function updateScrollTopBtn() {
+    var btn = document.getElementById('scroll-top-btn');
+    if (!btn) return false;
+    var y = 0;
+    var ls = state.ui.lastScroller;
+    if (ls && ls.scrollTop) y = Math.max(y, ls.scrollTop);
+    var host = currentScrollHost();
+    if (host && host.scrollTop) y = Math.max(y, host.scrollTop);
+    var se = document.scrollingElement || document.documentElement;
+    if (se && se.scrollTop && state.ui.view === 'home') y = Math.max(y, se.scrollTop);
+    var show = y > 220;
+    if (btn.hidden === show) btn.hidden = !show;
+    if (btn.classList) btn.classList.toggle('is-visible', show);
+    return show;
+  }
   function navigate(view) {
     if (NAV_VIEWS.indexOf(view) < 0) return;
     if (view === 'letters') view = 'essay';
@@ -7624,10 +8895,14 @@
       (cur === 'schedule' && state.ui.schedule.mode !== 'none');
     var changed = (cur !== view) || hadLayer;
     if (changed) navMarkCurrent();
-    if ((cur === 'diary' || cur === 'calendar') && view !== cur) { state.ui.diary.mode = 'none'; state.ui.diary.draft = null; state.ui.diary.editorOpen = false; state.ui.diary.returnFrom = null; }
+    if ((cur === 'diary' || cur === 'calendar') && view !== cur) {
+      if ((state.ui.diary.mode === 'edit' || state.ui.diary.mode === 'new') && state.ui.diary.draft) { try { syncRichDraftFromDom(); savePendingDraft(state.ui.diary.draft); } catch (eNavSv) { /* noop */ } }
+      state.ui.diary.mode = 'none'; state.ui.diary.draft = null; state.ui.diary.editorOpen = false; state.ui.diary.returnFrom = null; state.ui.diary.daySheet = null; state.ui.diary.fromHome = false;
+    }
     if ((cur === 'essay' || cur === 'letters') && view !== 'essay') { state.ui.essay.mode = 'none'; state.ui.essay.draft = null; state.ui.essay.selectedType = null; }
     if (cur === 'schedule' && view !== 'schedule') { state.ui.schedule.mode = 'none'; state.ui.schedule.draft = null; }
     if (view !== 'settings') state.ui.settingsSection = '';
+    if (view !== 'calendar') state.ui.diary.daySheet = null;
     state.ui.view = view;
     if (view === 'essay') {
       /* 메뉴로 손가는 대로에 들어오면 전체 폴더로 */
@@ -7635,6 +8910,7 @@
       state.ui.essay.mode = 'none'; state.ui.essay.draft = null; state.ui.essay.selectedType = null; state.ui.essay.selectedId = null;
     }
     if (changed) navPush('view'); else navReplace('view');
+    if (view === 'home') markHomeArrived();
     render();
     var root = document.getElementById('view-root');
     if (root && typeof root.scrollTo === 'function') { try { root.scrollTo(0, 0); } catch (e) { /* noop */ } }
@@ -7684,9 +8960,34 @@
       case 'dp-today': datePickerPick(todayISO()); break;
       case 'open-changelog': openChangelog(); break;
       /* --- 내비게이션 · 검색 · 잠금 --- */
-      case 'nav': navigate(ds.view); break;
+      case 'nav': {
+        var nv = ds.view;
+        if (nv === state.ui.view && !navLayerKind() && !state.ui.settingsSection) {
+          if (reTapNav(nv) !== false) break;
+        }
+        navigate(nv);
+        break;
+      }
       case 'open-search': openSearch(); break;
       case 'close-search': closeSearch(); break;
+      case 'search-filter': {
+        var sf = state.ui.search;
+        var sk = ds.kind, sv = ds.value || '';
+        if (sk === 'tag') sf.tag = (sf.tag === sv) ? '' : sv;
+        else if (sk === 'mood') sf.mood = (sf.mood === sv) ? '' : sv;
+        else if (sk === 'hasPhoto') sf.hasPhoto = !sf.hasPhoto;
+        else if (sk === 'hasAudio') sf.hasAudio = !sf.hasAudio;
+        else if (sk === 'hasLoc') sf.hasLoc = !sf.hasLoc;
+        else if (sk === 'kind') sf.kind = (sf.kind === sv) ? '' : sv;
+        renderSearchResults();
+        break;
+      }
+      case 'search-filter-clear': {
+        var sf0 = state.ui.search;
+        sf0.tag = ''; sf0.mood = ''; sf0.hasPhoto = false; sf0.hasAudio = false; sf0.hasLoc = false; sf0.kind = ''; sf0.year = '';
+        renderSearchResults();
+        break;
+      }
       case 'search-term': {
         var inp = document.getElementById('global-search-input');
         if (inp) inp.value = ds.q || '';
@@ -7763,6 +9064,136 @@
 
       /* --- 오늘 일기 쓰기 (FAB · 알림 · 홈) --- */
       case 'write-today': openWriteToday(); break;
+      case 'scroll-top': scrollCurrentToTop(); break;
+      case 'recent-open': openRecentSwitcher(); break;
+      case 'recent-close': closeRecentSwitcher(); break;
+      case 'recent-switch': recentSwitch(ds.kind, ds.id); break;
+      /* --- v1.3.14 홈: 명언 · 자유 카드 · 홈 화면 구성 --- */
+      case 'home-quote-shuffle': {
+        var ql = homeQuotes();
+        if (!ql.length) { toast('명언이 없어요. ✎로 추가해 보세요.'); break; }
+        var curQ = homeQuoteCurrent();
+        var ci = curQ ? ql.indexOf(curQ) : 0;
+        state.ui.home.quoteIdx = (ci + 1 + ql.length) % ql.length;
+        if (ql.length === 1) state.ui.home.quoteIdx = 0;
+        render();
+        break;
+      }
+      case 'home-free-shuffle': {
+        var fcid = ds.type === 'free2' ? 'free2' : 'free1';
+        var fc = homeFreeCard(fcid);
+        if (!fc || !fc.items || fc.items.length < 2) { if (!fc || !fc.items || !fc.items.length) toast('아직 적어 둔 문장이 없어요.'); break; }
+        if (!state.ui.home.freeIdx) state.ui.home.freeIdx = { free1: 0, free2: 0 };
+        state.ui.home.freeIdx[fcid] = (((state.ui.home.freeIdx[fcid] || 0) + 1) % fc.items.length);
+        render();
+        break;
+      }
+      case 'home-card-edit': {
+        var ctype = ds.type === 'free1' || ds.type === 'free2' ? ds.type : 'quotes';
+        state.ui.home.cardEdit = { type: ctype };
+        render();
+        break;
+      }
+      case 'home-card-edit-close': state.ui.home.cardEdit = null; render(); break;
+      case 'home-card-add': {
+        var atype = ds.type === 'free1' || ds.type === 'free2' ? ds.type : 'quotes';
+        var tinp = document.getElementById('home-card-new-text');
+        var atxt = tinp ? String(tinp.value || '').trim().slice(0, atype === 'quotes' ? 300 : 400) : '';
+        if (!atxt) { toast('문장을 입력해 주세요.', 'error'); break; }
+        if (atype === 'quotes') {
+          var ainp = document.getElementById('home-card-new-author');
+          var aut = ainp ? String(ainp.value || '').trim().slice(0, 60) : '';
+          if (!Array.isArray(state.data.quotes)) state.data.quotes = defaultQuotes();
+          state.data.quotes.push({ id: newId('q'), text: atxt, author: aut });
+          state.ui.home.quoteIdx = state.data.quotes.length - 1;
+          if (tinp) tinp.value = '';
+          if (ainp) ainp.value = '';
+          saveData(); toast('명언을 추가했어요.');
+        } else {
+          var fcard = homeFreeCard(atype);
+          if (!fcard) break;
+          fcard.items.push({ id: newId(atype), text: atxt });
+          state.ui.home.freeIdx = state.ui.home.freeIdx || {};
+          state.ui.home.freeIdx[atype] = fcard.items.length - 1;
+          if (tinp) tinp.value = '';
+          saveData(); toast('문장을 추가했어요.');
+        }
+        render();
+        break;
+      }
+      case 'home-card-item-edit': {
+        var etype = ds.type === 'free1' || ds.type === 'free2' ? ds.type : 'quotes';
+        var eid = ds.id;
+        var curItem = etype === 'quotes' ? findQuote(eid) : findFreeItem(etype, eid);
+        if (!curItem) break;
+        (function (it, tp, iid) {
+          openModal({
+            title: tp === 'quotes' ? '명언 수정' : '문장 수정', body: '<p>내용을 고쳐 주세요.</p>',
+            input: { value: it.text, placeholder: '문장', maxLength: tp === 'quotes' ? 300 : 400 },
+            buttons: [{ label: '취소', value: 'cancel' }, { label: '저장', value: 'ok', kind: 'primary' }]
+          }).then(function (v) {
+            if (v == null || v === 'cancel') return;
+            var nt = String(v).trim().slice(0, tp === 'quotes' ? 300 : 400);
+            if (!nt) return;
+            var target = tp === 'quotes' ? findQuote(iid) : findFreeItem(tp, iid);
+            if (!target) return;
+            target.text = nt;
+            saveData(); toast('고쳤어요.'); render();
+          });
+        })(curItem, etype, eid);
+        break;
+      }
+      case 'home-card-item-delete': {
+        var dtype = ds.type === 'free1' || ds.type === 'free2' ? ds.type : 'quotes';
+        var did = ds.id;
+        if (dtype === 'quotes') {
+          state.data.quotes = homeQuotes().filter(function (q) { return q.id !== did; });
+          state.ui.home.quoteIdx = null;
+        } else {
+          var dcard = homeFreeCard(dtype);
+          if (dcard) {
+            dcard.items = dcard.items.filter(function (it) { return it.id !== did; });
+            if (state.ui.home.freeIdx) state.ui.home.freeIdx[dtype] = 0;
+          }
+        }
+        saveData(); toast('삭제했어요.'); render();
+        break;
+      }
+      case 'home-card-reset': {
+        state.data.quotes = defaultQuotes();
+        state.ui.home.quoteIdx = null;
+        saveData(); toast('기본 명언으로 되돌렸어요.'); render();
+        break;
+      }
+      case 'home-card-move': {
+        var lay = homeLayout();
+        var mcard = ds.card, mdir = ds.dir === 'down' ? 1 : -1;
+        var mi = lay.order.indexOf(mcard);
+        var mj = mi + mdir;
+        if (mi >= 0 && mj >= 0 && mj < lay.order.length) {
+          var tmpC = lay.order[mi]; lay.order[mi] = lay.order[mj]; lay.order[mj] = tmpC;
+          saveHomeLayout(lay);
+          render();
+        }
+        break;
+      }
+      case 'home-card-visible-toggle': {
+        var lay2 = homeLayout();
+        var hcard = ds.card;
+        if (HOME_CARD_IDS.indexOf(hcard) >= 0) {
+          if (lay2.hidden[hcard]) delete lay2.hidden[hcard]; else lay2.hidden[hcard] = true;
+          saveHomeLayout(lay2);
+          render();
+        }
+        break;
+      }
+      case 'draft-resume': resumePendingDraft(); break;
+      case 'draft-discard': {
+        confirmDialog('임시저장 초안 버리기', '임시저장한 초안을 버릴까요? 버린 초안은 되돌릴 수 없어요.', '버리기', true).then(function (ok) {
+          if (ok) discardPendingDraft();
+        });
+        break;
+      }
 
       /* --- 화면 테마 (라이트 종이색 / 다크 검정) --- */
       case 'theme-toggle': {
@@ -7843,6 +9274,8 @@
         navMarkCurrent();
         state.ui.view = 'diary'; state.ui.diary.query = ''; state.ui.diary.mobileTab = 'list';
         openDiaryEntry(dHome.id, true);
+        /* v1.3.14: 홈 '다시 꺼낸 하루'에서 열었으면 시작 화면 설정과 무관하게 뒤로가기 → 홈 */
+        state.ui.diary.fromHome = true;
         break;
       }
       case 'open-essay-from-home': {
@@ -7891,6 +9324,10 @@
           calStep(step);
           break;
         }
+        /* v1.3.14: 목록 보기 방식(월/년)에 맞춰 화살표 이동 */
+        if (state.ui.view === 'diary' && du.mobileTab !== 'photo') {
+          if (diaryListShift(step) !== '') break;
+        }
         var ym = (du.month || todayISO().slice(0, 7)).split('-');
         var y2 = parseInt(ym[0], 10), m2 = parseInt(ym[1], 10);
         m2 += step;
@@ -7911,14 +9348,25 @@
         break;
       }
       case 'diary-tab': state.ui.diary.mobileTab = (ds.tab === 'photo') ? 'photo' : 'list'; render(); break;
-      case 'diary-photo-scope': state.ui.diary.photoScope = ds.scope === 'all' ? 'all' : 'year'; render(); break;
+      case 'diary-photo-scope': {
+        var psc = ds.scope;
+        state.ui.diary.photoScope = (psc === 'all' || psc === 'allphotos' || psc === 'years') ? psc : 'year';
+        render();
+        break;
+      }
       case 'diary-photo-view': state.ui.diary.photoView = ds.view === 'feed' ? 'feed' : 'grid'; render(); break;
       case 'diary-photo-size': state.ui.diary.photoSize = (ds.size === 'sm' || ds.size === 'lg') ? ds.size : 'md'; render(); break;
       case 'feed-prev': feedStep(ds.id, -1); break;
       case 'feed-next': feedStep(ds.id, 1); break;
       case 'feel-stats': openFeelStats(); break;
       case 'print-pdf': doPrintPdf(ds.scope || state.ui.print.scope || 'all'); break;
-      case 'diary-cal-select': selectDiaryDate(ds.date); break;
+      case 'diary-cal-select': {
+        /* v1.3.14: 월간 달력은 날짜 바텀시트, 주간 달력은 선택만 */
+        if (state.ui.diary.calView === 'week') selectDiaryDate(ds.date);
+        else openCalDaySheet(ds.date);
+        break;
+      }
+      case 'cal-sheet-close': closeCalDaySheet(); break;
       case 'diary-cal-entry': {
         var uiCe = state.ui.diary;
         navMarkCurrent();
@@ -7940,6 +9388,7 @@
         var validPreset = false;
         for (var pi = 0; pi < DIARY_FILTERS.length; pi++) if (DIARY_FILTERS[pi][0] === ds.preset) validPreset = true;
         uiP.listMode = validPreset ? ds.preset : 'month';
+        if (uiP.listMode === 'thisYear') uiP.listYear = todayISO().slice(0, 4);
         render();
         break;
       }
@@ -8221,9 +9670,19 @@
       case 'rt-undo': rtUndo(); break;
       case 'rt-redo': rtRedo(); break;
       case 'rt-format-toggle': rtToggleFormat(); break;
+      case 'rt-tb-mode': rtCycleTbMode(ds.mode || ''); break;
       case 'rt-code': rtWrapCode(); break;
       case 'rt-quote': rtToggleBlockquote(); break;
+      case 'rt-quote-block': rtInsertQuoteBlock(); break;
       case 'rt-link': rtLinkInsert(); break;
+      case 'rt-select-all': rtSelectAll(); break;
+      case 'rt-cut': rtCut(); break;
+      case 'rt-copy': rtCopy(); break;
+      case 'rt-paste': rtPaste(); break;
+      case 'rt-move-block': rtMoveCurrentBlock(ds.dir === 'down' ? 'down' : 'up'); break;
+      case 'rt-move-caret': rtMoveCaret(ds.dir === 'right' ? 'right' : 'left'); break;
+      case 'rt-block-top': rtMoveCurrentBlock('top'); break;
+      case 'rt-block-bottom': rtMoveCurrentBlock('bottom'); break;
       case 'rt-photo-remove': rtPhotoRemove(ds.photoId || ds.id); break;
       case 'rt-cmd': rtExec(ds.cmd, null); break;
       case 'rt-record': if (state.ui.rec.state === 'idle') rtRecordStart(); else rtRecordStop(); break;
@@ -8361,6 +9820,18 @@
         break;
       }
       case 'diary-filter': state.ui.diary.onlyWithDiary = !!el.checked; render(); break;
+      case 'search-year': state.ui.search.year = el.value || ''; renderSearchResults(); break;
+      case 'home-free-title': {
+        var ftp = el.dataset.type === 'free2' ? 'free2' : 'free1';
+        var ftc = homeFreeCard(ftp);
+        if (!ftc) break;
+        var ntitle = str(el.value).trim().slice(0, 40) || FREE_CARD_DEFAULT_TITLES[ftp];
+        ftc.title = ntitle;
+        saveData();
+        toast('카드 제목을 ‘' + ntitle + '’(으)로 바꿨어요.');
+        render();
+        break;
+      }
       case 'area-label': {
         var ali = parseInt(el.dataset.idx, 10);
         if (isNaN(ali) || ali < 0 || ali > 2) break;
@@ -8504,6 +9975,16 @@
     }
   }
 
+  var diaryAutosaveTimer = null;
+  function queueDiaryDraftAutosave() {
+    var du = state.ui.diary;
+    if (!du || !du.draft || (du.mode !== 'edit' && du.mode !== 'new')) return;
+    if (diaryAutosaveTimer) { try { clearTimeout(diaryAutosaveTimer); } catch (e0) { /* noop */ } }
+    diaryAutosaveTimer = setTimeout(function () {
+      diaryAutosaveTimer = null;
+      try { syncRichDraftFromDom(); if (state.ui.diary.draft) savePendingDraft(state.ui.diary.draft); } catch (e1) { /* noop */ }
+    }, 700);
+  }
   function handleInput(el, ev) {
     var kind = el.dataset.input;
     /* v1.3.8: 날짜 한 줄 입력 — 타이핑 중 자동 하이픈 + 유효한 날짜면 바로 반영 */
@@ -8521,11 +10002,13 @@
         else d[f] = el.value;
         if (f === 'feel') refreshFeelToggleText();
         if (f === 'date') refreshDiaryEditExtras();  /* 날짜 변경 → 아래 '오늘은' 즉시 갱신 */
+        if (currentRichKind() === 'diary') queueDiaryDraftAutosave();
         break;
       }
       case 'rt-editor': {
         syncRichDraftFromDom();
         richPushHistory();
+        if (currentRichKind() === 'diary') queueDiaryDraftAutosave();
         break;
       }
       case 'goal-field': {
@@ -8613,7 +10096,79 @@
     });
   }
 
+  /* v1.3.14: 보기(읽기) 화면 본문 더블탭 → 수정 모드 (사진·라이트박스·버튼·링크는 제외) */
+  function readDblTapAllowed(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (!target.closest('.read-content')) return false;
+    if (state.ui.view !== 'diary' || state.ui.diary.mode !== 'read') return false;
+    if (state.ui.lightbox) return false;
+    if (target.closest('img, figure, .rt-photo-block, .rt-photo, .rt-photo-del, .read-photo, .read-photos, button, a, audio, video, input, textarea, select, [data-action], #lightbox-root')) return false;
+    return true;
+  }
+  function handleReadDoubleTapEvent(ev) {
+    var t = ev && ev.target;
+    if (!readDblTapAllowed(t)) { state.ui.lastReadTap = null; return false; }
+    var now = Date.now();
+    var last = state.ui.lastReadTap;
+    if (last && (now - last.t) <= 340 && last.el && (t === last.el || (last.el.contains && last.el.contains(t)) || (t.contains && t.contains(last.el)))) {
+      state.ui.lastReadTap = null;
+      handleAction('diary-edit', { dataset: {} }, ev);
+      return true;
+    }
+    state.ui.lastReadTap = { t: now, el: t };
+    return false;
+  }
+  var rtPhotoPress = null;
+  function bindRichPhotoDrag() {
+    document.addEventListener('pointerdown', function (ev) {
+      if (!ev || !ev.target || typeof ev.target.closest !== 'function') return;
+      var v = state.ui.view;
+      if (v !== 'diary' && v !== 'calendar' && v !== 'essay') return;
+      var fig = ev.target.closest('#rt-editor figure.rt-photo-block');
+      if (!fig) return;
+      if (ev.target.closest('.rt-photo-del') || ev.target.closest('.rt-photo-cap')) return;
+      var pid = fig.getAttribute ? fig.getAttribute('data-photo-id') : '';
+      if (!pid) return;
+      var startX = ev.clientX, startY = ev.clientY;
+      var isHandle = !!ev.target.closest('.rt-photo-drag');
+      if (isHandle) {
+        if (ev.cancelable && typeof ev.preventDefault === 'function') { try { ev.preventDefault(); } catch (eH) { /* noop */ } }
+        rtPhotoBeginDrag(pid);
+        return;
+      }
+      if (rtPhotoPress) { try { clearTimeout(rtPhotoPress.t); } catch (eT) { /* noop */ } }
+      rtPhotoPress = { pid: pid, x: startX, y: startY, t: setTimeout(function () { rtPhotoPress = null; rtPhotoBeginDrag(pid); }, RT_DRAG_DELAY_MS) };
+    }, { passive: false });
+    document.addEventListener('pointermove', function (ev) {
+      if (rtPhotoPress) {
+        if (Math.abs(ev.clientX - rtPhotoPress.x) > 8 || Math.abs(ev.clientY - rtPhotoPress.y) > 8) {
+          try { clearTimeout(rtPhotoPress.t); } catch (eT2) { /* noop */ }
+          rtPhotoPress = null;
+        }
+        return;
+      }
+      if (!(state.ui.rich && state.ui.rich.dragPhoto)) return;
+      if (ev.cancelable && typeof ev.preventDefault === 'function') { try { ev.preventDefault(); } catch (eM) { /* noop */ } }
+      rtPhotoDragToPoint(ev.clientX, ev.clientY);
+    }, { passive: false });
+    var endPress = function () {
+      if (rtPhotoPress) { try { clearTimeout(rtPhotoPress.t); } catch (eT3) { /* noop */ } rtPhotoPress = null; }
+      if (state.ui.rich && state.ui.rich.dragPhoto) rtPhotoEndDrag();
+    };
+    document.addEventListener('pointerup', endPress, { passive: true });
+    document.addEventListener('pointercancel', endPress, { passive: true });
+    document.addEventListener('touchmove', function (ev) {
+      if (state.ui.rich && state.ui.rich.dragPhoto && ev.cancelable && typeof ev.preventDefault === 'function') { try { ev.preventDefault(); } catch (eTM) { /* noop */ } }
+    }, { passive: false });
+  }
   function bindEvents() {
+    document.addEventListener('click', function (ev) {
+      try { if (handleReadDoubleTapEvent(ev)) return; } catch (eDbl) { /* noop */ }
+    });
+    document.addEventListener('dblclick', function (ev) {
+      if (readDblTapAllowed(ev && ev.target)) { state.ui.lastReadTap = null; handleAction('diary-edit', { dataset: {} }, ev); }
+    });
+    bindRichPhotoDrag();
     document.addEventListener('click', function (ev) {
       /* v1.3.12: 파일 선택·색상처럼 label로 감싼 툴바 버튼도 누르는 순간 이름 토스트 */
       var lb = ev.target && ev.target.closest ? ev.target.closest('.rt-toolbar label.rt-btn[data-toast], #rt-bottom-bar label.rt-btn[data-toast]') : null;
@@ -8695,7 +10250,9 @@
       if (!st || !st.dataset) return;
       if (st.dataset.calCarousel) handleCalCarouselScroll(st);
       else if (st.dataset.feedCarousel) handleFeedScroll(st);
+      if (st.dataset.scrollKey) { rememberScrollPos(st); try { updateScrollTopBtn(); } catch (eSct) { /* noop */ } }
     }, true);
+    window.addEventListener('scroll', function () { try { updateScrollTopBtn(); } catch (eSct2) { /* noop */ } }, { passive: true });
     /* v1.3.10: 직접 잡고 끄는 스크롤바 — 드래그(pointer) · 스크롤 · 입력 · 리사이즈 동기화 */
     document.addEventListener('scroll', cscrollOnScroll, true);
     document.addEventListener('input', cscrollOnInput, true);
@@ -8718,16 +10275,29 @@
      * v1.3.11: 주간 보기는 안쪽 세로 스크롤 격자 때문에 네이티브 가로 스크롤이 막히므로
      * calTouchStart/calTouchEnd가 직접 받아 이전 주/다음 주 슬라이드로 넘긴다(touch-action: pan-y). */
     document.addEventListener('touchstart', calTouchStart, { passive: true });
-    document.addEventListener('touchmove', calTouchMove, { passive: true });
+    document.addEventListener('touchmove', calTouchMove, { passive: false });
     document.addEventListener('touchend', calTouchEnd, { passive: true });
     document.addEventListener('touchcancel', calTouchEnd, { passive: true });
     window.addEventListener('afterprint', afterPrintCleanup);
+    window.addEventListener('pagehide', function () {
+      try {
+        var duPh = state.ui.diary;
+        if ((duPh.mode === 'edit' || duPh.mode === 'new') && duPh.draft) { syncRichDraftFromDom(); savePendingDraft(duPh.draft); }
+      } catch (ePh) { /* noop */ }
+    });
     window.addEventListener('popstate', handlePopState);
     /* v1.3.9: 첫 사용자 제스처 때 가드 위에 현재 항목이 없으면 한 번 재무장(Chrome Back Button Intervention 대응) */
     document.addEventListener('pointerdown', navOnUserGesture, { passive: true, capture: true });
     document.addEventListener('keydown', navOnUserGesture, true);
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') { state.ui.hiddenAt = Date.now(); return; }
+      if (document.visibilityState === 'hidden') {
+        state.ui.hiddenAt = Date.now();
+        try {
+          var duSv = state.ui.diary;
+          if ((duSv.mode === 'edit' || duSv.mode === 'new') && duSv.draft) { syncRichDraftFromDom(); savePendingDraft(duSv.draft); }
+        } catch (eHid) { /* noop */ }
+        return;
+      }
       var hiddenAt = state.ui.hiddenAt || 0;
       if (state.settings.lockEnabled && !state.ui.locked && state.ui.lock.flow !== 'setup' && state.ui.lock.flow !== 'unlock') {
         var mode = state.settings.autoLock || '1';
@@ -8797,6 +10367,7 @@
       state.ui.locked = true;
       state.ui.lock = { visible: true, flow: 'unlock', kind: state.settings.lockType || 'pin', step: 1, first: '', buffer: '', message: '', failed: false, verifying: false };
     }
+    if (state.ui.view === 'home') markHomeArrived();
     render();
     updateLockScreen();
     scheduleReminder();
@@ -8925,7 +10496,24 @@
       NAV_MAX_APP_ENTRIES: NAV_MAX_APP_ENTRIES,
       calTouchMove: calTouchMove, calWeekIsWeek: calWeekIsWeek, calWeekSlides: calWeekSlides, calWeekSlideTransform: calWeekSlideTransform, calWeekSlideCommit: calWeekSlideCommit, calWeekSlideFinish: calWeekSlideFinish,
       CAL_WEEK_SLIDE_MS: CAL_WEEK_SLIDE_MS, CAL_WEEK_SLIDE_EASE: CAL_WEEK_SLIDE_EASE, CAL_WEEK_COMMIT_RATIO: CAL_WEEK_COMMIT_RATIO, CAL_WEEK_COMMIT_MIN: CAL_WEEK_COMMIT_MIN, CAL_WEEK_FLICK_V: CAL_WEEK_FLICK_V, CAL_WEEK_AXIS_MIN: CAL_WEEK_AXIS_MIN,
-      RICH_BLOCK_TAGS: RICH_BLOCK_TAGS, rtCaretRangeInEditor: rtCaretRangeInEditor, rtClosestBlock: rtClosestBlock, rtInsertAtRange: rtInsertAtRange, rtSetCaretInside: rtSetCaretInside, rtSetCaretAfterNode: rtSetCaretAfterNode, restoreRichSelection: restoreRichSelection
+      RICH_BLOCK_TAGS: RICH_BLOCK_TAGS, rtCaretRangeInEditor: rtCaretRangeInEditor, rtClosestBlock: rtClosestBlock, rtInsertAtRange: rtInsertAtRange, rtSetCaretInside: rtSetCaretInside, rtSetCaretAfterNode: rtSetCaretAfterNode, restoreRichSelection: restoreRichSelection,
+      /* v1.3.14 진단용 */
+      DEFAULT_QUOTES: DEFAULT_QUOTES, FREE_CARD_IDS: FREE_CARD_IDS, HOME_CARD_IDS: HOME_CARD_IDS, HOME_LAYOUT_DEFAULT: HOME_LAYOUT_DEFAULT, homeLayout: homeLayout, saveHomeLayout: saveHomeLayout, homeCardVisible: homeCardVisible, homeCardTitle: homeCardTitle,
+      defaultQuotes: defaultQuotes, defaultFreeCards: defaultFreeCards, normalizeQuotes: normalizeQuotes, normalizeFreeCards: normalizeFreeCards,
+      homeQuotes: homeQuotes, homeQuoteCurrent: homeQuoteCurrent, homeFreeCard: homeFreeCard, homeFreeCurrent: homeFreeCurrent, homeQuotesCardHtml: homeQuotesCardHtml, homeFreeCardHtml: homeFreeCardHtml, homeCardEditOverlayHtml: homeCardEditOverlayHtml, homeDdaySectionHtml: homeDdaySectionHtml,
+      readPendingDraft: readPendingDraft, writePendingDraft: writePendingDraft, hasPendingDraft: hasPendingDraft, diaryDraftDirty: diaryDraftDirty, savePendingDraft: savePendingDraft, clearPendingDraft: clearPendingDraft, pendingDraftBannerHtml: pendingDraftBannerHtml, resumePendingDraft: resumePendingDraft, discardPendingDraft: discardPendingDraft, PENDING_DRAFT_KEY: PENDING_DRAFT_KEY, queueDiaryDraftAutosave: queueDiaryDraftAutosave,
+      calWeekCellHeight: calWeekCellHeight, openCalDaySheet: openCalDaySheet, closeCalDaySheet: closeCalDaySheet, calDaySheetHtml: calDaySheetHtml, diaryListPeriodLabel: diaryListPeriodLabel, diaryListShift: diaryListShift, scrollDiaryListToDate: scrollDiaryListToDate,
+      diaryAllPhotoGroups: diaryAllPhotoGroups, diaryPhotoYearList: diaryPhotoYearList, photoGroupsHtml: photoGroupsHtml,
+      searchFacets: searchFacets, searchFilterActive: searchFilterActive, searchFilterBarHtml: searchFilterBarHtml,
+      reTapNav: reTapNav, markHomeArrived: markHomeArrived, homeCooldownRemaining: homeCooldownRemaining, NAV_HOME_COOLDOWN_MS: NAV_HOME_COOLDOWN_MS,
+      rememberScrollPos: rememberScrollPos, applySavedScrollPos: applySavedScrollPos, scrollKeyId: scrollKeyId, scrollCurrentToTop: scrollCurrentToTop, updateScrollTopBtn: updateScrollTopBtn, currentScrollHost: currentScrollHost,
+      rtTbMode: rtTbMode, rtCycleTbMode: rtCycleTbMode, RT_TB_MODES: RT_TB_MODES, rtQuoteBlockHtml: rtQuoteBlockHtml, rtInsertQuoteBlock: rtInsertQuoteBlock,
+      rtSelectAll: rtSelectAll, rtCopy: rtCopy, rtCut: rtCut, rtPaste: rtPaste, rtPasteInsert: rtPasteInsert, rtCopyText: rtCopyText, rtMoveCurrentBlock: rtMoveCurrentBlock, rtMoveCaret: rtMoveCaret,
+      rtPhotoBeginDrag: rtPhotoBeginDrag, rtPhotoDragToPoint: rtPhotoDragToPoint, rtPhotoEndDrag: rtPhotoEndDrag, rtReorderPhotoByDirection: rtReorderPhotoByDirection, rtPhotoFigureById: rtPhotoFigureById, RT_DRAG_DELAY_MS: RT_DRAG_DELAY_MS,
+      readDblTapAllowed: readDblTapAllowed, handleReadDoubleTapEvent: handleReadDoubleTapEvent,
+      pushRecent: pushRecent, openRecentSwitcher: openRecentSwitcher, closeRecentSwitcher: closeRecentSwitcher, recentSwitcherHtml: recentSwitcherHtml, recentSwitch: recentSwitch,
+      settingsHomeCardHtml: settingsHomeCardHtml, settingsSectionCardHtml: settingsSectionCardHtml, settingsRowHtml: settingsRowHtml, settingsGroupHtml: settingsGroupHtml,
+      settingsThemeCardHtml: settingsThemeCardHtml, settingsStartCardHtml: settingsStartCardHtml, settingsFontCardHtml: settingsFontCardHtml, settingsAreasCardHtml: settingsAreasCardHtml, settingsHolidaysCardHtml: settingsHolidaysCardHtml, settingsRemindCardHtml: settingsRemindCardHtml, settingsLockCardHtml: settingsLockCardHtml, settingsChangelogCardHtml: settingsChangelogCardHtml, settingsAboutCardHtml: settingsAboutCardHtml
     };
   }
 

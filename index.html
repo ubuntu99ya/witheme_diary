@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>위드미일기장</title>
-  <meta name="description" content="위드미일기장(WithMe) PWA v1.3.13 — 그날의 일기(리치 텍스트·사진·녹음·위치·태그), 달력(월간·주간·기분 통계), 일정(목표·월계획·디데이·기념일·최신 공휴일), 메모, 설정 데이터 메뉴, 기간 지정 PDF 내보내기, 암호화 백업, 글씨체 웹폰트 4종(일기·글 본문에만), 다크 테마를 한곳에.">
+  <meta name="description" content="위드미일기장(WithMe) PWA v1.3.14 — 그날의 일기(리치 텍스트·사진·녹음·위치·태그), 달력(월간·주간·기분 통계), 일정(목표·월계획·디데이·기념일·최신 공휴일), 메모, 설정 데이터 메뉴, 기간 지정 PDF 내보내기, 암호화 백업, 글씨체 웹폰트 4종(일기·글 본문에만), 다크 테마를 한곳에.">
   <meta name="theme-color" content="#8a5a3b">
   <meta name="color-scheme" content="light dark">
   <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@
     <nav class="side-nav" aria-label="메뉴">
       <button type="button" class="nav-item" data-action="nav" data-view="home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.2-4.4-9.1-8.3A5.1 5.1 0 0 1 12 6.2a5.1 5.1 0 0 1 9.1 6c-1.9 3.9-9.1 8.3-9.1 8.3z"/></svg>
-        <span>홈 <small>그날의 추억</small></span>
+        <span>홈 <small>다시 꺼낸 하루</small></span>
       </button>
       <button type="button" class="nav-item" data-action="nav" data-view="diary">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17.5H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19"/></svg>
@@ -162,6 +162,9 @@
   <button type="button" class="fab" data-action="write-today" aria-label="오늘 일기 쓰기" title="오늘 일기 쓰기">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   </button>
+
+  <!-- ============ 맨 위로 ↑ (스크롤이 길 때만 보임) ============ -->
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" data-action="scroll-top" aria-label="맨 위로" title="맨 위로" hidden>↑</button>
 
   <!-- ============ 전체 검색 오버레이 ============ -->
   <div class="overlay" id="search-overlay" hidden>
